@@ -45,6 +45,8 @@ from gpu_stack.research.heatwave_sim import load_scenario  # noqa: E402
 SCENARIO = HERE / "packing-scenario-v1.json"
 SIM_SCENARIO = HERE / json.loads(SCENARIO.read_text())["base_scenario"]
 E002_RAW = ROOT / "docs" / "data" / "e002-checkpoint-power-raw-v1.json"
+E002_SUMMARY = ROOT / "gpu_stack" / "data" / "e002_power_levels_summary.json"
+E002_PROVENANCE_FILE = E002_RAW if E002_RAW.exists() else E002_SUMMARY
 PARTS = HERE / "results" / "packing-v1-parts"
 OUT = HERE / "results" / "packing-v1.json"
 CAL_PATH = PARTS / "calibration.json"
@@ -187,7 +189,7 @@ def stage_calibrate() -> None:
     cal.pop("models")
     write_json(CAL_PATH, {"provenance": part_provenance(seed=packing["seeds"]["calibration"],
                                                          sim_scenario_sha256=sha_file(SIM_SCENARIO),
-                                                         e002_raw_sha256=sha_file(E002_RAW)),
+                                                         e002_raw_sha256=sha_file(E002_PROVENANCE_FILE)),
                           "result": cal})
     print(f"wrote {CAL_PATH}")
 
@@ -460,7 +462,7 @@ def stage_merge(args) -> None:
     }
     from heatwave.provenance import write_result
 
-    inputs = [SCENARIO, SIM_SCENARIO, E002_RAW, CAL_PATH, MODEL_PATH, COLAB_PATH] + files
+    inputs = [SCENARIO, SIM_SCENARIO, E002_PROVENANCE_FILE, CAL_PATH, MODEL_PATH, COLAB_PATH] + files
     record = write_result(OUT, result, script=__file__, data_kind="simulated", inputs=inputs,
                           notes="All outputs simulated. Held-out episodes only; training episodes are listed separately. "
                                  "Most eval parts ran on a Colab CPU runtime (8 cores, high-RAM); see the compute field and packing-v1-parts/colab-run.json.")

@@ -1,53 +1,38 @@
 """
 Relations that hold only sometimes: approximations and piecewise equations.
-
-An Approximation is an equality with a stated region of validity; a
-PiecewiseEquation picks a different formula depending on which condition is
-true. Both subclass the base Equation and add their conditions to the
-dependency wiring so the graph knows about variables that appear only in
-the conditions.
 """
 
 from __future__ import annotations
 
-from typing import List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-import sympy as sp
-
-from .equation_base import Equation
+from .equation_base import Equation, _UNSET
 from .equation_relations import domain_validity_for_exprs as _domain_validity_for_exprs
 from .equation_structural import valid_all
 from .equation_types import EquationKind, RelationRole
 from .symbolic import ExprLike, to_expr
+from .variable import Variable
 
 
 class Approximation(Equation):
-    """
-    ``lhs ~= rhs``, trustworthy only while ``validity`` holds.
-
-    ``validity`` is a SymPy predicate over Variables, for example x << 1.
-    The resolver evaluates it for each scenario and reports when a selected
-    approximation is being used outside its region of validity. Passing
-    ``validity=True`` means "valid on the variables' declared domains": the
-    domain relations of the RHS variables are recovered and used instead.
-    """
+    """``lhs ~= rhs``, trustworthy only while ``validity`` holds."""
 
     kind = EquationKind.APPROXIMATION
     default_role = RelationRole.APPROXIMATION
 
     def __init__(
         self,
-        name,
-        lhs,
-        rhs,
-        validity: sp.Expr,
+        name: str,
+        lhs: Any,
+        rhs: Any,
+        validity: Any,
         description: str,
-        references=None,
+        references: Any = None,
         check_units: bool = False,
         role: Optional[RelationRole] = None,
         variant: Optional[str] = None,
     ):
-        self.validity = self._normalize_validity(name, rhs, validity)
+        self._validity_sym: Any = self._normalize_validity(name, rhs, validity)
         super().__init__(
             name,
             lhs,
@@ -59,11 +44,43 @@ class Approximation(Equation):
             variant=variant,
         )
 
-    def as_sympy(self):
+    @classmethod
+    def _init_from_ir(
+        cls,
+        eq_ir: Dict[str, Any],
+        var_by_id: Sequence[Variable],
+    ) -> "Approximation":
+        obj = super()._init_from_ir(eq_ir, var_by_id)
+        assert isinstance(obj, Approximation)
+        obj._validity_sym = _UNSET
+        return obj
+
+    @property
+    def validity(self) -> Any:
+        if self._validity_sym is _UNSET:
+            assert self._ir is not None
+            vcond = self._ir.get("validity_cond")
+            if vcond is None:
+                import sympy as sp
+                self._validity_sym = sp.S.true
+            else:
+                from .symbolic_bridge import cond_ir_to_sympy
+                self._validity_sym = cond_ir_to_sympy(vcond, self._id_to_symbols())
+        return self._validity_sym
+
+    @validity.setter
+    def validity(self, value: Any) -> None:
+        self._validity_sym = value
+        from .registry import Registry
+        Registry._ir_pristine = False
+
+    def as_sympy(self) -> Any:
+        import sympy as sp
         return sp.Eq(self.lhs, self.rhs, evaluate=False)
 
     @staticmethod
-    def _normalize_validity(name: str, rhs: ExprLike, validity: sp.Expr) -> sp.Expr:
+    def _normalize_validity(name: str, rhs: ExprLike, validity: Any) -> Any:
+        import sympy as sp
         validity = sp.sympify(validity)
         if validity is sp.S.false:
             raise ValueError(f"{name}: Approximation validity collapsed to False.")
@@ -75,7 +92,9 @@ class Approximation(Equation):
     def _dependency_exprs(self) -> List[object]:
         return [self.rhs, self.validity]
 
-    def __repr__(self):
+    def __repr__(self) -> str:
+        if self._ir is not None and self._lhs_sym is _UNSET:
+            return f"<Approximation {self.name}: {self._ir['lhs_str']} ≈ {self._ir['rhs_str']}>"
         return (
             f"<Approximation {self.name}: "
             f"{self.lhs} ≈ {self.rhs} when {self.validity}>"
@@ -83,30 +102,24 @@ class Approximation(Equation):
 
 
 class PiecewiseEquation(Equation):
-    """
-    ``lhs == Piecewise((expr1, cond1), ..., (default_expr, True))``.
-
-    Use this when one quantity obeys different formulas in different
-    regimes. Example: MOSFET drain current in cutoff, triode, and
-    saturation. Each piece's expression and condition both count as
-    dependencies, so regime-selecting variables stay visible in the graph.
-    """
+    """``lhs == Piecewise((expr1, cond1), ..., (default_expr, True))``."""
 
     kind = EquationKind.PIECEWISE
 
     def __init__(
         self,
-        name,
-        lhs,
-        pieces: List[Tuple[ExprLike, sp.Expr]],
+        name: str,
+        lhs: Any,
+        pieces: List[Tuple[ExprLike, Any]],
         description: str,
-        references=None,
+        references: Any = None,
         check_units: bool = False,
         role: Optional[RelationRole] = None,
         variant: Optional[str] = None,
     ):
-        self.pieces = [(to_expr(e), c) for e, c in pieces]
-        rhs = sp.Piecewise(*self.pieces, evaluate=False)
+        import sympy as sp
+        self._pieces_sym: Any = [(to_expr(e), c) for e, c in pieces]
+        rhs = sp.Piecewise(*self._pieces_sym, evaluate=False)
         super().__init__(
             name,
             lhs,
@@ -117,6 +130,33 @@ class PiecewiseEquation(Equation):
             role=role,
             variant=variant,
         )
+
+    @classmethod
+    def _init_from_ir(
+        cls,
+        eq_ir: Dict[str, Any],
+        var_by_id: Sequence[Variable],
+    ) -> "PiecewiseEquation":
+        obj = super()._init_from_ir(eq_ir, var_by_id)
+        assert isinstance(obj, PiecewiseEquation)
+        obj._pieces_sym = _UNSET
+        return obj
+
+    @property
+    def pieces(self) -> List[Tuple[Any, Any]]:
+        if self._pieces_sym is _UNSET:
+            from .symbolic_bridge import cond_ir_to_sympy, expr_ir_to_sympy
+            assert self._ir is not None
+            syms = self._id_to_symbols()
+            self._pieces_sym = [
+                (expr_ir_to_sympy(be, syms), cond_ir_to_sympy(bc, syms))
+                for be, bc in self._ir["rhs_expr"]["branches"]
+            ]
+        return self._pieces_sym
+
+    @pieces.setter
+    def pieces(self, value: List[Tuple[Any, Any]]) -> None:
+        self._pieces_sym = value
 
     def _dependency_exprs(self) -> List[object]:
         exprs: List[object] = [self.rhs]

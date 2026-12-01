@@ -2,19 +2,14 @@
 core/system.py
 ==============
 
-System: a named collection of Variables and Equations at one scope.
-
-Systems nest, forming a containment tree that mirrors the physical stack:
-a hyperscaler contains clusters, a cluster contains racks, a rack contains
-nodes, a node contains GPUs, a GPU contains SMs. `walk()` visits a system
-and everything under it, which is how `all_variables()` and
-`all_equations()` gather the contents of a whole subtree.
+System: a named collection of Variables and Equations at one scope, tagged
+with `tier` ("core" or "circuit_reference").
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Union, Iterable
+from typing import Iterable, List, Union
 
 from .registry import Registry
 from .variable import Variable
@@ -26,11 +21,12 @@ class System:
     name: str
     scope: str
     description: str = ""
+    tier: str = "core"
     variables: List[Variable] = field(default_factory=list)
     equations: List[Equation] = field(default_factory=list)
     subsystems: List["System"] = field(default_factory=list)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         Registry.register_system(self)
 
     def add(self, obj: Union[Variable, Equation, "System"]) -> None:

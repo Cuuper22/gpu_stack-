@@ -1,4 +1,4 @@
-"""Build docs/data/published-runs.json for the accuracy figure.
+"""Build site/public/data/published-runs.json for the accuracy figure.
 
 Reads the 27 published runs in gpu_stack/data/published_runs.json (citations
 included) and the calculator, and writes one row per run: reported GPU-hours,
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from gpu_stack import calculator  # noqa: E402
 
-OUT = ROOT / "docs" / "data" / "published-runs.json"
+OUT = ROOT / "site" / "public" / "data" / "published-runs.json"
 MFU = 0.40
 PER_TRILLION_TOKENS = 1e12
 

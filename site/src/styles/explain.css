@@ -1,0 +1,262 @@
+@layer explainers {
+  .term[data-term],
+  abbr[data-term] {
+    --gsx-accent: var(--accent-signal);
+    text-decoration: underline dotted var(--gsx-accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-skip-ink: none;
+    cursor: help;
+    border-radius: var(--radius);
+    padding-right: 0.42em;
+    background-image: linear-gradient(var(--gsx-accent), var(--gsx-accent));
+    background-repeat: no-repeat;
+    background-size: 0.28em 0.28em;
+    background-position: right 0.08em top 0.28em;
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
+    transition: background-color 140ms ease;
+  }
+
+  .term[data-term]:hover,
+  .term[data-term][aria-expanded="true"],
+  abbr[data-term]:hover,
+  abbr[data-term][aria-expanded="true"] {
+    background-color: var(--gold-wash);
+    text-decoration-style: solid;
+  }
+
+  .term[data-term]:focus-visible,
+  abbr[data-term]:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .term[data-term][data-gsx="off"],
+  abbr[data-term][data-gsx="off"] {
+    text-decoration: none;
+    cursor: inherit;
+    padding-right: 0;
+    background-image: none;
+  }
+
+  .gsx-pop {
+    position: fixed;
+    z-index: 9000;
+    top: 0;
+    left: 0;
+    width: 344px;
+    max-width: calc(100vw - 16px);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(12, 14, 18, 0.22);
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition:
+      opacity 150ms ease,
+      transform 160ms var(--ease-snap),
+      visibility 0s linear 160ms;
+  }
+
+  .gsx-pop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition:
+      opacity 170ms ease,
+      transform 190ms var(--ease-snap),
+      visibility 0s;
+  }
+
+  .gsx-pop.no-anim {
+    transition: none;
+  }
+
+  .gsx-pop::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -14px;
+    height: 14px;
+  }
+
+  .gsx-pop.is-above::before {
+    top: auto;
+    bottom: -14px;
+  }
+
+  .gsx-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border-bottom: 1px solid var(--border-hairline);
+    user-select: none;
+  }
+
+  .gsx-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gsx-x {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .gsx-x:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
+
+  .gsx-main {
+    padding: 10px 12px 12px;
+    background: var(--bg-elevated);
+    min-width: 0;
+    overflow-y: auto;
+  }
+
+  .gsx-visbox {
+    aspect-ratio: 260 / 120;
+    margin: 0 0 10px;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius);
+    background-color: var(--bg-well);
+    overflow: hidden;
+  }
+
+  .gsx-vis {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gsx-text {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.52;
+    color: var(--ink-primary);
+    overflow-wrap: break-word;
+  }
+
+  .gsx-more {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--accent-primary);
+    text-decoration: underline;
+  }
+
+  .gsx-more[hidden] {
+    display: none;
+  }
+
+  .gsx-nub {
+    position: absolute;
+    top: -6px;
+    left: calc(var(--nx, 50%) - 5px);
+    width: 10px;
+    height: 10px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    border-left: 1px solid var(--border-strong);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .gsx-pop.is-beside .gsx-nub {
+    display: none;
+  }
+
+  .gsx-pop.is-above .gsx-nub {
+    top: auto;
+    bottom: -6px;
+    background: var(--bg-elevated);
+    border: 0;
+    border-bottom: 1px solid var(--border-strong);
+    border-right: 1px solid var(--border-strong);
+  }
+
+  @media (max-width: 600px) {
+    .gsx-pop,
+    .gsx-pop.is-sheet {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 0;
+      width: auto;
+      max-width: none;
+      max-height: min(82vh, 640px);
+      border-width: 1px 0 0;
+      border-radius: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      transform: translateY(104%);
+      transition:
+        transform 220ms var(--ease-snap),
+        opacity 150ms ease,
+        visibility 0s linear 220ms;
+    }
+
+    .gsx-pop.is-open {
+      transform: none;
+      transition:
+        transform 240ms var(--ease-snap),
+        opacity 150ms ease,
+        visibility 0s;
+    }
+
+    .gsx-pop::before,
+    .gsx-nub {
+      display: none;
+    }
+
+    .gsx-x {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gsx-pop,
+    .gsx-pop.is-open,
+    .gsx-pop.is-sheet,
+    .term[data-term],
+    abbr[data-term] {
+      transition: none;
+      transform: none;
+    }
+  }
+}

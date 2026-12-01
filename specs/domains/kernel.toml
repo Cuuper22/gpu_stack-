@@ -1,0 +1,1435 @@
+# Domain specification: kernel (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "kernel"
+scope = "kernel"
+tier = "core"
+description = "Kernel rooflines, occupancy, CTA resource limits, and tiled matmul or attention arithmetic intensity."
+
+[[variables]]
+name = "kernel.flops"
+symbol = "F_k"
+units = "FLOP"
+description = "Total model or algorithmic FLOPs attributed to the kernel."
+kind = "ROOT_INPUT"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.bytes"
+symbol = "B_k"
+units = "byte"
+description = "HBM bytes attributed to the kernel."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[variables]]
+name = "kernel.arith_intensity"
+symbol = "AI_k"
+units = "FLOP/byte"
+description = "HBM arithmetic intensity of the kernel."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.l2.bytes"
+symbol = "B_L2_k"
+units = "byte"
+description = "Bytes served from L2 during the kernel."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[variables]]
+name = "kernel.smem.bytes"
+symbol = "B_smem_k"
+units = "byte"
+description = "Bytes served from shared memory during the kernel."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[variables]]
+name = "kernel.reg.bytes"
+symbol = "B_reg_k"
+units = "byte"
+description = "Bytes served from the register file during the kernel."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[variables]]
+name = "kernel.l2.arith_intensity"
+symbol = "AI_L2_k"
+units = "FLOP/byte"
+description = "Arithmetic intensity with L2 bytes as the denominator."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.smem.arith_intensity"
+symbol = "AI_smem_k"
+units = "FLOP/byte"
+description = "Arithmetic intensity with SMEM bytes as the denominator."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.reg.arith_intensity"
+symbol = "AI_reg_k"
+units = "FLOP/byte"
+description = "Arithmetic intensity with register-file bytes as the denominator."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.compute_efficiency"
+symbol = "eta_comp_k"
+units = "dimensionless"
+description = "Fraction of the GPU's power-limited effective peak that the kernel can actually realize on the compute side."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[variables]]
+name = "kernel.compute_ceiling"
+symbol = "P_comp_k"
+units = "FLOP/s"
+description = "Kernel compute-side throughput ceiling after issue and scheduling losses."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.hbm_ceiling"
+symbol = "P_hbm_k"
+units = "FLOP/s"
+description = "HBM roofline ceiling for the kernel."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.l2_ceiling"
+symbol = "P_l2_k"
+units = "FLOP/s"
+description = "L2 roofline ceiling for the kernel."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.smem_ceiling"
+symbol = "P_smem_k"
+units = "FLOP/s"
+description = "Shared-memory roofline ceiling for the kernel."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.reg_ceiling"
+symbol = "P_reg_k"
+units = "FLOP/s"
+description = "Register-file roofline ceiling for the kernel."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.roofline_flops"
+symbol = "P_roof_k"
+units = "FLOP/s"
+description = "Roofline throughput ceiling across compute and all modeled memory levels."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "kernel.time_compute_bound"
+symbol = "T_comp_k"
+units = "s"
+description = "Compute-bound execution time lower bound."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[variables]]
+name = "kernel.time_hbm_bound"
+symbol = "T_hbm_k"
+units = "s"
+description = "HBM-bandwidth-bound execution time lower bound."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[variables]]
+name = "kernel.time_l2_bound"
+symbol = "T_l2_k"
+units = "s"
+description = "L2-bandwidth-bound execution time lower bound."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[variables]]
+name = "kernel.time_smem_bound"
+symbol = "T_smem_k"
+units = "s"
+description = "SMEM-bandwidth-bound execution time lower bound."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[variables]]
+name = "kernel.time_reg_bound"
+symbol = "T_reg_k"
+units = "s"
+description = "Register-bandwidth-bound execution time lower bound."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[variables]]
+name = "kernel.global_load_count"
+symbol = "N_gl_k"
+units = "loads"
+description = "Count of globally visible memory operations whose latency still matters after caching and coalescing."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[variables]]
+name = "kernel.cta.threads_per_block"
+symbol = "N_thr_blk_k"
+units = "threads"
+description = "Threads launched per CTA or block."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.cta.warps_per_block"
+symbol = "N_warp_blk_k"
+units = "warps"
+description = "Warps per CTA or block."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.cta.regs_per_thread"
+symbol = "N_reg_thr_k"
+units = "registers"
+description = "Registers consumed per thread by the kernel."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.cta.reg_bytes_per_block"
+symbol = "B_reg_blk_k"
+units = "byte"
+description = "Register-file bytes reserved per CTA."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.cta.smem_bytes_per_block"
+symbol = "B_smem_blk_k"
+units = "byte"
+description = "Shared-memory bytes reserved per CTA."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy.blocks_limit_threads"
+symbol = "N_blk_thr_lim_k"
+units = "blocks/SM"
+description = "CTA residency limit imposed by the thread budget per SM."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy.blocks_limit_regs"
+symbol = "N_blk_reg_lim_k"
+units = "blocks/SM"
+description = "CTA residency limit imposed by the register-file budget per SM."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy.blocks_limit_smem"
+symbol = "N_blk_smem_lim_k"
+units = "blocks/SM"
+description = "CTA residency limit imposed by the shared-memory budget per SM."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy.blocks_active_per_sm"
+symbol = "N_blk_act_k"
+units = "blocks/SM"
+description = "Resident CTAs per SM after taking the minimum over resource limits."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy.warps_active"
+symbol = "W_act"
+units = "warps/SM"
+description = "Active warps per SM during kernel execution."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy.warps_max"
+symbol = "W_max"
+units = "warps/SM"
+description = "Maximum warps the SM can hold."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy"
+symbol = "occ"
+units = "dimensionless"
+description = "Kernel occupancy, meaning active warps divided by maximum resident warps."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.occupancy.full_hide"
+symbol = "occ_full_k"
+units = "dimensionless"
+description = "Occupancy level at which additional active warps no longer materially improve latency hiding."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.latency_hiding_factor"
+symbol = "eta_hide_k"
+units = "dimensionless"
+description = "Fraction of full latency-hiding capacity achieved from active occupancy."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[variables]]
+name = "kernel.time_latency_bound"
+symbol = "T_lat_k"
+units = "s"
+description = "Latency-bound execution time contribution after occupancy-based hiding."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[variables]]
+name = "kernel.time_body"
+symbol = "T_body_k"
+units = "s"
+description = "Steady-state kernel body time after taking the maximum of all relevant ceilings."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[variables]]
+name = "kernel.time"
+symbol = "t_k"
+units = "s"
+description = "Full wall-clock time to execute the kernel, including launch overhead."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[variables]]
+name = "kernel.launch_overhead"
+symbol = "t_launch"
+units = "s"
+description = "Launch latency or graph-replay overhead before the kernel body begins."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[variables]]
+name = "kernel.achieved_flops"
+symbol = "P_ach"
+units = "FLOP/s"
+description = "Achieved throughput of the kernel, including launch overhead."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.M"
+symbol = "M_mm"
+units = "dimensionless"
+description = "Matmul M dimension."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.N"
+symbol = "N_mm"
+units = "dimensionless"
+description = "Matmul N dimension."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.K"
+symbol = "K_mm"
+units = "dimensionless"
+description = "Matmul K dimension."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.bytes_per_val"
+symbol = "B_val_mm"
+units = "byte"
+description = "Bytes per matrix value at the selected precision."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GEMM work and traffic model: dense matrix multiplication performs 2*M*N*K scalar FLOPs and reuses A/B tiles through CTA blocking."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.tile_m"
+symbol = "T_M_mm"
+units = "dimensionless"
+description = "CTA tile size along M."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.tile_n"
+symbol = "T_N_mm"
+units = "dimensionless"
+description = "CTA tile size along N."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.tile_k"
+symbol = "T_K_mm"
+units = "dimensionless"
+description = "CTA tile size along K."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.n_tiles_m"
+symbol = "N_tile_M_mm"
+units = "tiles"
+description = "Number of CTA tiles along M."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.n_tiles_n"
+symbol = "N_tile_N_mm"
+units = "tiles"
+description = "Number of CTA tiles along N."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.n_tiles_k"
+symbol = "N_tile_K_mm"
+units = "tiles"
+description = "Number of K-sweep tiles."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.flops"
+symbol = "F_mm"
+units = "FLOP"
+description = "Matmul FLOPs."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "GEMM work and traffic model: dense matrix multiplication performs 2*M*N*K scalar FLOPs and reuses A/B tiles through CTA blocking."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.bytes"
+symbol = "B_mm"
+units = "byte"
+description = "Naive HBM bytes for the matmul."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.bytes_tiled"
+symbol = "B_mm_tiled"
+units = "byte"
+description = "Tiled HBM bytes for the matmul under CTA blocking."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.arith_intensity"
+symbol = "AI_mm"
+units = "FLOP/byte"
+description = "Arithmetic intensity of the naive matmul."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "GEMM work and traffic model: dense matrix multiplication performs 2*M*N*K scalar FLOPs and reuses A/B tiles through CTA blocking."
+kind = "model"
+
+[[variables]]
+name = "kernel.matmul.arith_intensity_tiled"
+symbol = "AI_mm_tiled"
+units = "FLOP/byte"
+description = "Arithmetic intensity of the tiled matmul."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "GEMM work and traffic model: dense matrix multiplication performs 2*M*N*K scalar FLOPs and reuses A/B tiles through CTA blocking."
+kind = "model"
+
+[[variables]]
+name = "kernel.attn.batch_heads"
+symbol = "BH_attn"
+units = "heads"
+description = "Product of batch size and head count for the attention kernel under study."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[variables]]
+name = "kernel.attn.seq_len"
+symbol = "L"
+units = "tokens"
+description = "Sequence length."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[variables]]
+name = "kernel.attn.head_dim"
+symbol = "d_h"
+units = "dim"
+description = "Per-head dimension."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[variables]]
+name = "kernel.attn.causal_factor"
+symbol = "phi_causal_attn"
+units = "dimensionless"
+description = "One for full attention and roughly one half for strictly causal triangular attention."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[variables]]
+name = "kernel.attn.bytes_per_val"
+symbol = "B_val_attn"
+units = "byte"
+description = "Bytes per attention activation value."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[variables]]
+name = "kernel.attn.flops"
+symbol = "F_attn"
+units = "FLOP"
+description = "Attention FLOPs under the selected approximation."
+kind = "DERIVED"
+sp_units = "FLOP"
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[variables]]
+name = "kernel.attn.bytes_naive"
+symbol = "B_attn_n"
+units = "byte"
+description = "Naive attention bytes, including score-matrix materialization."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Dao et al., FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, 2022."
+kind = "paper"
+year = 2022
+
+[[variables]]
+name = "kernel.attn.bytes_flash"
+symbol = "B_attn_f"
+units = "byte"
+description = "FlashAttention-style bytes without materializing the full score matrix."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Dao et al., FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, 2022."
+kind = "paper"
+year = 2022
+
+[[variables]]
+name = "kernel.attn.arith_intensity_flash"
+symbol = "AI_attn_f"
+units = "FLOP/byte"
+description = "Arithmetic intensity of FlashAttention-style attention."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "Dao et al., FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, 2022."
+kind = "paper"
+year = 2022
+
+[[variables]]
+name = "kernel.attn.flash_io_reduction"
+symbol = "rho_flash_io"
+units = "dimensionless"
+description = "Naive bytes divided by FlashAttention bytes, measuring the IO reduction from online softmax and tiling."
+kind = "DERIVED"
+sp_units = "1"
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[equations]]
+name = "kernel.eq.arith_intensity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_k"
+rhs = "F_k/B_k"
+eval_mode = "scalar"
+check_units = true
+description = "HBM arithmetic intensity equals kernel FLOPs divided by HBM bytes."
+
+[[equations.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[equations]]
+name = "kernel.eq.l2_arith_intensity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_L2_k"
+rhs = "F_k/B_L2_k"
+eval_mode = "scalar"
+check_units = true
+description = "L2 arithmetic intensity equals kernel FLOPs divided by L2 bytes."
+
+[[equations.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.smem_arith_intensity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_smem_k"
+rhs = "F_k/B_smem_k"
+eval_mode = "scalar"
+check_units = true
+description = "SMEM arithmetic intensity equals kernel FLOPs divided by SMEM bytes."
+
+[[equations.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.reg_arith_intensity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_reg_k"
+rhs = "F_k/B_reg_k"
+eval_mode = "scalar"
+check_units = true
+description = "Register arithmetic intensity equals kernel FLOPs divided by register bytes."
+
+[[equations.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.compute_ceiling"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_comp_k"
+rhs = "P_GPU_pwlim*eta_comp_k"
+eval_mode = "scalar"
+check_units = true
+description = "Compute ceiling equals the GPU's power-limited effective peak scaled by kernel-specific compute efficiency."
+
+[[equations.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[equations]]
+name = "kernel.eq.hbm_ceiling"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_hbm_k"
+rhs = "AI_k*BW_HBM_GPU_eff"
+eval_mode = "scalar"
+check_units = true
+description = "HBM roofline ceiling equals effective HBM bandwidth times HBM arithmetic intensity."
+
+[[equations.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[equations]]
+name = "kernel.eq.l2_ceiling"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_l2_k"
+rhs = "AI_L2_k*BW_L2"
+eval_mode = "scalar"
+check_units = true
+description = "L2 roofline ceiling equals L2 bandwidth times L2 arithmetic intensity."
+
+[[equations.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.smem_ceiling"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_smem_k"
+rhs = "AI_smem_k*BW_smem_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "SMEM roofline ceiling equals aggregate SMEM bandwidth times SMEM arithmetic intensity."
+
+[[equations.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.reg_ceiling"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_reg_k"
+rhs = "AI_reg_k*BW_reg_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Register-file roofline ceiling equals aggregate register bandwidth times register arithmetic intensity."
+
+[[equations.references]]
+citation = "GPU memory-hierarchy roofline model: separate HBM, L2, shared-memory, and register-file bandwidth ceilings bound kernel throughput."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.roofline"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_roof_k"
+rhs = "Min(P_comp_k, P_hbm_k, P_l2_k, P_reg_k, P_smem_k)"
+eval_mode = "scalar"
+check_units = true
+description = "The generalized roofline ceiling is the minimum of the compute and memory-level ceilings."
+
+[[equations.references]]
+citation = "Williams, Waterman, and Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures, CACM 2009."
+kind = "paper"
+year = 2009
+
+[[equations]]
+name = "kernel.eq.time_compute_bound"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_comp_k"
+rhs = "F_k/P_comp_k"
+eval_mode = "scalar"
+check_units = true
+description = "Compute-bound time lower bound equals FLOPs divided by the compute ceiling."
+
+[[equations.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.time_hbm_bound"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_hbm_k"
+rhs = "B_k/BW_HBM_GPU_eff"
+eval_mode = "scalar"
+check_units = true
+description = "HBM-bound time lower bound equals HBM bytes divided by effective HBM bandwidth."
+
+[[equations.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.time_l2_bound"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_l2_k"
+rhs = "B_L2_k/BW_L2"
+eval_mode = "scalar"
+check_units = true
+description = "L2-bound time lower bound equals L2 bytes divided by L2 bandwidth."
+
+[[equations.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.time_smem_bound"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_smem_k"
+rhs = "B_smem_k/BW_smem_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "SMEM-bound time lower bound equals SMEM bytes divided by aggregate SMEM bandwidth."
+
+[[equations.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.time_reg_bound"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_reg_k"
+rhs = "B_reg_k/BW_reg_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Register-bound time lower bound equals register bytes divided by aggregate register bandwidth."
+
+[[equations.references]]
+citation = "Kernel runtime lower-bound model: compute work, memory traffic, and launch latency produce independent time ceilings."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.warps_per_block"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_warp_blk_k"
+rhs = "N_thr_blk_k/N_warp"
+eval_mode = "scalar"
+check_units = true
+description = "Warps per CTA equal threads per CTA divided by warp size."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.reg_bytes_per_block"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_reg_blk_k"
+rhs = "N_reg_thr_k*N_thr_blk_k*W_reg/8"
+eval_mode = "scalar"
+check_units = true
+description = "Register bytes per CTA equal threads times registers per thread times register width in bytes."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.blocks_limit_threads"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_blk_thr_lim_k"
+rhs = "floor(N_thr_SM_max/N_thr_blk_k)"
+eval_mode = "scalar"
+check_units = false
+description = "Thread-limited CTA residency is the floor of threads per SM over threads per CTA."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.blocks_limit_regs"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_blk_reg_lim_k"
+rhs = "floor(B_reg_sm/B_reg_blk_k)"
+eval_mode = "scalar"
+check_units = false
+description = "Register-limited CTA residency is the floor of register bytes per SM over register bytes per CTA."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.blocks_limit_smem"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_blk_smem_lim_k"
+rhs = "floor(B_SMEM/B_smem_blk_k)"
+eval_mode = "scalar"
+check_units = false
+description = "Shared-memory-limited CTA residency is the floor of SMEM bytes per SM over SMEM bytes per CTA."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.blocks_active_per_sm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_blk_act_k"
+rhs = "Min(N_blk_reg_lim_k, N_blk_smem_lim_k, N_blk_thr_lim_k)"
+eval_mode = "scalar"
+check_units = true
+description = "Resident CTAs per SM are limited by the tightest of the thread, register, and shared-memory budgets."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.warps_max"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "W_max"
+rhs = "N_thr_SM_max/N_warp"
+eval_mode = "scalar"
+check_units = true
+description = "Maximum resident warps equal the SM thread budget divided by warp size."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.warps_active"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "W_act"
+rhs = "N_blk_act_k*N_warp_blk_k"
+eval_mode = "scalar"
+check_units = true
+description = "Active warps equal resident CTAs per SM times warps per CTA."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.occupancy"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "occ"
+rhs = "W_act/W_max"
+eval_mode = "scalar"
+check_units = true
+description = "Occupancy equals active warps divided by maximum resident warps."
+
+[[equations.references]]
+citation = "CUDA occupancy model: resident CTAs and warps are constrained by thread, register-file, and shared-memory resources per SM."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.latency_hiding_factor"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "eta_hide_k"
+rhs = "Min(1, occ/occ_full_k)"
+eval_mode = "scalar"
+check_units = true
+description = "If occupancy is below the full-hide point, the latency-hiding efficiency falls in proportion to the shortfall. Once occupancy reaches the full-hide point, additional warps do not reduce exposed latency further."
+
+[[equations.references]]
+citation = "SIMT latency-hiding model: active resident warps cover exposed global-load latency until the scheduler reaches a full-hide occupancy point."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.time_latency_bound"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_lat_k"
+rhs = "N_gl_k*t_glob_avg/eta_hide_k"
+eval_mode = "scalar"
+check_units = true
+description = "Latency-bound time multiplies average global-load latency by the effective count of exposed loads after occupancy-based hiding."
+
+[[equations.references]]
+citation = "SIMT latency-hiding model: active resident warps cover exposed global-load latency until the scheduler reaches a full-hide occupancy point."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.time_body"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_body_k"
+rhs = "Max(T_comp_k, T_hbm_k, T_l2_k, T_lat_k, T_reg_k, T_smem_k)"
+eval_mode = "scalar"
+check_units = true
+description = "The kernel body time is the maximum of the compute, bandwidth, and latency lower bounds."
+
+[[equations.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_k"
+rhs = "T_body_k + t_launch"
+eval_mode = "scalar"
+check_units = true
+description = "Full kernel time equals launch overhead plus steady-state kernel body time."
+
+[[equations.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.achieved_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_ach"
+rhs = "F_k/t_k"
+eval_mode = "scalar"
+check_units = true
+description = "Achieved FLOPs equal kernel FLOPs divided by full kernel time, including launch overhead."
+
+[[equations.references]]
+citation = "Kernel body time model: wall-clock kernel time is launch overhead plus the maximum of compute, bandwidth, and exposed-latency bounds."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_mm"
+rhs = "2*K_mm*M_mm*N_mm"
+eval_mode = "scalar"
+check_units = true
+description = "Matmul FLOPs equal 2 times M times N times K."
+
+[[equations.references]]
+citation = "GEMM work and traffic model: dense matrix multiplication performs 2*M*N*K scalar FLOPs and reuses A/B tiles through CTA blocking."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_mm"
+rhs = "B_val_mm*(K_mm*M_mm + K_mm*N_mm + M_mm*N_mm)"
+eval_mode = "scalar"
+check_units = true
+description = "Naive HBM bytes read A and B once and write C once, with no tile-local reuse."
+
+[[equations.references]]
+citation = "GEMM work and traffic model: dense matrix multiplication performs 2*M*N*K scalar FLOPs and reuses A/B tiles through CTA blocking."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_n_tiles_m"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_tile_M_mm"
+rhs = "ceiling(M_mm/T_M_mm)"
+eval_mode = "scalar"
+check_units = false
+description = "M tiling count is the ceiling of M over the M tile size."
+
+[[equations.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_n_tiles_n"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_tile_N_mm"
+rhs = "ceiling(N_mm/T_N_mm)"
+eval_mode = "scalar"
+check_units = false
+description = "N tiling count is the ceiling of N over the N tile size."
+
+[[equations.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_n_tiles_k"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_tile_K_mm"
+rhs = "ceiling(K_mm/T_K_mm)"
+eval_mode = "scalar"
+check_units = false
+description = "K tiling count is the ceiling of K over the K tile size."
+
+[[equations.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_bytes_tiled"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_mm_tiled"
+rhs = "B_val_mm*N_tile_M_mm*N_tile_N_mm*(N_tile_K_mm*(T_K_mm*T_M_mm + T_K_mm*T_N_mm) + T_M_mm*T_N_mm)"
+eval_mode = "scalar"
+check_units = true
+description = "Tiled HBM bytes count one A and one B tile per K sweep for each output CTA tile, plus one write of the output tile."
+
+[[equations.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_intensity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_mm"
+rhs = "F_mm/B_mm"
+eval_mode = "scalar"
+check_units = true
+description = "Naive matmul arithmetic intensity equals matmul FLOPs divided by naive HBM bytes."
+
+[[equations.references]]
+citation = "GEMM work and traffic model: dense matrix multiplication performs 2*M*N*K scalar FLOPs and reuses A/B tiles through CTA blocking."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.matmul_intensity_tiled"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_mm_tiled"
+rhs = "F_mm/B_mm_tiled"
+eval_mode = "scalar"
+check_units = true
+description = "Tiled matmul arithmetic intensity equals matmul FLOPs divided by tiled HBM bytes."
+
+[[equations.references]]
+citation = "GPU tiled-GEMM model: CTA tile counts and K-sweep tiles determine HBM traffic for blocked matrix multiplication."
+kind = "model"
+
+[[equations]]
+name = "kernel.eq.attn_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_attn"
+rhs = "4*BH_attn*L**2*d_h*phi_causal_attn"
+eval_mode = "scalar"
+check_units = true
+description = "Attention FLOPs scale with batch-head count, a causal-structure factor, sequence length squared, and head dimension."
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[equations]]
+name = "kernel.eq.attn_bytes_naive"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_attn_n"
+rhs = "BH_attn*B_val_attn*(L**2*phi_causal_attn + 4*L*d_h)"
+eval_mode = "scalar"
+check_units = true
+description = "Naive attention bytes include Q, K, V, output, and the materialized score matrix."
+references = [
+    { citation = "Vaswani et al., Attention Is All You Need, 2017.", kind = "paper", year = 2017 },
+]
+
+[[equations]]
+name = "kernel.eq.attn_bytes_flash"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_attn_f"
+rhs = "4*BH_attn*B_val_attn*L*d_h"
+eval_mode = "scalar"
+check_units = true
+description = "FlashAttention-style bytes scale linearly in sequence length and head dimension because the score matrix is never fully materialized."
+
+[[equations.references]]
+citation = "Dao et al., FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, 2022."
+kind = "paper"
+year = 2022
+
+[[equations]]
+name = "kernel.eq.attn_intensity_flash"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_attn_f"
+rhs = "F_attn/B_attn_f"
+eval_mode = "scalar"
+check_units = true
+description = "FlashAttention arithmetic intensity equals attention FLOPs divided by FlashAttention bytes."
+
+[[equations.references]]
+citation = "Dao et al., FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, 2022."
+kind = "paper"
+year = 2022
+
+[[equations]]
+name = "kernel.eq.flash_io_reduction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "rho_flash_io"
+rhs = "B_attn_n/B_attn_f"
+eval_mode = "scalar"
+check_units = true
+description = "The FlashAttention IO reduction factor is naive bytes divided by FlashAttention bytes."
+
+[[equations.references]]
+citation = "Dao et al., FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, 2022."
+kind = "paper"
+year = 2022
+
+[[equations]]
+name = "kernel.eq.matmul_bpv_from_precision"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_val_mm"
+rhs = "B_prec_act"
+eval_mode = "scalar"
+check_units = true
+description = "GEMM operand bytes per value inherited from the active precision format (boundary override preserves explicit kernel.matmul.bytes_per_val assignments)."
+
+[[equations.references]]
+citation = "Precision-to-kernel storage bridge: active precision bytes per value feed GEMM operational intensity and roofline HBM traffic."
+kind = "model"

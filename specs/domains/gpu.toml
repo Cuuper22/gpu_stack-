@@ -1,0 +1,1635 @@
+# Domain specification: gpu (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "gpu"
+scope = "gpu"
+tier = "core"
+description = "SM counts, package bandwidth, on-chip memory, interconnect injection, and package-level power."
+
+[[variables]]
+name = "gpu.die.area"
+symbol = "A_die_gpu"
+units = "m^2"
+description = "Usable compute die area allocated to the GPU logic die."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.floorplan.sm_area_fraction"
+symbol = "phi_SM_area_gpu"
+units = "dimensionless"
+description = "Fraction of die area budgeted for replicated SM tiles after cache, fabric, IO, and control overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.floorplan.sm_redundancy_fraction"
+symbol = "rho_SM_red_gpu"
+units = "dimensionless"
+description = "Fraction of SM tile slots reserved for yield recovery, fuse-off redundancy, or disabled inventory."
+kind = "ROOT_INPUT"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.tile_area"
+symbol = "A_SM_tile_gpu"
+units = "m^2"
+description = "Physical area of one SM tile including its local scheduler, register-file slice, tensor units, and routing overhead."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.tensor_core_area_per_unit"
+symbol = "A_TC_unit_SM_gpu"
+units = "m^2"
+description = "Physical area of one Tensor Core macro inside an SM tile."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.tensor_core_area"
+symbol = "A_TC_SM_gpu"
+units = "m^2"
+description = "Total Tensor Core macro area inside one SM tile."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.register_file_area"
+symbol = "A_reg_SM_gpu"
+units = "m^2"
+description = "Physical area occupied by the per-SM register-file slice."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.shared_memory_area"
+symbol = "A_SMEM_SM_gpu"
+units = "m^2"
+description = "Physical area occupied by the per-SM shared-memory slice."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.scheduler_control_area"
+symbol = "A_sched_ctrl_SM_gpu"
+units = "m^2"
+description = "Physical area for warp schedulers, scoreboards, issue control, and local SM control logic."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.local_interconnect_area"
+symbol = "A_local_xbar_SM_gpu"
+units = "m^2"
+description = "Physical area for local operand routing, crossbars, and in-tile interconnect."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.tile_active_area"
+symbol = "A_SM_active_gpu"
+units = "m^2"
+description = "Named active SM block area before layout utilization and floorplan overhead."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.tile_layout_utilization"
+symbol = "eta_SM_layout_gpu"
+units = "dimensionless"
+description = "Fraction of the SM tile floorplan occupied by named active blocks."
+kind = "ROOT_INPUT"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.sm.tile_overhead_fraction"
+symbol = "phi_SM_overhead_gpu"
+units = "dimensionless"
+description = "Fractional area overhead for power grid, clocking, spare structures, scan, and guard bands."
+kind = "ROOT_INPUT"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.n_sms_area_capacity"
+symbol = "N_SM_area_cap"
+units = "units"
+description = "Continuous SM tile capacity from the die-area floorplan before integer flooring."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.n_sms"
+symbol = "N_SM"
+units = "units"
+description = "Number of SMs on one GPU die."
+kind = "DERIVED"
+sp_units = "1"
+nonnegative = true
+integer = true
+
+[[variables.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[variables]]
+name = "gpu.n_tc"
+symbol = "N_TC"
+units = "units"
+description = "Total Tensor Cores on one GPU package."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.peak_flops"
+symbol = "P_GPU"
+units = "FLOP/s"
+description = "Raw peak FLOPs per GPU, before issue losses or package-level throttling."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.peak_flops_effective"
+symbol = "P_GPU_eff"
+units = "FLOP/s"
+description = "Issue-efficiency-limited peak FLOPs per GPU from effective per-SM throughput."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.peak_flops_sparse"
+symbol = "P_GPU_sparse"
+units = "FLOP/s"
+description = "Structured-sparse dense-equivalent peak FLOPs per GPU."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.peak_dp4a_ops"
+symbol = "P_GPU_dp4a"
+units = "op/s"
+description = "Peak DP4A integer throughput aggregated across all SMs."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.peak_dp2a_ops"
+symbol = "P_GPU_dp2a"
+units = "op/s"
+description = "Peak DP2A integer throughput aggregated across all SMs."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.peak_sfu_ops"
+symbol = "P_GPU_sfu"
+units = "op/s"
+description = "Peak SFU throughput aggregated across all SMs."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.peak_flops_power_limited"
+symbol = "P_GPU_pwlim"
+units = "FLOP/s"
+description = "Effective per-GPU peak after issue losses and any TDP-induced power throttling."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[variables]]
+name = "gpu.reg.bytes"
+symbol = "B_reg_GPU"
+units = "byte"
+description = "Total register-file capacity aggregated across all SMs."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.smem.bytes"
+symbol = "B_smem_GPU"
+units = "byte"
+description = "Total software-managed shared-memory capacity aggregated across all SMs."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.tmem.bytes"
+symbol = "B_tmem_GPU"
+units = "byte"
+description = "Total TMEM capacity aggregated across all SMs."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.l2.bytes"
+symbol = "B_L2_GPU"
+units = "byte"
+description = "L2 capacity exposed as a GPU-level variable for higher scopes."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.onchip_sram.bytes"
+symbol = "B_onchip_GPU"
+units = "byte"
+description = "Aggregate on-chip memory capacity from register files, SMEM, TMEM, and L2."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.reg.bw"
+symbol = "BW_reg_GPU"
+units = "byte/s"
+description = "Aggregate effective register-file bandwidth across all SMs."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.smem.bw"
+symbol = "BW_smem_GPU"
+units = "byte/s"
+description = "Aggregate shared-memory bandwidth across all SMs."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.tmem.bw"
+symbol = "BW_tmem_GPU"
+units = "byte/s"
+description = "Aggregate TMEM bandwidth across all SMs."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.l2.bw"
+symbol = "BW_L2_GPU"
+units = "byte/s"
+description = "L2 bandwidth exposed as a GPU-level variable for higher scopes."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.bw_effective"
+symbol = "BW_HBM_GPU_eff"
+units = "byte/s"
+description = "Effective HBM bandwidth for the GPU package after refresh overhead."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.capacity_effective"
+symbol = "B_HBM_GPU_eff"
+units = "byte"
+description = "Effective HBM capacity after ECC and compression effects."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.pins_total"
+symbol = "N_pins_HBM_GPU"
+units = "pins"
+description = "Total HBM data pins across all attached HBM stacks."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.bw_per_pin"
+symbol = "BW_pin_HBM_GPU"
+units = "byte/s/pin"
+description = "Average effective HBM bandwidth per data pin at the package edge."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.bw_per_stack_avg"
+symbol = "BW_stack_HBM_GPU"
+units = "byte/s"
+description = "Average effective bandwidth carried by one HBM stack."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.capacity_per_stack_avg"
+symbol = "B_stack_HBM_GPU"
+units = "byte"
+description = "Average effective capacity provided by one HBM stack."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[variables]]
+name = "gpu.pcie.bw"
+symbol = "BW_PCIE_GPU"
+units = "byte/s"
+description = "GPU-visible PCIe bandwidth alias for higher scopes."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU host-link aliases expose lower-scope PCIe and CXL bandwidths at GPU package scope."
+kind = "model"
+
+[[variables]]
+name = "gpu.cxl.bw"
+symbol = "BW_CXL_GPU"
+units = "byte/s"
+description = "GPU-visible CXL bandwidth alias for higher scopes."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU host-link aliases expose lower-scope PCIe and CXL bandwidths at GPU package scope."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.protocol_efficiency"
+symbol = "eta_NVL_proto_GPU"
+units = "dimensionless"
+description = "Fraction of NVLink line rate that becomes payload bandwidth after framing and protocol overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.lanes"
+symbol = "N_NVL"
+units = "lanes"
+description = "Number of NVLink lanes or ports exposed by one GPU package."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.rate_per_lane"
+symbol = "r_NVL_lane"
+units = "byte/s"
+description = "Raw NVLink bandwidth per lane or port before protocol overhead."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.bw"
+symbol = "BW_NVL_GPU"
+units = "byte/s"
+description = "Raw NVLink injection bandwidth per GPU package in one direction (vendor totals such as 900 GB/s on H100 count both directions, so enter half). The collective beta term charges bytes moved in one direction."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.bw_effective"
+symbol = "BW_NVL_GPU_eff"
+units = "byte/s"
+description = "Effective NVLink payload bandwidth per GPU after protocol overhead."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.utilization"
+symbol = "rho_NVL_GPU"
+units = "dimensionless"
+description = "Average fraction of effective NVLink bandwidth currently exercised."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.tx_bw"
+symbol = "BW_NVL_tx_GPU"
+units = "byte/s"
+description = "Actual NVLink payload bandwidth injected by the workload."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nic.protocol_efficiency"
+symbol = "eta_NIC_proto_GPU"
+units = "dimensionless"
+description = "Fraction of NIC line rate that becomes payload bandwidth after transport and packet overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nic.rate"
+symbol = "BW_NIC_GPU"
+units = "byte/s"
+description = "Raw scale-out NIC bandwidth per GPU package before protocol overhead."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nic.bw_effective"
+symbol = "BW_NIC_GPU_eff"
+units = "byte/s"
+description = "Effective scale-out payload bandwidth per GPU package after protocol overhead."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nic.utilization"
+symbol = "rho_NIC_GPU"
+units = "dimensionless"
+description = "Average fraction of effective NIC bandwidth currently exercised."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.nic.tx_bw"
+symbol = "BW_NIC_tx_GPU"
+units = "byte/s"
+description = "Actual scale-out payload bandwidth injected by the workload."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[variables]]
+name = "gpu.tdp"
+symbol = "TDP_GPU"
+units = "W"
+description = "Thermal design power for one GPU package."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.equiv_gates_per_sm"
+symbol = "N_gate_eq_SM_GPU"
+units = "gates"
+description = "Equivalent number of simultaneously modeled logic gates per SM that carry the lower-scope per-gate power model."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.equiv_gates_uncore"
+symbol = "N_gate_eq_uncore_GPU"
+units = "gates"
+description = "Equivalent package-level uncore logic gates, such as front-end, fabric, and control logic."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.compute_sm"
+symbol = "P_GPU_SM"
+units = "W"
+description = "SM-local compute power aggregated across all SMs."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.compute_uncore"
+symbol = "P_GPU_uncore"
+units = "W"
+description = "Uncore compute and control power at package scope."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.compute"
+symbol = "P_GPU_comp"
+units = "W"
+description = "Total compute-domain power from SM-local and uncore logic."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.utilization"
+symbol = "rho_HBM_GPU"
+units = "dimensionless"
+description = "Average fraction of effective HBM bandwidth actively exercised by the workload."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.memory"
+symbol = "P_GPU_mem"
+units = "W"
+description = "Power dissipated by HBM transfers under the current memory-utilization point."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.nvlink.energy_per_byte"
+symbol = "E_B_NVL_GPU"
+units = "J/byte"
+description = "Energy spent per NVLink byte transferred at the package boundary."
+kind = "ROOT_INPUT"
+sp_units = "joule/byte"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.nic.energy_per_byte"
+symbol = "E_B_NIC_GPU"
+units = "J/byte"
+description = "Energy spent per scale-out byte transferred by the GPU-adjacent NIC path."
+kind = "ROOT_INPUT"
+sp_units = "joule/byte"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.interconnect"
+symbol = "P_GPU_int"
+units = "W"
+description = "Power spent driving NVLink and scale-out traffic."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.total"
+symbol = "P_GPU_tot"
+units = "W"
+description = "Total package power from compute, memory, and interconnect terms."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.headroom"
+symbol = "P_head_GPU"
+units = "W"
+description = "Signed TDP headroom. Negative means the modeled operating point exceeds package TDP."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.tdp_utilization"
+symbol = "rho_TDP_GPU"
+units = "dimensionless"
+description = "Fraction of TDP currently consumed by the modeled package operating point."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.power.throttle_factor"
+symbol = "phi_throttle_GPU"
+units = "dimensionless"
+description = "Multiplicative throttle factor that clips effective peak throughput when modeled power exceeds TDP."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.flops_per_joule_peak"
+symbol = "F_J_GPU"
+units = "FLOP/J"
+description = "Peak FLOPs delivered per joule at the current package operating point."
+kind = "DERIVED"
+sp_units = "FLOP/(second*watt)"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.joules_per_flop_peak"
+symbol = "J_F_GPU"
+units = "J/FLOP"
+description = "Reciprocal peak energy efficiency of the package."
+kind = "DERIVED"
+sp_units = "second*watt/FLOP"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.bytes_per_joule_peak"
+symbol = "B_J_HBM_GPU"
+units = "byte/J"
+description = "Effective HBM bytes delivered per joule at the current package operating point."
+kind = "DERIVED"
+sp_units = "byte/(second*watt)"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.hbm.sweep_time"
+symbol = "T_sweep_HBM_GPU"
+units = "s"
+description = "Time required to stream once through the effective HBM capacity at effective HBM bandwidth."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.balance_point"
+symbol = "AI_bal"
+units = "FLOP/byte"
+description = "Raw GPU roofline balance point, using raw peak FLOPs and raw HBM bandwidth."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.balance_point_effective"
+symbol = "AI_bal_eff"
+units = "FLOP/byte"
+description = "Effective balance point using power-limited effective compute and effective HBM bandwidth."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[variables]]
+name = "gpu.bytes_per_flop_effective"
+symbol = "B_F_GPU_eff"
+units = "byte/FLOP"
+description = "Inverse of the effective balance point, useful as a memory-balance check."
+kind = "DERIVED"
+sp_units = "byte/FLOP"
+
+[[variables.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.sm_tensor_core_area"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_TC_SM_gpu"
+rhs = "A_TC_unit_SM_gpu*N_tc_sm_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Total Tensor Core area equals Tensor Cores per SM times the area of one Tensor Core macro."
+
+[[equations.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[equations]]
+name = "gpu.eq.sm_tile_active_area"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_SM_active_gpu"
+rhs = "A_SMEM_SM_gpu + A_TC_SM_gpu + A_local_xbar_SM_gpu + A_reg_SM_gpu + A_sched_ctrl_SM_gpu"
+eval_mode = "scalar"
+check_units = true
+description = "Active SM tile area sums Tensor Core, register-file, shared-memory, scheduler/control, and local-interconnect blocks."
+
+[[equations.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[equations]]
+name = "gpu.eq.sm_tile_area"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_SM_tile_gpu"
+rhs = "A_SM_active_gpu*(phi_SM_overhead_gpu + 1)/eta_SM_layout_gpu"
+eval_mode = "scalar"
+check_units = true
+description = "Budgeted SM tile area inflates named active block area by overhead and layout utilization."
+
+[[equations.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[equations]]
+name = "gpu.eq.n_sms_area_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_SM_area_cap"
+rhs = "A_die_gpu*phi_SM_area_gpu*(1 - rho_SM_red_gpu)/A_SM_tile_gpu"
+eval_mode = "scalar"
+check_units = true
+description = "Continuous SM tile capacity from usable die area, SM area share, redundancy reserve, and per-SM tile area."
+
+[[equations.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[equations]]
+name = "gpu.eq.n_sms_floorplan"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "N_SM"
+rhs = "floor(N_SM_area_cap)"
+eval_mode = "scalar"
+check_units = false
+description = "SM count can be approximated as the integer floor of area-budgeted SM capacity."
+validity = "(phi_SM_area_gpu >= 0) & (rho_SM_red_gpu >= 0) & (phi_SM_area_gpu <= 1) & (rho_SM_red_gpu <= 1)"
+
+[[equations.references]]
+citation = "GPU floorplanning abstraction: die area budget divided by per-SM tile area"
+kind = "memo"
+
+[[equations]]
+name = "gpu.eq.tc_count"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_TC"
+rhs = "N_SM*N_tc_sm_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Tensor Core count equals SM count times Tensor Cores per SM."
+
+[[equations.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.peak_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU"
+rhs = "N_SM*P_sm_tc_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Raw peak GPU FLOPs aggregate the raw per-SM peak across all SMs."
+
+[[equations.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.peak_flops_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_eff"
+rhs = "N_SM*P_sm_tc_eff_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Effective GPU peak aggregates the issue-efficiency-limited per-SM peak across all SMs."
+
+[[equations.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.peak_flops_sparse"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_sparse"
+rhs = "N_SM*P_sm_sparse_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Sparse dense-equivalent peak aggregates sparse per-SM throughput across the die."
+
+[[equations.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.peak_dp4a"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_dp4a"
+rhs = "N_SM*P_dp4a_sm_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Peak DP4A throughput is the per-SM DP4A peak times SM count."
+
+[[equations.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.peak_dp2a"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_dp2a"
+rhs = "N_SM*P_dp2a_sm_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Peak DP2A throughput is the per-SM DP2A peak times SM count."
+
+[[equations.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.peak_sfu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_sfu"
+rhs = "N_SM*P_sfu_sm_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Peak SFU throughput is the per-SM SFU peak times SM count."
+
+[[equations.references]]
+citation = "GPU compute aggregation: per-SM arithmetic throughput and functional-unit counts scale by active SM count."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.reg_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_reg_GPU"
+rhs = "B_reg_sm*N_SM"
+eval_mode = "scalar"
+check_units = true
+description = "Total register-file capacity equals per-SM register bytes times SM count."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.smem_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_smem_GPU"
+rhs = "B_SMEM*N_SM"
+eval_mode = "scalar"
+check_units = true
+description = "Total SMEM capacity equals per-SM SMEM bytes times SM count."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.tmem_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_tmem_GPU"
+rhs = "B_TMEM*N_SM"
+eval_mode = "scalar"
+check_units = true
+description = "Total TMEM capacity equals per-SM TMEM bytes times SM count."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.l2_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_L2_GPU"
+rhs = "B_L2"
+eval_mode = "scalar"
+check_units = true
+description = "GPU-level L2 capacity is the underlying package L2 capacity."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.onchip_sram_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_onchip_GPU"
+rhs = "B_L2_GPU + B_reg_GPU + B_smem_GPU + B_tmem_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "On-chip memory adds register files, SMEM, TMEM, and L2."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.reg_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_reg_GPU"
+rhs = "BW_reg_eff*N_SM"
+eval_mode = "scalar"
+check_units = true
+description = "Aggregate register bandwidth equals effective per-SM register bandwidth times SM count."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.smem_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_smem_GPU"
+rhs = "BW_SMEM_sm*N_SM"
+eval_mode = "scalar"
+check_units = true
+description = "Aggregate SMEM bandwidth equals per-SM SMEM bandwidth times SM count."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.tmem_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_tmem_GPU"
+rhs = "BW_TMEM_sm*N_SM"
+eval_mode = "scalar"
+check_units = true
+description = "Aggregate TMEM bandwidth equals per-SM TMEM bandwidth times SM count."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.l2_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_L2_GPU"
+rhs = "BW_L2"
+eval_mode = "scalar"
+check_units = true
+description = "GPU-level L2 bandwidth is the underlying package L2 bandwidth."
+
+[[equations.references]]
+citation = "GPU memory aggregation: per-SM register, shared-memory, and TMEM resources scale by SM count, while package L2 is exposed as a GPU-level alias."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_GPU_eff"
+rhs = "BW_HBM_eff"
+eval_mode = "scalar"
+check_units = true
+description = "GPU-level effective HBM bandwidth aliases the lower-scope HBM effective bandwidth."
+
+[[equations.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_capacity_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_GPU_eff"
+rhs = "B_HBM_eff_cap"
+eval_mode = "scalar"
+check_units = true
+description = "GPU-level effective HBM capacity aliases the lower-scope effective HBM capacity."
+
+[[equations.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_pins_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_pins_HBM_GPU"
+rhs = "N_HBM_stacks*N_pins_HBM"
+eval_mode = "scalar"
+check_units = true
+description = "Total HBM pins equal stack count times pins per stack."
+
+[[equations.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_bw_per_pin"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_pin_HBM_GPU"
+rhs = "BW_HBM_GPU_eff/N_pins_HBM_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Average effective HBM bandwidth per pin equals effective package bandwidth divided by total HBM pins."
+
+[[equations.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_bw_per_stack_avg"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_stack_HBM_GPU"
+rhs = "BW_HBM_GPU_eff/N_HBM_stacks"
+eval_mode = "scalar"
+check_units = true
+description = "Average effective HBM bandwidth per stack equals package bandwidth divided by stack count."
+
+[[equations.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_capacity_per_stack_avg"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_stack_HBM_GPU"
+rhs = "B_HBM_GPU_eff/N_HBM_stacks"
+eval_mode = "scalar"
+check_units = true
+description = "Average effective HBM capacity per stack equals package effective capacity divided by stack count."
+
+[[equations.references]]
+citation = "GPU HBM package view: effective HBM capacity, bandwidth, pins, and per-stack averages are aliases or normalizations of the lower-scope HBM package model."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.pcie_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_PCIE_GPU"
+rhs = "BW_PCIe"
+eval_mode = "scalar"
+check_units = true
+description = "GPU-level PCIe bandwidth aliases the lower-scope PCIe bandwidth variable."
+
+[[equations.references]]
+citation = "GPU host-link aliases expose lower-scope PCIe and CXL bandwidths at GPU package scope."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.cxl_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_CXL_GPU"
+rhs = "BW_CXL"
+eval_mode = "scalar"
+check_units = true
+description = "GPU-level CXL bandwidth aliases the lower-scope CXL bandwidth variable."
+
+[[equations.references]]
+citation = "GPU host-link aliases expose lower-scope PCIe and CXL bandwidths at GPU package scope."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.nvlink_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NVL_GPU"
+rhs = "N_NVL*r_NVL_lane"
+eval_mode = "scalar"
+check_units = true
+description = "Raw aggregate NVLink bandwidth equals lane count times lane rate."
+
+[[equations.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.nvlink_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NVL_GPU_eff"
+rhs = "BW_NVL_GPU*eta_NVL_proto_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Effective NVLink payload bandwidth equals raw NVLink bandwidth times protocol efficiency."
+
+[[equations.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.nvlink_tx_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NVL_tx_GPU"
+rhs = "BW_NVL_GPU_eff*rho_NVL_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Actual NVLink payload injection equals effective NVLink bandwidth times link utilization."
+
+[[equations.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.nic_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NIC_GPU_eff"
+rhs = "BW_NIC_GPU*eta_NIC_proto_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Effective scale-out payload bandwidth equals raw NIC bandwidth times protocol efficiency."
+
+[[equations.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.nic_tx_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NIC_tx_GPU"
+rhs = "BW_NIC_GPU_eff*rho_NIC_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Actual scale-out payload injection equals effective NIC bandwidth times utilization."
+
+[[equations.references]]
+citation = "GPU fabric IO model: raw per-GPU link rate is converted to effective payload bandwidth by protocol efficiency and then to transmitted bandwidth by utilization."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.compute_sm_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_SM"
+rhs = "N_SM*N_gate_eq_SM_GPU*P_gate"
+eval_mode = "scalar"
+check_units = true
+description = "SM-local compute power equals equivalent active gates per SM times lower-scope per-gate power, aggregated over all SMs."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.compute_uncore_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_uncore"
+rhs = "N_gate_eq_uncore_GPU*P_gate"
+eval_mode = "scalar"
+check_units = true
+description = "Uncore package power is modeled as equivalent uncore gate count times lower-scope per-gate power."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.compute_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_comp"
+rhs = "P_GPU_SM + P_GPU_uncore"
+eval_mode = "scalar"
+check_units = true
+description = "Compute-domain package power adds SM-local and uncore logic power."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.memory_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_mem"
+rhs = "BW_HBM_GPU_eff*E_B_hbm*rho_HBM_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "HBM power is modeled as active HBM byte rate times HBM energy per byte."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.interconnect_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_int"
+rhs = "BW_NIC_tx_GPU*E_B_NIC_GPU + BW_NVL_tx_GPU*E_B_NVL_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Interconnect power is payload byte rate on each fabric times that fabric's energy per byte."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.power_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_tot"
+rhs = "P_GPU_comp + P_GPU_int + P_GPU_mem"
+eval_mode = "scalar"
+check_units = true
+description = "Total GPU package power decomposes into compute, memory, and interconnect terms."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.power_headroom"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_head_GPU"
+rhs = "-P_GPU_tot + TDP_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "TDP headroom is package TDP minus the modeled package power."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.tdp_utilization"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "rho_TDP_GPU"
+rhs = "P_GPU_tot/TDP_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "TDP utilization is modeled package power divided by package TDP."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.power_throttle_factor"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "phi_throttle_GPU"
+rhs = "Piecewise((1, P_GPU_tot <= TDP_GPU), (TDP_GPU/P_GPU_tot, True))"
+eval_mode = "scalar"
+check_units = false
+description = "The package is unthrottled below TDP, and otherwise its effective peak is scaled down in proportion to TDP over modeled power."
+pieces = [
+    { expr = "1", cond = "P_GPU_tot <= TDP_GPU" },
+    { expr = "TDP_GPU/P_GPU_tot", cond = "True" },
+]
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.peak_flops_power_limited"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_GPU_pwlim"
+rhs = "P_GPU_eff*phi_throttle_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Power-limited effective peak equals issue-efficiency-limited peak times the power-throttle factor."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.flops_per_joule_peak"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_J_GPU"
+rhs = "P_GPU_pwlim/P_GPU_tot"
+eval_mode = "scalar"
+check_units = true
+description = "Peak FLOPs per joule equals power-limited effective peak throughput divided by package power."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.joules_per_flop_peak"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "J_F_GPU"
+rhs = "P_GPU_tot/P_GPU_pwlim"
+eval_mode = "scalar"
+check_units = true
+description = "Joules per FLOP is the reciprocal of peak FLOPs per joule."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_bytes_per_joule_peak"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_J_HBM_GPU"
+rhs = "BW_HBM_GPU_eff/P_GPU_tot"
+eval_mode = "scalar"
+check_units = true
+description = "HBM bytes per joule equals effective HBM bandwidth divided by package power."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.hbm_sweep_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_sweep_HBM_GPU"
+rhs = "B_HBM_GPU_eff/BW_HBM_GPU_eff"
+eval_mode = "scalar"
+check_units = true
+description = "Streaming once through effective HBM capacity takes capacity divided by effective bandwidth."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.balance_point"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_bal"
+rhs = "P_GPU/BW_HBM"
+eval_mode = "scalar"
+check_units = true
+description = "Raw roofline balance point equals raw peak FLOPs divided by raw HBM bandwidth."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.balance_point_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_bal_eff"
+rhs = "P_GPU_pwlim/BW_HBM_GPU_eff"
+eval_mode = "scalar"
+check_units = true
+description = "Effective balance point equals power-limited effective peak divided by effective HBM bandwidth."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"
+
+[[equations]]
+name = "gpu.eq.bytes_per_flop_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_F_GPU_eff"
+rhs = "BW_HBM_GPU_eff/P_GPU_pwlim"
+eval_mode = "scalar"
+check_units = true
+description = "Effective bytes per FLOP is the reciprocal of the effective balance point."
+
+[[equations.references]]
+citation = "GPU package power is modeled as compute-domain logic power plus HBM traffic energy and package-boundary fabric traffic energy."
+kind = "model"

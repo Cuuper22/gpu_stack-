@@ -1,20 +1,12 @@
 """
-Relations defined by change or by repetition.
-
-A DifferentialEquation states a rate of change: d(lhs)/d(indep_var) = rhs.
-An IterativeEquation states a fixed procedure: apply a map to an initial
-value some number of times. Both keep their extra structure (independent
-variable, boundary conditions, iteration binder) visible to the dependency
-graph without leaking local binder symbols as model dependencies.
+Relations defined by change or by repetition: DifferentialEquation & IterativeEquation.
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional, Set, Union
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Union
 
-import sympy as sp
-
-from .equation_base import Equation
+from .equation_base import Equation, _UNSET
 from .equation_types import EquationKind, RelationRole
 from .symbolic import (
     ExprLike,
@@ -26,30 +18,27 @@ from .variable import Variable
 
 
 class DifferentialEquation(Equation):
-    """
-    ``d^order(lhs) / d(indep_var)^order == rhs``.
-
-    Typical use: dN/dt = -lambda*N, dV/dt = I/C, or d2x/dt2 = F/m.
-    ``boundary`` carries initial/boundary conditions as a plain dict.
-    """
+    """``d^order(lhs) / d(indep_var)^order == rhs``."""
 
     kind = EquationKind.DIFFERENTIAL
+    _indep_var_id: Optional[int]
+    _indep_var_name: str
 
     def __init__(
         self,
-        name,
-        lhs,
-        rhs,
-        indep_var: Union[Variable, sp.Symbol],
+        name: str,
+        lhs: Any,
+        rhs: Any,
+        indep_var: Union[Variable, Any],
         order: int = 1,
-        boundary: Optional[Dict] = None,
+        boundary: Optional[Dict[Any, Any]] = None,
         description: str = "",
-        references=None,
+        references: Any = None,
         check_units: bool = False,
         role: Optional[RelationRole] = None,
         variant: Optional[str] = None,
     ):
-        self.indep_sym = (
+        self._indep_sym: Any = (
             indep_var.symbol if isinstance(indep_var, Variable) else indep_var
         )
         self.order = order
@@ -65,13 +54,38 @@ class DifferentialEquation(Equation):
             variant=variant,
         )
 
-    def _check_units(self) -> None:
-        """Unit check where the left side is d^order(lhs)/d(indep)^order.
+    @classmethod
+    def _init_from_ir(
+        cls,
+        eq_ir: Dict[str, Any],
+        var_by_id: Sequence[Variable],
+    ) -> "DifferentialEquation":
+        obj = super()._init_from_ir(eq_ir, var_by_id)
+        assert isinstance(obj, DifferentialEquation)
+        meta = eq_ir.get("meta") or {}
+        obj._indep_sym = _UNSET
+        obj._indep_var_id = meta.get("indep_var_id")
+        obj._indep_var_name = meta.get("indep_var", "t")
+        obj.order = int(meta.get("order", 1))
+        obj.boundary = dict(meta.get("boundary") or {})
+        return obj
 
-        The base class compares the lhs variable's own unit to the rhs, which
-        is wrong for a derivative: the rhs has the lhs unit divided by the
-        independent variable's unit once per order.
-        """
+    @property
+    def indep_sym(self) -> Any:
+        if self._indep_sym is _UNSET:
+            indep_id = getattr(self, "_indep_var_id", None)
+            if indep_id is not None and self._var_by_id is not None:
+                self._indep_sym = self._var_by_id[indep_id].symbol
+            else:
+                import sympy as sp
+                self._indep_sym = sp.Symbol(getattr(self, "_indep_var_name", "t"))
+        return self._indep_sym
+
+    @indep_sym.setter
+    def indep_sym(self, value: Any) -> None:
+        self._indep_sym = value
+
+    def _check_units(self) -> None:
         from .registry import Registry
         from .units import check_equation_units, infer_expr_units_with_coefficient
 
@@ -89,7 +103,8 @@ class DifferentialEquation(Equation):
         rhs_units = infer_expr_units_with_coefficient(self.rhs, unit_lookup, self.name)
         check_equation_units(lhs_units, rhs_units, self.name)
 
-    def as_sympy(self):
+    def as_sympy(self) -> Any:
+        import sympy as sp
         lhs_expr = self.lhs
         if isinstance(lhs_expr, sp.Symbol):
             f = sp.Function(str(lhs_expr))
@@ -103,47 +118,41 @@ class DifferentialEquation(Equation):
 
 
 class IterativeEquation(Equation):
-    """
-    ``lhs`` is what you get by applying ``map_expr`` repeatedly, starting
-    from ``initial``, either ``n_iter`` times or until ``convergence`` holds.
-
-    Typical use: Newton-Schulz iteration for matrix orthogonalization in
-    Muon. The ``iteration_variable`` is a local binder — it stands for
-    "the previous iterate", not a model quantity, so it is excluded from
-    dependency wiring.
-    """
+    """Iterative map relation with local binder excluded from model dependencies."""
 
     kind = EquationKind.ITERATIVE
+    _meta_iter: Dict[str, Any]
 
     def __init__(
         self,
-        name,
-        lhs,
+        name: str,
+        lhs: Any,
         map_expr: ExprLike,
-        iteration_variable: Union[Variable, sp.Symbol, str],
+        iteration_variable: Union[Variable, Any, str],
         initial: Optional[ExprLike] = None,
         n_iter: Optional[ExprLike] = None,
-        convergence: Optional[sp.Expr] = None,
+        convergence: Optional[Any] = None,
         description: str = "",
-        references=None,
+        references: Any = None,
         check_units: bool = False,
         role: Optional[RelationRole] = None,
         variant: Optional[str] = None,
     ):
-        self.map_expr = to_expr(map_expr)
+        import sympy as sp
+        self._map_expr_sym: Any = to_expr(map_expr)
         if isinstance(iteration_variable, Variable):
-            self.iter_sym = iteration_variable.symbol
+            self._iter_sym: Any = iteration_variable.symbol
         elif isinstance(iteration_variable, sp.Symbol):
-            self.iter_sym = iteration_variable
+            self._iter_sym = iteration_variable
         else:
-            self.iter_sym = sp.Symbol(str(iteration_variable))
-        self.initial = to_expr(initial) if initial is not None else None
-        self.n_iter = to_expr(n_iter) if n_iter is not None else None
-        self.convergence = convergence
+            self._iter_sym = sp.Symbol(str(iteration_variable))
+        self._initial_sym: Any = to_expr(initial) if initial is not None else None
+        self._n_iter_sym: Any = to_expr(n_iter) if n_iter is not None else None
+        self._convergence_sym: Any = convergence
         super().__init__(
             name,
             lhs,
-            self.map_expr,
+            self._map_expr_sym,
             description,
             references,
             check_units,
@@ -151,8 +160,73 @@ class IterativeEquation(Equation):
             variant=variant,
         )
 
-    def unfold(self, k: int) -> sp.Expr:
-        """Unfold the iteration k times starting from ``initial``."""
+    @classmethod
+    def _init_from_ir(
+        cls,
+        eq_ir: Dict[str, Any],
+        var_by_id: Sequence[Variable],
+    ) -> "IterativeEquation":
+        obj = super()._init_from_ir(eq_ir, var_by_id)
+        assert isinstance(obj, IterativeEquation)
+        obj._meta_iter = eq_ir.get("meta") or {}
+        obj._map_expr_sym = _UNSET
+        obj._iter_sym = _UNSET
+        obj._initial_sym = _UNSET
+        obj._n_iter_sym = _UNSET
+        obj._convergence_sym = _UNSET
+        return obj
+
+    def _materialize_iter_sympy(self) -> None:
+        if self._iter_sym is not _UNSET:
+            return
+        import sympy as sp
+        meta = getattr(self, "_meta_iter", {}) or {}
+        locals_map = {v.symbol_name: v.symbol for v in (self._var_by_id or ())}
+        iv_name = str(meta.get("iter_var") or "_X_iter").lstrip("_")
+        dummy = sp.Dummy(iv_name)
+        locals_map[str(meta.get("iter_var") or "_X_iter")] = dummy
+        locals_map["Transpose"] = sp.Function("Transpose")
+        self._iter_sym = dummy
+        self._map_expr_sym = sp.sympify(meta.get("map_expr") or self._ir["rhs_str"], locals=locals_map) if self._ir else self.rhs
+        init_s = meta.get("initial")
+        self._initial_sym = sp.sympify(init_s, locals=locals_map) if init_s is not None else None
+        ni_s = meta.get("n_iter")
+        self._n_iter_sym = sp.sympify(ni_s, locals=locals_map) if ni_s is not None else None
+        conv_s = meta.get("convergence")
+        if conv_s is not None:
+            locals_map["_r_ns_opt"] = sp.Dummy("r_ns_opt")
+            self._convergence_sym = sp.sympify(conv_s, locals=locals_map)
+        else:
+            self._convergence_sym = None
+        # Ensure self._rhs_sym uses the same dummy binder
+        self._rhs_sym = self._map_expr_sym
+
+    @property
+    def map_expr(self) -> Any:
+        self._materialize_iter_sympy()
+        return self._map_expr_sym
+
+    @property
+    def iter_sym(self) -> Any:
+        self._materialize_iter_sympy()
+        return self._iter_sym
+
+    @property
+    def initial(self) -> Any:
+        self._materialize_iter_sympy()
+        return self._initial_sym
+
+    @property
+    def n_iter(self) -> Any:
+        self._materialize_iter_sympy()
+        return self._n_iter_sym
+
+    @property
+    def convergence(self) -> Any:
+        self._materialize_iter_sympy()
+        return self._convergence_sym
+
+    def unfold(self, k: int) -> Any:
         if self.initial is None:
             raise ValueError("No initial value set for this IterativeEquation.")
         x = self.initial
@@ -160,7 +234,8 @@ class IterativeEquation(Equation):
             x = self.map_expr.subs(self.iter_sym, x)
         return x
 
-    def as_sympy(self):
+    def as_sympy(self) -> Any:
+        import sympy as sp
         return sp.Eq(self.lhs, self.value_expr({}), evaluate=False)
 
     def _dependency_exprs(self) -> List[object]:
@@ -178,21 +253,11 @@ class IterativeEquation(Equation):
         ]
         return [expr for expr in exprs if expr is not None]
 
-    def _bound_symbols(self) -> Set[sp.Symbol]:
+    def _bound_symbols(self) -> Set[Any]:
         return {self.iter_sym}
 
-    def value_expr(
-        self,
-        subs: Optional[Mapping[sp.Symbol, sp.Expr]] = None,
-    ) -> sp.Expr:
-        """
-        The iterated value as an expression, without leaking the binder.
-
-        When the iteration count is a small concrete integer and every input
-        is already numeric, unfold the map that many times and return the
-        closed result. Otherwise return a symbolic ``iterate(f, x0, n)``
-        placeholder that keeps the structure inspectable.
-        """
+    def value_expr(self, subs: Optional[Mapping[Any, Any]] = None) -> Any:
+        import sympy as sp
         bound_symbols = self._bound_symbols()
         subs_map = {
             sym: value

@@ -1,0 +1,1564 @@
+# Domain specification: thermal (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "thermal"
+scope = "thermal"
+tier = "core"
+description = "Package-to-facility thermal path, cooling overhead, and PUE."
+
+[[variables]]
+name = "thermal.path.theta_die_attach"
+symbol = "theta_die"
+units = "K/W"
+description = "Die-attach and local silicon-to-lid thermal resistance."
+kind = "ROOT_INPUT"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.path.theta_tim"
+symbol = "theta_tim"
+units = "K/W"
+description = "Thermal interface material resistance."
+kind = "ROOT_INPUT"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.path.theta_spreader"
+symbol = "theta_spr"
+units = "K/W"
+description = "Heat-spreader and lid thermal resistance."
+kind = "ROOT_INPUT"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.path.theta_coldplate"
+symbol = "theta_cp"
+units = "K/W"
+description = "Cold-plate conduction resistance."
+kind = "ROOT_INPUT"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.path.theta_fluid_film"
+symbol = "theta_ff"
+units = "K/W"
+description = "Fluid-side film resistance from the cold plate into the coolant stream."
+kind = "ROOT_INPUT"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.theta_jc"
+symbol = "theta_jc"
+units = "K/W"
+description = "Junction-to-case thermal resistance of the package path above the cold plate."
+kind = "DERIVED"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.theta_ca"
+symbol = "theta_ca"
+units = "K/W"
+description = "Case-to-coolant thermal resistance through the cold plate and fluid film."
+kind = "DERIVED"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.theta_ja"
+symbol = "theta_ja"
+units = "K/W"
+description = "Overall junction-to-coolant thermal resistance."
+kind = "DERIVED"
+sp_units = "kelvin/watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.t_case"
+symbol = "T_case"
+units = "K"
+description = "Case or lid temperature of the package."
+kind = "DERIVED"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.t_junction"
+symbol = "T_j"
+units = "K"
+description = "Die junction temperature."
+kind = "DERIVED"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.t_inlet"
+symbol = "T_c_in"
+units = "K"
+description = "Coolant supply temperature entering the cold plate."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.t_ambient"
+symbol = "T_amb"
+units = "K"
+description = "Server inlet or surrounding ambient dry-bulb temperature."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.q_removed"
+symbol = "Q_rem"
+units = "W"
+description = "Heat-removal capacity of the cold plate coolant path for one package."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.q_required"
+symbol = "Q_req"
+units = "W"
+description = "Non-radiative heat that the coolant path must remove from one package."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.headroom"
+symbol = "Q_margin"
+units = "W"
+description = "Cold-plate heat-removal margin after subtracting required heat removal from available heat-removal capacity."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.rad.area"
+symbol = "A_rad"
+units = "m^2"
+description = "Radiating surface area of the package or nearby heat spreader."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.rad.emissivity"
+symbol = "eps_r"
+units = "dimensionless"
+description = "Effective emissivity of the radiating package surface."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.rad.power"
+symbol = "P_rad"
+units = "W"
+description = "Radiative heat-transfer power from the package to its surroundings."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.t_outlet"
+symbol = "T_c_out"
+units = "K"
+description = "Coolant return temperature leaving the cold plate."
+kind = "DERIVED"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.t_avg"
+symbol = "T_c_avg"
+units = "K"
+description = "Average coolant temperature through the cold plate."
+kind = "DERIVED"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.m_dot"
+symbol = "m_dot"
+units = "kg/s"
+description = "Coolant mass-flow rate through one package cold plate."
+kind = "ROOT_INPUT"
+sp_units = "kilogram/second"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.c_p"
+symbol = "c_p"
+units = "J/(kg*K)"
+description = "Coolant specific heat capacity."
+kind = "ROOT_INPUT"
+sp_units = "joule/(kelvin*kilogram)"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.delta_T"
+symbol = "dT_c"
+units = "K"
+description = "Coolant temperature rise across one package cold plate."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.density"
+symbol = "rho_c"
+units = "kg/m^3"
+description = "Coolant density for flow and pump-power calculations."
+kind = "ROOT_INPUT"
+sp_units = "kilogram/meter**3"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.coolant.vol_flow"
+symbol = "Qdot_c"
+units = "m^3/s"
+description = "Coolant volumetric flow through one package cold plate."
+kind = "DERIVED"
+sp_units = "meter**3/second"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.loop_delta_p"
+symbol = "dP_loop"
+units = "Pa"
+description = "Pressure drop across the package liquid-cooling loop served by the pump."
+kind = "ROOT_INPUT"
+sp_units = "pascal"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.pump_efficiency"
+symbol = "eta_pump"
+units = "dimensionless"
+description = "Hydraulic-to-electrical efficiency of the coolant pump."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.pump_power_per_gpu"
+symbol = "P_pump_g"
+units = "W"
+description = "Pump power attributable to one package cold-plate loop."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.pump_power_site"
+symbol = "P_pump_site"
+units = "W"
+description = "Aggregate site pump power allocated to GPU liquid-cooling loops."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.liquid_heat_removed_site"
+symbol = "Q_liq_site"
+units = "W"
+description = "Aggregate liquid-side heat-removal capacity across all GPU cold plates."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.cdu_aux_fraction"
+symbol = "f_cdu_aux"
+units = "dimensionless"
+description = "CDU auxiliary electric-power fraction relative to liquid heat removed at the site."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.cdu_power"
+symbol = "P_cdu"
+units = "W"
+description = "Coolant distribution unit power."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.air_flow_rate"
+symbol = "Vdot_air"
+units = "m^3/s"
+description = "Airflow rate through fans used for room air management or dry coolers."
+kind = "ROOT_INPUT"
+sp_units = "meter**3/second"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.fan_pressure_rise"
+symbol = "dP_fan"
+units = "Pa"
+description = "Pressure rise developed by the fan system."
+kind = "ROOT_INPUT"
+sp_units = "pascal"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.fan_efficiency"
+symbol = "eta_fan"
+units = "dimensionless"
+description = "Electrical-to-airflow efficiency of the fan system."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.fan_power"
+symbol = "P_fan"
+units = "W"
+description = "Aggregate fan power."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.heat_load"
+symbol = "Q_site"
+units = "W"
+description = "Site heat load from IT equipment. In steady state this is the same as IT electrical power."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.heat_reuse_fraction"
+symbol = "f_reuse"
+units = "dimensionless"
+description = "Fraction of site heat load diverted to useful heat reuse instead of the cooling tower or dry cooler."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.recovered_heat_power"
+symbol = "Q_reuse"
+units = "W"
+description = "Heat power recovered for district heating or other reuse paths."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.heat_to_reject"
+symbol = "Q_reject"
+units = "W"
+description = "Heat that still must be rejected to the environment after any reuse."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.wet_bulb"
+symbol = "T_wb"
+units = "K"
+description = "Ambient wet-bulb temperature relevant for evaporative cooling and tower operation."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.free_cooling_threshold"
+symbol = "T_fc"
+units = "K"
+description = "Wet-bulb threshold below which the site can satisfy the cooling load without active chilling."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.free_cooling_fraction"
+symbol = "f_fc"
+units = "dimensionless"
+description = "Fraction of the facility heat-rejection load that can be handled by free cooling rather than an active chiller."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.chiller_cop"
+symbol = "COP_ch"
+units = "dimensionless"
+description = "Coefficient of performance of the active chiller plant."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.chiller_heat_load"
+symbol = "Q_ch"
+units = "W"
+description = "Heat load that must still be lifted by the active chiller plant."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.chiller_power"
+symbol = "P_ch"
+units = "W"
+description = "Electrical power of the active chiller plant."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.tower_aux_fraction"
+symbol = "f_twr_aux"
+units = "dimensionless"
+description = "Auxiliary electric-power fraction for the cooling tower or dry-cooler path, excluding chiller power."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.tower_power"
+symbol = "P_twr"
+units = "W"
+description = "Cooling-tower or dry-cooler auxiliary power."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.humidity_control_power"
+symbol = "P_hum"
+units = "W"
+description = "Power used for humidity control and condensation management."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.cooling_power"
+symbol = "P_cool"
+units = "W"
+description = "Total facility cooling power."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.ups_loss_fraction"
+symbol = "f_ups_loss"
+units = "dimensionless"
+description = "UPS conversion and battery-system loss fraction relative to IT power."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.transformer_loss_fraction"
+symbol = "f_xfrm_loss"
+units = "dimensionless"
+description = "Transformer and power-distribution loss fraction relative to IT power."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.lighting_power_per_rack"
+symbol = "P_light_rack"
+units = "W/rack"
+description = "Lighting and small non-IT facility electrical load allocated per rack."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.misc_fraction"
+symbol = "f_misc_fac"
+units = "dimensionless"
+description = "Miscellaneous facility electrical-load fraction relative to IT power."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.ups_loss"
+symbol = "P_ups"
+units = "W"
+description = "UPS conversion and battery-system losses."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.transformer_loss"
+symbol = "P_xfrm"
+units = "W"
+description = "Transformer and power-distribution losses."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.lighting"
+symbol = "P_light"
+units = "W"
+description = "Lighting and small non-IT facility electrical load."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.misc"
+symbol = "P_misc_fac"
+units = "W"
+description = "Other facility electrical load not captured elsewhere."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.dc.total_power"
+symbol = "P_dc"
+units = "W"
+description = "Total site electrical load including IT, cooling, and other facility overheads."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.dc.pue"
+symbol = "PUE"
+units = "dimensionless"
+description = "Power Usage Effectiveness, defined as total site power divided by IT load."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.floor_area"
+symbol = "A_fac"
+units = "m^2"
+description = "Gross facility floor area allocated to the site."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "Facility sizing quantities expose floor area, electrical design capacity, and cooling design capacity as capex-facing root inputs."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.power_design_capacity"
+symbol = "P_fac_design"
+units = "W"
+description = "Nameplate electrical design capacity for the facility power infrastructure."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility sizing quantities expose floor area, electrical design capacity, and cooling design capacity as capex-facing root inputs."
+kind = "model"
+
+[[variables]]
+name = "thermal.facility.cooling_design_capacity"
+symbol = "Q_cool_design"
+units = "W"
+description = "Nameplate thermal design capacity for the facility cooling infrastructure."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Facility sizing quantities expose floor area, electrical design capacity, and cooling design capacity as capex-facing root inputs."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.latent_heat"
+symbol = "h_fg"
+units = "J/kg"
+description = "Latent heat used to evaporate tower water."
+kind = "ROOT_INPUT"
+sp_units = "joule/kilogram"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.density"
+symbol = "rho_wL"
+units = "kg/L"
+description = "Water density expressed in kilograms per liter for WUE conversions."
+kind = "ROOT_INPUT"
+sp_units = "kilogram/liter"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.cycles_of_concentration"
+symbol = "N_coc"
+units = "dimensionless"
+description = "Cycles of concentration in the cooling tower."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.drift_fraction"
+symbol = "f_drift"
+units = "dimensionless"
+description = "Fractional tower drift loss relative to evaporated water mass."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.evap_rate"
+symbol = "m_evap"
+units = "kg/s"
+description = "Evaporation mass-flow rate needed to reject the site heat load through evaporative cooling."
+kind = "DERIVED"
+sp_units = "kilogram/second"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.blowdown_rate"
+symbol = "m_blow"
+units = "kg/s"
+description = "Blowdown mass-flow rate required by cooling-tower chemistry control."
+kind = "DERIVED"
+sp_units = "kilogram/second"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.drift_rate"
+symbol = "m_drift"
+units = "kg/s"
+description = "Drift mass-flow rate from cooling-tower droplets lost to the environment."
+kind = "DERIVED"
+sp_units = "kilogram/second"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.usage_rate"
+symbol = "Wdot_use"
+units = "L/s"
+description = "Total site water usage rate."
+kind = "DERIVED"
+sp_units = "liter/second"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.water.wue"
+symbol = "WUE"
+units = "L/kWh"
+description = "Water Usage Effectiveness of the site."
+kind = "DERIVED"
+sp_units = "liter/(1000*hour*watt)"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.ashrae_a1_inlet_min"
+symbol = "T_A1_min"
+units = "K"
+description = "Lower inlet-temperature bound for an ASHRAE A1-style operating window."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.ashrae_a1_inlet_max"
+symbol = "T_A1_max"
+units = "K"
+description = "Upper inlet-temperature bound for an ASHRAE A1-style operating window."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.relative_humidity"
+symbol = "RH"
+units = "dimensionless"
+description = "Relative humidity in the IT room or inlet air stream."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.relative_humidity_min"
+symbol = "RH_min"
+units = "dimensionless"
+description = "Lower relative-humidity limit for safe operation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.relative_humidity_max"
+symbol = "RH_max"
+units = "dimensionless"
+description = "Upper relative-humidity limit for safe operation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.dew_point"
+symbol = "T_dew"
+units = "K"
+description = "Dew-point temperature of the local air stream."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.condensation_margin"
+symbol = "dT_cond"
+units = "K"
+description = "Minimum temperature margin between coolant supply and dew point required to avoid condensation."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[variables]]
+name = "thermal.env.dew_point_headroom"
+symbol = "dT_dew"
+units = "K"
+description = "Difference between coolant supply temperature and dew point."
+kind = "DERIVED"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.theta_jc_components"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_jc"
+rhs = "theta_die + theta_spr + theta_tim"
+eval_mode = "scalar"
+check_units = true
+description = "Junction-to-case resistance is the sum of die-attach, TIM, and spreader resistances."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.theta_ca_components"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_ca"
+rhs = "theta_cp + theta_ff"
+eval_mode = "scalar"
+check_units = true
+description = "Case-to-coolant resistance is the sum of cold-plate and fluid-film resistances."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.theta_sum"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_ja"
+rhs = "theta_ca + theta_jc"
+eval_mode = "scalar"
+check_units = true
+description = "Overall junction-to-coolant thermal resistance is the series sum of the package and cold-plate path."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.case_temp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_case"
+rhs = "P_GPU_tot*theta_ca + T_c_in"
+eval_mode = "scalar"
+check_units = true
+description = "Case temperature rises above coolant inlet temperature by package power times the case-to-coolant resistance."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.junction_temp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_j"
+rhs = "P_GPU_tot*theta_jc + T_case"
+eval_mode = "scalar"
+check_units = true
+description = "Junction temperature rises above case temperature by package power times the junction-to-case resistance."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.stefan_boltzmann"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_rad"
+rhs = "A_rad*eps_r*sigma_SB*(-T_amb**4 + T_j**4)"
+eval_mode = "scalar"
+check_units = true
+description = "Radiative heat transfer follows the Stefan-Boltzmann law."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.q_required"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_req"
+rhs = "P_GPU_tot - P_rad"
+eval_mode = "scalar"
+check_units = true
+description = "Coolant must remove package power minus the small portion rejected by radiation."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.thermal_headroom"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_margin"
+rhs = "Q_rem - Q_req"
+eval_mode = "scalar"
+check_units = true
+description = "Thermal headroom is positive when the coolant path can remove more heat than the package requires."
+
+[[equations.references]]
+citation = "Package thermal path uses lumped series thermal resistances from junction to cold plate and a steady-state heat balance against package power and radiation."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.coolant_outlet_temp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_c_out"
+rhs = "T_c_in + dT_c"
+eval_mode = "scalar"
+check_units = true
+description = "Coolant outlet temperature equals inlet temperature plus coolant temperature rise."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.coolant_avg_temp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_c_avg"
+rhs = "T_c_in + dT_c/2"
+eval_mode = "scalar"
+check_units = true
+description = "Average coolant temperature through the cold plate is the midpoint between inlet and outlet under a linear-rise approximation."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.coolant_vol_flow"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Qdot_c"
+rhs = "m_dot/rho_c"
+eval_mode = "scalar"
+check_units = true
+description = "Coolant volumetric flow equals mass-flow rate divided by coolant density."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.q_removed"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_rem"
+rhs = "c_p*dT_c*m_dot"
+eval_mode = "scalar"
+check_units = true
+description = "Cold-plate heat-removal capacity follows the sensible-heat relation m-dot times c_p times delta-T."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.pump_power_per_gpu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_pump_g"
+rhs = "Qdot_c*dP_loop/eta_pump"
+eval_mode = "scalar"
+check_units = true
+description = "Per-package pump power equals volumetric flow times pressure drop divided by pump efficiency."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.pump_power_site"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_pump_site"
+rhs = "N_GPU_clust*P_pump_g"
+eval_mode = "scalar"
+check_units = true
+description = "Site pump power allocated to the GPU loops equals GPU count times per-package pump power."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.liquid_heat_removed_site"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_liq_site"
+rhs = "N_GPU_clust*Q_rem"
+eval_mode = "scalar"
+check_units = true
+description = "Site liquid heat-removal capacity equals GPU count times per-package cold-plate heat-removal capacity."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.cdu_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_cdu"
+rhs = "Q_liq_site*f_cdu_aux"
+eval_mode = "scalar"
+check_units = true
+description = "CDU power is modeled as an auxiliary electric-power fraction of site liquid heat removed."
+
+[[equations.references]]
+citation = "Liquid-cooling loop uses the sensible-heat relation m-dot c_p delta-T, volumetric flow from density, pump hydraulic power, and CDU auxiliary power as a fraction of liquid heat removed."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.fan_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_fan"
+rhs = "Vdot_air*dP_fan/eta_fan"
+eval_mode = "scalar"
+check_units = true
+description = "Fan power equals volumetric airflow times pressure rise divided by fan efficiency."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.cluster_heat_load"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_site"
+rhs = "P_IT"
+eval_mode = "scalar"
+check_units = true
+description = "In steady state, essentially all IT electrical power appears as heat that must be managed by the facility."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.recovered_heat_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_reuse"
+rhs = "Q_site*f_reuse"
+eval_mode = "scalar"
+check_units = true
+description = "Recovered heat equals the reusable fraction of the site heat load."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.heat_to_reject"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_reject"
+rhs = "-Q_reuse + Q_site"
+eval_mode = "scalar"
+check_units = true
+description = "Heat to reject equals total site heat load minus recovered heat."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.free_cooling_fraction"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "f_fc"
+rhs = "Piecewise((1, T_wb <= T_fc), (0, True))"
+eval_mode = "scalar"
+check_units = false
+description = "Free cooling is available when ambient wet-bulb temperature is at or below the configured threshold."
+pieces = [
+    { expr = "1", cond = "T_wb <= T_fc" },
+    { expr = "0", cond = "True" },
+]
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.chiller_heat_load"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_ch"
+rhs = "Q_reject*(1 - f_fc)"
+eval_mode = "scalar"
+check_units = true
+description = "Active chiller heat load is the residual heat load not covered by free cooling."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.chiller_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_ch"
+rhs = "Q_ch/COP_ch"
+eval_mode = "scalar"
+check_units = true
+description = "Chiller electrical power equals chiller heat load divided by chiller COP."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.cooling_tower_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_twr"
+rhs = "Q_reject*f_twr_aux"
+eval_mode = "scalar"
+check_units = true
+description = "Cooling-tower or dry-cooler auxiliary power is modeled as a fraction of the heat rejected to the environment."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.cooling_power_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_cool"
+rhs = "P_cdu + P_ch + P_fan + P_hum + P_pump_site + P_twr"
+eval_mode = "scalar"
+check_units = true
+description = "Total cooling power sums pumps, fans, chillers, CDU power, tower auxiliaries, and humidity control."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.ups_loss"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_ups"
+rhs = "P_IT*f_ups_loss"
+eval_mode = "scalar"
+check_units = true
+description = "UPS losses are modeled as a fraction of site IT power."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.transformer_loss"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_xfrm"
+rhs = "P_IT*f_xfrm_loss"
+eval_mode = "scalar"
+check_units = true
+description = "Transformer and power-distribution losses are modeled as a fraction of site IT power."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.lighting"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_light"
+rhs = "N_rack*P_light_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Facility lighting and small non-IT electrical load scale with site rack count."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.facility_misc"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_misc_fac"
+rhs = "P_IT*f_misc_fac"
+eval_mode = "scalar"
+check_units = true
+description = "Miscellaneous facility electrical load is modeled as a fraction of site IT power."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.dc_total_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_dc"
+rhs = "P_IT + P_cool + P_light + P_misc_fac + P_ups + P_xfrm"
+eval_mode = "scalar"
+check_units = true
+description = "Total site power equals IT load plus cooling and other facility overheads."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.pue_definition"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "PUE"
+rhs = "P_dc/P_IT"
+eval_mode = "scalar"
+check_units = true
+description = "PUE is defined as total site power divided by IT load."
+
+[[equations.references]]
+citation = "Facility thermal plant uses steady-state heat rejection, fan hydraulic power, chiller COP, tower auxiliary fraction, and a component sum for cooling and site power overhead."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.water_evap_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_evap"
+rhs = "Q_reject/h_fg"
+eval_mode = "scalar"
+check_units = true
+description = "Evaporation mass-flow rate equals rejected heat divided by latent heat of vaporization."
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.water_blowdown_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_blow"
+rhs = "m_evap/(N_coc - 1)"
+eval_mode = "scalar"
+check_units = true
+description = "Cooling-tower blowdown follows the usual cycles-of-concentration relation."
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.water_drift_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_drift"
+rhs = "f_drift*m_evap"
+eval_mode = "scalar"
+check_units = true
+description = "Tower drift is modeled as a fixed fraction of evaporated water mass."
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.water_usage_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Wdot_use"
+rhs = "(m_blow + m_drift + m_evap)/rho_wL"
+eval_mode = "scalar"
+check_units = true
+description = "Total site water usage in liters per second equals total water mass loss divided by water density expressed in kilograms per liter."
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.wue"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "WUE"
+rhs = "3600000*Wdot_use/P_IT"
+eval_mode = "scalar"
+check_units = true
+description = "WUE in liters per kWh equals liters per second divided by watts, with the standard kWh conversion factor applied."
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.eq.dew_point_headroom"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "dT_dew"
+rhs = "T_c_in - T_dew"
+eval_mode = "scalar"
+check_units = true
+description = "Dew-point headroom is coolant supply temperature minus dew point."
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.ineq.ashrae_a1_low"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "T_amb"
+rhs = "T_A1_min"
+eval_mode = "scalar"
+check_units = true
+description = "Ambient inlet temperature must stay above the lower ASHRAE A1 bound."
+op = ">="
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.ineq.ashrae_a1_high"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "T_amb"
+rhs = "T_A1_max"
+eval_mode = "scalar"
+check_units = true
+description = "Ambient inlet temperature must stay below the upper ASHRAE A1 bound."
+op = "<="
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.ineq.relative_humidity_low"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "RH"
+rhs = "RH_min"
+eval_mode = "scalar"
+check_units = true
+description = "Relative humidity must stay above the lower safe-operating bound."
+op = ">="
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.ineq.relative_humidity_high"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "RH"
+rhs = "RH_max"
+eval_mode = "scalar"
+check_units = true
+description = "Relative humidity must stay below the upper safe-operating bound."
+op = "<="
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"
+
+[[equations]]
+name = "thermal.ineq.condensation_margin"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "dT_dew"
+rhs = "dT_cond"
+eval_mode = "scalar"
+check_units = true
+description = "Coolant supply temperature must exceed dew point by at least the configured condensation margin."
+op = ">="
+
+[[equations.references]]
+citation = "Thermal environment model uses cooling-tower evaporation, blowdown, drift, WUE, dew-point margin, and inlet humidity constraints."
+kind = "model"

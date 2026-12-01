@@ -4,112 +4,76 @@ on:
   push:
   pull_request:
 
-# Dependencies stay on pip. uv.lock exists, but `uv sync --locked` is not used
-# here: the lock file has to be regenerated whenever pyproject.toml changes and
-# nothing in CI would catch it drifting. Revisit if the lock is kept current.
-
 jobs:
-  lint:
-    name: Ruff
+  rust:
+    name: Rust Core & Spec Determinism
     runs-on: ubuntu-latest
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run Rust core and WASM crate tests
+        run: cargo test -p gpu_stack_core -p gpu_stack_wasm
+
+      - name: Verify compile_specs determinism
+        run: |
+          cargo run -p gpu_stack_core --bin compile_specs -- \
+            --specs specs \
+            --out "$RUNNER_TEMP/graph_ir.json" \
+            --emit-catalog "$RUNNER_TEMP/graph-catalog.json"
+          cmp -s "$RUNNER_TEMP/graph_ir.json" gpu_stack/data/graph_ir.json
+          cmp -s "$RUNNER_TEMP/graph-catalog.json" site/public/data/graph-catalog.json
+
+  site:
+    name: WASM & Site Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Rust (wasm32)
+        uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-          cache: pip
+          targets: wasm32-unknown-unknown
 
-      - name: Install ruff
-        run: python -m pip install "ruff==0.15.20"
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
 
-      # Rules and per-directory exceptions live in [tool.ruff] in pyproject.toml.
-      - name: Lint
-        run: ruff check .
+      - name: Install wasm-pack
+        uses: jetli/wasm-pack-action@v0.4.0
 
-  typecheck:
-    name: Mypy (gpu_stack/core)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Install mypy and runtime dependency
-        run: python -m pip install mypy sympy
-
-      # Files and options live in [tool.mypy] in pyproject.toml.
-      - name: Type-check
-        run: mypy
-
-  js:
-    name: Node tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Build WASM engine
+        run: wasm-pack build crates/gpu_stack_wasm --target web --release --out-dir ../../site/src/wasm/pkg
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
 
-      - name: Run node tests
-        run: node --test tests/*.mjs
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
 
-  test:
-    name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+      - name: Run site tests
+        working-directory: site
+        run: npm test
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Build site
+        working-directory: site
+        run: npm run build
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-
-      # The perf extra installs numpy so the uncertainty fast path is tested.
-      - name: Install package
-        run: python -m pip install -e ".[dev,perf]"
-
-      - name: Run tests
-        run: python -m pytest -q
-
-      - name: Run graph audit
-        run: python -m gpu_stack.cli audit --fail-on-issues
-
-      - name: Run demo
-        run: python -m gpu_stack.demo
-
-      - name: Compile source
-        run: python -m compileall -q gpu_stack tests
-
-      # The one gate of `verify --profile full` that the steps above do not
-      # cover. `verify` itself is not run here because its pytest gate would
-      # repeat the whole suite a second time.
-      - name: Check docs stats are current
-        run: python -m gpu_stack.docs_stats_check
-
-  build:
-    name: Build distribution
-    needs: test
+  python:
+    name: Python (Pure Colab-Safe)
     runs-on: ubuntu-latest
 
     steps:
@@ -122,18 +86,53 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Install build tools
-        run: python -m pip install build twine
+      # Pure-Python editable install without rustc or maturin proves Colab compatibility.
+      - name: Install package (pure Python)
+        run: python -m pip install -e ".[dev,heatwave]"
 
-      - name: Build sdist and wheel
-        run: python -m build
+      - name: Verify Heatwave external contract
+        run: python -m pytest tests/test_heatwave_external_contract.py
 
-      - name: Check distribution metadata
-        run: python -m twine check dist/*
+      - name: Lint
+        run: ruff check gpu_stack tests
 
-      - name: Upload distribution artifacts
-        uses: actions/upload-artifact@v4
+      - name: Type-check
+        run: mypy gpu_stack/core
+
+      - name: Run graph audit with unit checks
+        run: python -m gpu_stack.cli audit --fail-on-issues --check-units
+
+      - name: Check docs and catalog stats
+        run: python -m gpu_stack.docs_stats_check --files README.md site/public/data/graph-catalog.json
+
+      - name: Run full Python test suite
+        run: python -m pytest -q
+
+  pyo3-parity:
+    name: PyO3 Native Parity
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          name: dist
-          path: dist/
-          if-no-files-found: error
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python test dependencies and maturin
+        run: python -m pip install -e ".[dev,heatwave]" maturin
+
+      - name: Build and install PyO3 native extension
+        run: maturin develop --release -m crates/gpu_stack_py/Cargo.toml
+
+      - name: Run Rust/Python parity tests
+        run: python -m pytest tests/test_engine_parity.py

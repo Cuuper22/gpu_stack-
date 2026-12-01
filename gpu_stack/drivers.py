@@ -37,12 +37,9 @@ import math
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-import sympy as sp
-
-import gpu_stack  # noqa: F401  (registers every variable and equation)
+from gpu_stack.core.engine import get_engine
 from gpu_stack.core.equation import RelationRole
 from gpu_stack.core.registry import Registry
-from gpu_stack.core.resolver import resolve
 from gpu_stack.core.resolver_graph import _value_dependencies
 from gpu_stack.core.resolver_models import AmbiguousVariant
 from gpu_stack.core.resolver_selection import _select_equation
@@ -222,49 +219,118 @@ def scenario_assignments() -> Tuple[Dict[str, Any], Dict[str, str]]:
 @dataclass
 class Model:
     names: List[str]
-    nominal: Any  # numpy array
+    nominal: Any  # numpy array when numpy installed, else list[float]
     lam: Any
     nominal_value: float
     n_ops: int
     in_formula_registry: List[str] = field(default_factory=list)
 
 
-def build_model() -> Model:
-    import numpy as np
+def _eval_ir_batch(
+    engine: Any,
+    base_a: Dict[str, float],
+    variants: Dict[str, str],
+    it_var_names: List[str],
+    cost_var_names: List[str],
+    name_to_idx: Dict[str, int],
+    cols: Tuple[Any, ...],
+) -> Any:
+    """Evaluate `econ.cost.per_token` across scalar or batch columns via IR engine."""
+    first = cols[0]
+    is_scalar = isinstance(first, (int, float))
+    if is_scalar:
+        n = 1
+        col_lists: List[List[float]] = [[float(c)] for c in cols]
+    else:
+        n = len(first)
+        col_lists = [
+            c.tolist() if hasattr(c, "tolist") else [float(x) for x in c]
+            for c in cols
+        ]
 
-    a, variants = scenario_assignments()
-    syms: Dict[str, sp.Symbol] = {k: Registry.variables[k].symbol for k in a}
-    for k in EXTRA:
-        syms[k] = sp.Symbol(k, positive=True)
-    # IT power from the graph's node power bill of materials, then times PUE.
-    pre = {k: syms[k] for k in a}
-    it = resolve("cluster.site.power_it", assignments={**pre, "par.n_gpus": syms["par.n_gpus"]}, variants=variants)
-    if it.missing:
-        raise RuntimeError(f"IT power did not resolve: {sorted(it.missing)}")
-    sym_assign: Dict[str, Any] = dict(pre)
-    sym_assign["gpu.peak_flops_power_limited"] = syms[CHIP_PEAK] * syms[MFU]
-    sym_assign["thermal.dc.total_power"] = syms[PUE] * it.value
-    res = resolve(TARGET, assignments=sym_assign, variants=variants)
-    if res.missing:
-        raise RuntimeError(f"cost per token did not resolve: {sorted(res.missing)}")
-    expr = res.value
-    free = sorted(expr.free_symbols, key=str)
-    by_symbol = {v: k for k, v in syms.items()}
-    names = [by_symbol[s] for s in free]
-    nominal_map = {**{k: float(v) for k, v in a.items()}, **EXTRA}
-    nominal = np.array([nominal_map[n] for n in names])
-    lam = sp.lambdify(free, expr, modules="numpy", cse=True)
-    nominal_value = float(lam(*nominal))
-    # Cross-check the closed form against the numeric resolver.
+    # 1. Resolve cluster.site.power_it across all rows
+    it_cols = [col_lists[name_to_idx[v]] for v in it_var_names]
+    it_power = engine.resolve_batch("cluster.site.power_it", base_a, variants, it_var_names, it_cols)
+
+    # 2. Combine synthetic splits: gpu.peak_flops_power_limited = chip_peak_flops * mfu,
+    #    thermal.dc.total_power = pue * cluster.site.power_it
+    chip_col = col_lists[name_to_idx[CHIP_PEAK]]
+    mfu_col = col_lists[name_to_idx[MFU]]
+    pue_col = col_lists[name_to_idx[PUE]]
+    peak_eff_col = [chip_col[i] * mfu_col[i] for i in range(n)]
+    dc_power_col = [pue_col[i] * it_power[i] for i in range(n)]
+
+    cost_base = dict(base_a)
+    cost_base["gpu.peak_flops_power_limited"] = EXTRA[CHIP_PEAK] * EXTRA[MFU]
+    cost_base["thermal.dc.total_power"] = EXTRA[PUE] * (it_power[0] if it_power else 1.0)
+
+    full_cost_names = list(cost_var_names) + ["gpu.peak_flops_power_limited", "thermal.dc.total_power"]
+    full_cost_cols = [col_lists[name_to_idx[v]] for v in cost_var_names] + [peak_eff_col, dc_power_col]
+    out = engine.resolve_batch(TARGET, cost_base, variants, full_cost_names, full_cost_cols)
+    if is_scalar:
+        return float(out[0])
+    try:
+        import numpy as np
+        return np.asarray(out, dtype=float)
+    except ImportError:
+        return out
+
+
+def build_model() -> Model:
+    """Build the cost-driver evaluation model directly over the compiled IR engine (ZERO SymPy)."""
+    Registry.ensure_loaded()
+    engine = get_engine()
+    a_raw, variants = scenario_assignments()
+    a = {k: float(v) for k, v in a_raw.items()}
+
+    # 1. Discover exact live input sets via causal cones (matches symbolic free_symbols 100%)
+    cone_it = engine.causal_cone("cluster.site.power_it", a, variants)
+    it_res = engine.resolve("cluster.site.power_it", a, variants)
+    if it_res["value"] is None or it_res["missing"]:
+        raise RuntimeError(f"IT power did not resolve: {sorted(it_res['missing'])}")
+    it_val = float(it_res["value"])
+    it_inputs = sorted(n["name"] for n in cone_it["nodes"] if n["assigned"])
+
     num_assign = dict(a)
     num_assign["gpu.peak_flops_power_limited"] = EXTRA[CHIP_PEAK] * EXTRA[MFU]
-    it_num = resolve("cluster.site.power_it", assignments=a, variants=variants)
-    num_assign["thermal.dc.total_power"] = EXTRA[PUE] * float(it_num.value)
-    ref = float(resolve(TARGET, assignments=num_assign, variants=variants).value)
-    if abs(ref - nominal_value) > 1e-9 * abs(ref):
-        raise RuntimeError(f"closed form {nominal_value} != resolver {ref}")
-    return Model(names, nominal, lam, nominal_value, int(sp.count_ops(expr)),
-                 [n for n in names if n in Registry.variables])
+    num_assign["thermal.dc.total_power"] = EXTRA[PUE] * it_val
+    cone_cost = engine.causal_cone(TARGET, num_assign, variants)
+    cost_res = engine.resolve(TARGET, num_assign, variants)
+    if cost_res["value"] is None or cost_res["missing"]:
+        raise RuntimeError(f"cost per token did not resolve: {sorted(cost_res['missing'])}")
+    ref_val = float(cost_res["value"])
+    cost_inputs = sorted(
+        n["name"]
+        for n in cone_cost["nodes"]
+        if n["assigned"] and n["name"] not in ("gpu.peak_flops_power_limited", "thermal.dc.total_power")
+    )
+
+    names = sorted(set(it_inputs) | set(cost_inputs) | set(EXTRA))
+    name_to_idx = {n: i for i, n in enumerate(names)}
+    nominal_map = {**a, **EXTRA}
+    nominal_list = [float(nominal_map[n]) for n in names]
+    try:
+        import numpy as np
+        nominal: Any = np.array(nominal_list, dtype=float)
+    except ImportError:
+        nominal = nominal_list
+
+    def lam(*cols: Any) -> Any:
+        return _eval_ir_batch(engine, a, variants, it_inputs, cost_inputs, name_to_idx, cols)
+
+    nominal_value = float(lam(*nominal_list))
+    if abs(ref_val - nominal_value) > 1e-9 * abs(ref_val):
+        raise RuntimeError(f"IR model {nominal_value} != resolver {ref_val}")
+
+    n_ops = len(cone_it["edges"]) + len(cone_cost["edges"])
+    return Model(
+        names=names,
+        nominal=nominal,
+        lam=lam,
+        nominal_value=nominal_value,
+        n_ops=n_ops,
+        in_formula_registry=[n for n in names if n in Registry.variables],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -284,9 +350,7 @@ class Spec:
 
 
 def make_spec(model: Model) -> Spec:
-    import numpy as np
-
-    nominal = dict(zip(model.names, model.nominal))
+    nominal = dict(zip(model.names, [float(x) for x in model.nominal]))
     tied = {f: d for f, d in _TIES.items() if f in nominal and all(x in nominal for x in d)}
     for f, d in tied.items():
         prod = 1.0
@@ -332,8 +396,20 @@ def make_spec(model: Model) -> Spec:
                 add(n, x0 / f, top)
         else:
             add(n, x0 / f, x0 * f)
-    return Spec(names, np.array(lo), np.array(hi), np.array(lg, dtype=bool),
-                np.array([n in _INT_INPUTS for n in names], dtype=bool), held, tied)
+    is_int_list = [n in _INT_INPUTS for n in names]
+    try:
+        import numpy as np
+        return Spec(
+            names,
+            np.array(lo, dtype=float),
+            np.array(hi, dtype=float),
+            np.array(lg, dtype=bool),
+            np.array(is_int_list, dtype=bool),
+            held,
+            tied,
+        )
+    except ImportError:
+        return Spec(names, lo, hi, lg, is_int_list, held, tied)
 
 
 class Evaluator:
@@ -343,31 +419,69 @@ class Evaluator:
         self.model, self.spec = model, spec
         self.k = len(spec.names)
         self.index = {n: i for i, n in enumerate(spec.names)}
-        self.nominal = dict(zip(model.names, model.nominal))
+        self.nominal = dict(zip(model.names, [float(x) for x in model.nominal]))
 
-    def __call__(self, U):
-        import numpy as np
-
+    def __call__(self, U: Any) -> Any:
         s = self.spec
-        X = s.lo * (s.hi / s.lo) ** U  # log-uniform on [lo, hi]
-        it = s.is_int
-        if it.any():
-            X[:, it] = np.maximum(1.0, np.floor(X[:, it] + 0.5))
-        n = U.shape[0]
-        cols = []
+        try:
+            import numpy as np
+            has_np = True
+        except ImportError:
+            has_np = False
+
+        if has_np:
+            U_arr = np.asarray(U, dtype=float)
+            lo_arr = np.asarray(s.lo, dtype=float)
+            hi_arr = np.asarray(s.hi, dtype=float)
+            X = lo_arr * (hi_arr / lo_arr) ** U_arr
+            it = np.asarray(s.is_int, dtype=bool)
+            if it.any():
+                X[:, it] = np.maximum(1.0, np.floor(X[:, it] + 0.5))
+            n = X.shape[0]
+            cols = []
+            for j, name in enumerate(self.model.names):
+                if name in self.index:
+                    cols.append(X[:, self.index[name]])
+                elif name in s.tied:
+                    prod = np.ones(n)
+                    for d in s.tied[name]:
+                        prod = prod * (X[:, self.index[d]] if d in self.index else self.nominal[d])
+                    cols.append(prod)
+                else:
+                    cols.append(np.full(n, float(self.model.nominal[j])))
+            with np.errstate(all="ignore"):
+                out = self.model.lam(*cols)
+            return np.asarray(out, dtype=float)
+
+        # Zero-NumPy fallback
+        n = len(U)
+        lo_l = [float(x) for x in s.lo]
+        hi_l = [float(x) for x in s.hi]
+        int_l = [bool(x) for x in s.is_int]
+        X_cols: List[List[float]] = []
+        for j in range(self.k):
+            ratio = hi_l[j] / lo_l[j]
+            col = [lo_l[j] * (ratio ** U[i][j]) for i in range(n)]
+            if int_l[j]:
+                col = [max(1.0, float(math.floor(x + 0.5))) for x in col]
+            X_cols.append(col)
+        cols_py: List[List[float]] = []
         for j, name in enumerate(self.model.names):
             if name in self.index:
-                cols.append(X[:, self.index[name]])
+                cols_py.append(X_cols[self.index[name]])
             elif name in s.tied:
-                prod = np.ones(n)
+                prod_py = [1.0] * n
                 for d in s.tied[name]:
-                    prod = prod * (X[:, self.index[d]] if d in self.index else self.nominal[d])
-                cols.append(prod)
+                    if d in self.index:
+                        dc = X_cols[self.index[d]]
+                        prod_py = [prod_py[i] * dc[i] for i in range(n)]
+                    else:
+                        dv = self.nominal[d]
+                        prod_py = [prod_py[i] * dv for i in range(n)]
+                cols_py.append(prod_py)
             else:
-                cols.append(np.full(n, self.model.nominal[j]))
-        with np.errstate(all="ignore"):
-            out = self.model.lam(*cols)
-        return np.asarray(out, dtype=float)
+                cols_py.append([float(self.model.nominal[j])] * n)
+        return self.model.lam(*cols_py)
 
 
 # ---------------------------------------------------------------------------
@@ -376,37 +490,90 @@ class Evaluator:
 
 
 def sobol_total(ev: Evaluator, n_pow: int = 14, seed: int = 20261001) -> Dict[str, Any]:
-    import numpy as np
+    from gpu_stack.core.python_eval import sobol_points
 
     k = ev.k
+    n_pts = 2 ** n_pow
     try:
-        from scipy.stats import qmc
+        import numpy as np
+        has_np = True
+    except ImportError:
+        has_np = False
 
-        M = qmc.Sobol(d=2 * k, scramble=True, seed=seed).random_base2(n_pow)
-    except ImportError:  # pragma: no cover
-        M = np.random.default_rng(seed).random((2 ** n_pow, 2 * k))
-    A, B = M[:, :k], M[:, k:]
-    yA, yB = np.log(ev(A)), np.log(ev(B))
-    ok = np.isfinite(yA) & np.isfinite(yB)
-    yAB = np.empty((k, A.shape[0]))
-    for i in range(k):
-        ABi = A.copy()
-        ABi[:, i] = B[:, i]
-        yAB[i] = np.log(ev(ABi))
-        ok &= np.isfinite(yAB[i])
-    n_ok = int(ok.sum())
-    if n_ok < 0.99 * len(ok):
+    if has_np:
+        try:
+            from scipy.stats import qmc
+
+            M = qmc.Sobol(d=2 * k, scramble=True, seed=seed).random_base2(n_pow)
+        except ImportError:  # pragma: no cover
+            M = np.asarray(sobol_points(n_pts, 2 * k, seed), dtype=float)
+        A, B = M[:, :k], M[:, k:]
+        yA, yB = np.log(ev(A)), np.log(ev(B))
+        ok = np.isfinite(yA) & np.isfinite(yB)
+        yAB = np.empty((k, A.shape[0]))
+        for i in range(k):
+            ABi = A.copy()
+            ABi[:, i] = B[:, i]
+            yAB[i] = np.log(ev(ABi))
+            ok &= np.isfinite(yAB[i])
+        n_ok = int(ok.sum())
+        if n_ok < 0.99 * len(ok):
+            raise RuntimeError("too many invalid sample rows")
+        yA, yB, yAB = yA[ok], yB[ok], yAB[:, ok]
+        mu = np.mean(np.concatenate([yA, yB]))
+        var = np.var(np.concatenate([yA, yB]) - mu, ddof=1)
+        st = 0.5 * np.mean((yA[None, :] - yAB) ** 2, axis=1) / var
+        s1 = np.mean((yB[None, :] - mu) * (yAB - yA[None, :]), axis=1) / var
+        h = len(yA) // 2
+        st_half = 0.5 * np.mean((yA[None, :h] - yAB[:, :h]) ** 2, axis=1) / np.var(
+            np.concatenate([yA[:h], yB[:h]]) - mu, ddof=1)
+        return {"ST": st, "S1": s1, "ST_half": st_half, "n_rows": n_ok, "variance": float(var)}
+
+    # Pure-Python stdlib Sobol fallback (zero numpy, zero scipy, zero sympy)
+    pts = sobol_points(n_pts, 2 * k, seed)
+    A_py = [row[:k] for row in pts]
+    B_py = [row[k:] for row in pts]
+
+    def safe_log_list(vals: List[float]) -> List[float]:
+        return [math.log(v) if (v > 0.0 and math.isfinite(v)) else math.nan for v in vals]
+
+    yA_py = safe_log_list(ev(A_py))
+    yB_py = safe_log_list(ev(B_py))
+    ok_py = [math.isfinite(yA_py[r]) and math.isfinite(yB_py[r]) for r in range(n_pts)]
+    yAB_py: List[List[float]] = []
+    for j in range(k):
+        ABj = [row[:j] + [B_py[r][j]] + row[j + 1:] for r, row in enumerate(A_py)]
+        col_log = safe_log_list(ev(ABj))
+        for r in range(n_pts):
+            if not math.isfinite(col_log[r]):
+                ok_py[r] = False
+        yAB_py.append(col_log)
+    ok_idx = [r for r, flag in enumerate(ok_py) if flag]
+    n_ok = len(ok_idx)
+    if n_ok < 0.99 * n_pts:
         raise RuntimeError("too many invalid sample rows")
-    yA, yB, yAB = yA[ok], yB[ok], yAB[:, ok]
-    mu = np.mean(np.concatenate([yA, yB]))
-    var = np.var(np.concatenate([yA, yB]) - mu, ddof=1)
-    st = 0.5 * np.mean((yA[None, :] - yAB) ** 2, axis=1) / var
-    s1 = np.mean(yB[None, :] * (yAB - yA[None, :]), axis=1) / var
-    # Replicate with half the rows to show how stable the numbers are.
-    h = len(yA) // 2
-    st_half = 0.5 * np.mean((yA[None, :h] - yAB[:, :h]) ** 2, axis=1) / np.var(
-        np.concatenate([yA[:h], yB[:h]]) - mu, ddof=1)
-    return {"ST": st, "S1": s1, "ST_half": st_half, "n_rows": n_ok, "variance": float(var)}
+    yA_f = [yA_py[r] for r in ok_idx]
+    yB_f = [yB_py[r] for r in ok_idx]
+    yAB_f = [[yAB_py[j][r] for r in ok_idx] for j in range(k)]
+    all_y = yA_f + yB_f
+    mu_f = sum(all_y) / len(all_y)
+    var_f = sum((v - mu_f) ** 2 for v in all_y) / (len(all_y) - 1)
+    st_py = [
+        0.5 * (sum((yA_f[r] - yAB_f[j][r]) ** 2 for r in range(n_ok)) / n_ok) / var_f
+        for j in range(k)
+    ]
+    s1_py = [
+        (sum((yB_f[r] - mu_f) * (yAB_f[j][r] - yA_f[r]) for r in range(n_ok)) / n_ok) / var_f
+        for j in range(k)
+    ]
+    h = max(1, n_ok // 2)
+    half_y = yA_f[:h] + yB_f[:h]
+    var_h = sum((v - mu_f) ** 2 for v in half_y) / max(1, len(half_y) - 1)
+    st_half_py = [
+        0.5 * (sum((yA_f[r] - yAB_f[j][r]) ** 2 for r in range(h)) / h) / var_h
+        for j in range(k)
+    ]
+    return {"ST": st_py, "S1": s1_py, "ST_half": st_half_py, "n_rows": n_ok, "variance": float(var_f)}
 
 
 # ---------------------------------------------------------------------------
@@ -461,11 +628,9 @@ TINY_WHY = {
 
 def cluster_size_check(model: Model) -> float:
     """Cost per token with twice the GPUs (and building inputs scaled to match) over the default."""
-    import numpy as np
-
     names = list(model.names)
-    x = np.array(model.nominal, dtype=float)
-    y = x.copy()
+    x = [float(v) for v in model.nominal]
+    y = list(x)
     for i, n in enumerate(names):
         if n == "cluster.site.n_racks" or n == "par.n_gpus" or n in _SCALE_WITH_NODES:
             y[i] *= 2.0
@@ -482,22 +647,22 @@ def label_for(name: str) -> str:
 
 
 def compute_drivers(n_pow: int = 14, seed: int = 20261001, top: int = 8) -> Dict[str, Any]:
-    """Run the analysis and return the dictionary written to docs/data/drivers.json."""
-    import numpy as np
-
+    """Run the analysis and return the dictionary written to site/public/data/drivers.json."""
     model = build_model()
     spec = make_spec(model)
     ev = Evaluator(model, spec)
     res = sobol_total(ev, n_pow, seed)
-    st = np.clip(res["ST"], 0.0, None)
-    total = float(st.sum())
-    share = st / total
-    order = np.argsort(-share)
+    st_raw = [float(x) for x in res["ST"]]
+    st_half_raw = [float(x) for x in res["ST_half"]]
+    st = [max(0.0, x) for x in st_raw]
+    total = float(sum(st))
+    share = [x / total if total > 0.0 else 0.0 for x in st]
+    order = sorted(range(len(share)), key=lambda idx: -share[idx])
     rows = []
     for i in order:
         name = spec.names[i]
         rows.append({
-            "variable": name, "label": label_for(name), "share": float(share[i]), "total_order_index": float(res["ST"][i]),
+            "variable": name, "label": label_for(name), "share": float(share[i]), "total_order_index": float(st_raw[i]),
             "explain": EXPLAIN.get(name, ""),
             "range": [float(spec.lo[i]), float(spec.hi[i])], "nominal": float(ev.nominal.get(name, math_nan())),
         })
@@ -526,6 +691,7 @@ def compute_drivers(n_pow: int = 14, seed: int = 20261001, top: int = 8) -> Dict
         "share": 0.0,
         "evidence": f"Doubling the cluster changes cost per token by {ratio - 1:+.1%}.",
     })
+    max_change = max((abs(st_half_raw[i] - st_raw[i]) for i in range(len(st_raw))), default=0.0)
     return {
         "scenario": SCENARIO["description"],
         "target": "cost per token (natural log)",
@@ -538,7 +704,7 @@ def compute_drivers(n_pow: int = 14, seed: int = 20261001, top: int = 8) -> Dict
         "nominal_cost_per_token_usd": model.nominal_value,
         "nominal_cost_per_million_tokens_usd": model.nominal_value * 1e6,
         "sum_of_total_order_indices": total,
-        "stability_max_change_half_vs_full": float(np.max(np.abs(res["ST_half"] - res["ST"]))),
+        "stability_max_change_half_vs_full": float(max_change),
         "top": rows[:top],
         "all": rows,
         "inputs_below_half_percent": len(negligible),

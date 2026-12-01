@@ -1,7 +1,7 @@
 """Repo-only commands must fail clearly outside a source clone.
 
 `verify`, `audit`, and `docs_stats_check` read pyproject.toml,
-tests/, README.md, and docs/. In a wheel install none of those exist, so each
+tests/, README.md, and site/. In a wheel install none of those exist, so each
 command exits with one clear message instead of a confusing missing-file
 error. Also covers `gpu_stack.__version__`.
 """

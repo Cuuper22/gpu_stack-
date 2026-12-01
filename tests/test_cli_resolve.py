@@ -209,7 +209,9 @@ def test_resolve_with_exposure_preset_hits_rayleigh_resolution():
         ])
     out = buf.getvalue()
     assert rc == 0
-    assert "physical.lithography.gate_resolution = 1.3500000000000" in out
+    assert "physical.lithography.gate_resolution =" in out
+    val_str = out.split("physical.lithography.gate_resolution =", 1)[1].split()[0]
+    assert abs(float(val_str) - 1.35e-8) <= 1e-18
 
 
 def test_resolve_with_preset_hits_demo_number():
@@ -222,7 +224,6 @@ def test_resolve_with_preset_hits_demo_number():
     out = buf.getvalue()
     assert rc == 0
     assert "cluster.rack.peak_flops" in out
-    # 1.08e18 shown in SymPy Float format.
     assert "1.08" in out
 
 
@@ -249,8 +250,9 @@ def test_resolve_with_scenario_preset_hits_cost_per_token():
         ])
     out = buf.getvalue()
     assert rc == 0
-    assert "econ.cost.per_token" in out
-    assert "0.000003000078" in out
+    assert "econ.cost.per_token =" in out
+    val_str = out.split("econ.cost.per_token =", 1)[1].split()[0]
+    assert abs(float(val_str) - 3.000078e-6) <= 1e-15
 
 
 def test_resolve_with_sourced_scenario_preset_hits_power_cost():
@@ -264,10 +266,12 @@ def test_resolve_with_sourced_scenario_preset_hits_power_cost():
         ])
     out = buf.getvalue()
     assert rc == 0
-    assert "econ.run.power_cost = 9.21602308575190" in out
+    assert "econ.run.power_cost =" in out
+    val_str = out.split("econ.run.power_cost =", 1)[1].split()[0]
+    assert abs(float(val_str) - 9.21602308575190) <= 1e-11
     assert "econ.eq.run_power_cost" in out
     assert "econ.eq.price_kwh" in out
-    assert "0.0813000000000000" in out
+    assert "0.0813" in out
 
 
 def test_resolve_cli_variant_overrides_preset_selector():
@@ -284,7 +288,8 @@ def test_resolve_cli_variant_overrides_preset_selector():
     out = buf.getvalue()
     assert rc == 0
     assert "training.eq.flops_step_moe" in out
-    assert "3.00000000000000E+20" in out
+    val_str = out.split("training.flops_per_step =", 1)[1].split()[0]
+    assert abs(float(val_str) - 3e20) <= 1e8
 
 
 def test_resolve_with_inline_assignment():
@@ -297,7 +302,8 @@ def test_resolve_with_inline_assignment():
         ])
     out = buf.getvalue()
     assert rc == 0
-    assert "8.00" in out.replace("E+", "e+").replace("E-", "e-")
+    val_str = out.split("cluster.node.peak_flops =", 1)[1].split()[0]
+    assert abs(float(val_str) - 8e15) <= 1e3
 
 
 def test_resolve_trace_prints_equation_names():

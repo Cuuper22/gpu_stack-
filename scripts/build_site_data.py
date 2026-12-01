@@ -2,8 +2,8 @@
 """Regenerate the website's calculator data.
 
 Writes:
-  docs/data/calculator-model.json  the calculator's graph-resolved expressions, GPU table and test cases
-  docs/data/drivers.json           what drives the cost per token (variance-based sensitivity)
+  site/public/data/calculator-model.json  the calculator's graph-resolved expressions, GPU table and test cases
+  site/public/data/drivers.json           what drives the cost per token (variance-based sensitivity)
 
 Run from the repo root:  python scripts/build_site_data.py [--skip-drivers] [--n-pow 15]
 Needs sympy, numpy and scipy (the drivers step).
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-DATA = ROOT / "docs" / "data"
+DATA = ROOT / "site" / "public" / "data"
 
 
 def write_json(path: Path, obj) -> None:

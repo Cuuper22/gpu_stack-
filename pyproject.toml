@@ -42,11 +42,23 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=7",
+    "sympy>=1.12",
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "ruff>=0.4",
+    "mypy>=1.10",
 ]
-# numpy enables the vectorized fast path in gpu_stack.uncertainty; without it
-# propagation falls back to a pure-Python loop.
+heatwave = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+]
+# numpy accelerates vectorized Sobol/sensitivity evaluation; Monte Carlo also
+# uses the Rust native engine when installed or the pure-Python CompiledCone.
 perf = [
     "numpy>=1.24",
+]
+symbolic = [
+    "sympy>=1.12",
 ]
 release = [
     "build>=1.0",
@@ -64,7 +76,14 @@ include = ["gpu_stack*"]
 exclude = ["tests*", "__pycache__", "*.__pycache__"]
 
 [tool.setuptools.package-data]
-gpu_stack = ["data/observations/literature/e001-one-step-delay/*.json", "data/published_runs.json"]
+gpu_stack = [
+    "data/published_runs.json",
+    "data/graph_ir.json",
+    "data/e002_power_levels_summary.json",
+    "data/hardware_specs.json",
+    "data/cost_audit_sources.json",
+    "data/cost_audit_correction.json",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -83,12 +102,6 @@ extend-exclude = ["experiments"]
 select = ["E4", "E7", "E9", "F"]
 
 [tool.ruff.lint.per-file-ignores]
-# Scope modules are star-import facades: names are re-exported on purpose, so
-# F401 (unused import), F403 and F405 (star-import) are expected there.
-"gpu_stack/scopes/**" = ["F401", "F403", "F405"]
-# Research engines hash their own source bytes into artifact identities, so
-# lint autofix must not touch them.
-"gpu_stack/research/**" = ["F401", "F841"]
 # Fixtures imported from tests/helpers look like redefinitions to F811.
 "tests/**" = ["F811"]
 

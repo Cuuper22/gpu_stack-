@@ -1,0 +1,1646 @@
+# Domain specification: memory_subsystem (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "memory_subsystem"
+scope = "memory_subsystem"
+tier = "core"
+description = "Register file, SMEM, TMEM, L1, L2, stacked-die/channelized HBM, translation, and host-memory interfaces."
+
+[[variables]]
+name = "mem.array.clock"
+symbol = "f_mem"
+units = "Hz"
+description = "Representative cycle rate for on-chip memory arrays and bank service."
+kind = "ROOT_INPUT"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.warp.size"
+symbol = "N_warp"
+units = "threads"
+description = "Threads per warp."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.sm.threads_max"
+symbol = "N_thr_SM_max"
+units = "threads"
+description = "Maximum resident threads per SM."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.per_thread"
+symbol = "N_reg_thr"
+units = "regs"
+description = "Registers allocated per GPU thread."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.width"
+symbol = "W_reg"
+units = "bit"
+description = "Width of a single architectural register."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.file_bytes_per_sm"
+symbol = "B_reg_sm"
+units = "byte"
+description = "Total register file size per SM."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.file_regs_per_sm"
+symbol = "N_reg_sm"
+units = "regs"
+description = "Total physical registers per SM."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.warps_limit"
+symbol = "N_warp_reg_lim"
+units = "warps"
+description = "Register-file occupancy ceiling in resident warps per SM."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.bank_count"
+symbol = "N_bank_reg"
+units = "banks"
+description = "Number of physical register banks."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.bank_width"
+symbol = "W_bank_reg"
+units = "bit"
+description = "Bytes or bits serviced per bank access."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.ports_per_bank"
+symbol = "N_port_reg"
+units = "ports"
+description = "Effective read or write service ports per bank."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.bw_peak"
+symbol = "BW_reg_peak"
+units = "byte/s"
+description = "Peak register-file bandwidth per SM before bank conflicts."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.bank_conflict_factor"
+symbol = "k_reg_conf"
+units = "dimensionless"
+description = "Bandwidth loss factor from register-bank conflicts."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.reg.bw_effective"
+symbol = "BW_reg_eff"
+units = "byte/s"
+description = "Effective register-file bandwidth after bank conflicts."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.energy.per_byte_reg"
+symbol = "E_B_reg"
+units = "J/byte"
+description = "Energy per byte read from the register file."
+kind = "ROOT_INPUT"
+sp_units = "joule/byte"
+
+[[variables.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.l1_smem.pool_bytes_per_sm"
+symbol = "B_L1SMEM_pool"
+units = "byte"
+description = "Unified on-SM SRAM pool partitioned between shared memory and L1."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.bytes_per_sm"
+symbol = "B_SMEM"
+units = "byte"
+description = "Shared-memory allocation carved out per SM."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.bw_per_sm"
+symbol = "BW_SMEM_sm"
+units = "byte/s"
+description = "Effective shared-memory bandwidth per SM."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.latency"
+symbol = "t_SMEM"
+units = "s"
+description = "Shared-memory load latency."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.l1.bytes_per_sm"
+symbol = "B_L1"
+units = "byte"
+description = "Effective L1 capacity after the SMEM carveout."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.bank_count"
+symbol = "N_bank_SMEM"
+units = "banks"
+description = "Shared-memory bank count."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.bank_width"
+symbol = "B_bank_SMEM"
+units = "byte"
+description = "Bytes served per bank access."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.ports_per_bank"
+symbol = "N_port_SMEM"
+units = "ports"
+description = "Effective service ports per SMEM bank."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.bw_peak"
+symbol = "BW_SMEM_peak"
+units = "byte/s"
+description = "Peak shared-memory bandwidth before conflicts."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.smem.conflict_factor"
+symbol = "k_SMEM_conf"
+units = "dimensionless"
+description = "Bandwidth loss factor from shared-memory bank conflicts."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tmem.bytes_per_sm"
+symbol = "B_TMEM"
+units = "byte"
+description = "Tensor Memory per SM."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tmem.bw_per_sm"
+symbol = "BW_TMEM_sm"
+units = "byte/s"
+description = "Tensor Memory bandwidth per SM."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tmem.mma_write_latency"
+symbol = "t_TMEM_w"
+units = "s"
+description = "Latency from MMA issue to TMEM accumulator update."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tmem.bank_count"
+symbol = "N_bank_TMEM"
+units = "banks"
+description = "Tensor Memory bank count."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tmem.bank_width"
+symbol = "B_bank_TMEM"
+units = "byte"
+description = "Bytes served per TMEM bank access."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tmem.ports_per_bank"
+symbol = "N_port_TMEM"
+units = "ports"
+description = "Effective service ports per TMEM bank."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tmem.bw_peak"
+symbol = "BW_TMEM_peak"
+units = "byte/s"
+description = "Peak TMEM bandwidth per SM."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.energy.per_byte_smem"
+symbol = "E_B_smem"
+units = "J/byte"
+description = "Energy per byte read from SMEM."
+kind = "ROOT_INPUT"
+sp_units = "joule/byte"
+
+[[variables.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.l1.line_bytes"
+symbol = "B_line_L1"
+units = "byte"
+description = "L1 cache line size."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l1.assoc"
+symbol = "A_L1"
+units = "ways"
+description = "L1 associativity."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l1.sets"
+symbol = "N_set_L1"
+units = "sets"
+description = "Number of L1 sets."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l1.hit_rate"
+symbol = "p_hit_L1"
+units = "dimensionless"
+description = "L1 hit probability for the workload of interest."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l1.latency"
+symbol = "t_L1"
+units = "s"
+description = "L1-hit latency."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.bytes"
+symbol = "B_L2"
+units = "byte"
+description = "L2 cache capacity, chip-wide."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.bw"
+symbol = "BW_L2"
+units = "byte/s"
+description = "Aggregate L2 bandwidth."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.line_bytes"
+symbol = "B_line_L2"
+units = "byte"
+description = "L2 cache line size."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.assoc"
+symbol = "A_L2"
+units = "ways"
+description = "L2 associativity."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.partitions"
+symbol = "N_part_L2"
+units = "partitions"
+description = "Independent L2 partitions or slices."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.sets_per_partition"
+symbol = "N_set_L2"
+units = "sets"
+description = "Sets per L2 partition."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.hit_rate"
+symbol = "p_hit_L2"
+units = "dimensionless"
+description = "Conditional L2 hit probability given an L1 miss."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.latency"
+symbol = "t_L2"
+units = "s"
+description = "L2-hit latency."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.l2.miss_penalty"
+symbol = "t_miss_L2"
+units = "s"
+description = "Additional latency of an L2 miss that falls through to HBM."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.global_load.latency_avg"
+symbol = "t_glob_avg"
+units = "s"
+description = "Average latency of a global-memory access after cache and translation effects."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.energy.per_byte_l2"
+symbol = "E_B_l2"
+units = "J/byte"
+description = "Energy per byte read from L2."
+kind = "ROOT_INPUT"
+sp_units = "joule/byte"
+
+[[variables.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[variables]]
+name = "mem.hbm.stacks"
+symbol = "N_HBM_stacks"
+units = "units"
+description = "Number of HBM stacks on the package."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.dies_per_stack"
+symbol = "N_die_HBM_stack"
+units = "dies"
+description = "Number of memory dies bonded into one HBM stack."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.die_capacity"
+symbol = "B_HBM_die"
+units = "byte"
+description = "Raw capacity of one HBM memory die."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+positive = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.spare_die_fraction"
+symbol = "phi_spare_HBM"
+units = "dimensionless"
+description = "Fractional capacity withheld for spare rows, repair, binning, or stack-level redundancy."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.stack_capacity"
+symbol = "B_HBM_stack"
+units = "byte"
+description = "Raw usable-addressable capacity per HBM stack before package-level ECC overhead."
+kind = "DERIVED"
+sp_units = "byte"
+positive = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.capacity"
+symbol = "B_HBM"
+units = "byte"
+description = "Total raw HBM capacity per GPU package."
+kind = "DERIVED"
+sp_units = "byte"
+positive = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.channels_per_stack"
+symbol = "N_chan_HBM_stack"
+units = "channels"
+description = "Number of independent HBM data channels exposed by one stack."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.pins_per_channel"
+symbol = "N_pins_HBM_chan"
+units = "pins/channel"
+description = "Data pins per HBM channel."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.pins_per_stack"
+symbol = "N_pins_HBM"
+units = "pins"
+description = "Data pins per HBM stack."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.pin_rate"
+symbol = "r_pin_HBM"
+units = "bit/s/pin"
+description = "Per-pin signaling rate."
+kind = "ROOT_INPUT"
+sp_units = "bit/second"
+positive = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.protocol_efficiency"
+symbol = "eta_HBM_proto"
+units = "dimensionless"
+description = "Payload efficiency of the HBM interface after command, framing, turnaround, and protocol overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.bw_per_channel"
+symbol = "BW_HBM_chan"
+units = "byte/s"
+description = "Payload bandwidth of one HBM channel before refresh and controller-level losses."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.bw_per_stack"
+symbol = "BW_HBM_stack"
+units = "byte/s"
+description = "Payload bandwidth of one HBM stack before refresh and controller-level losses."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.bw"
+symbol = "BW_HBM"
+units = "byte/s"
+description = "Total raw HBM bandwidth per GPU package."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.latency"
+symbol = "t_HBM"
+units = "s"
+description = "Average HBM read latency."
+kind = "ROOT_INPUT"
+sp_units = "second"
+positive = true
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.refresh_overhead"
+symbol = "phi_refresh_HBM"
+units = "dimensionless"
+description = "Fraction of raw HBM bandwidth lost to refresh activity."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.bank_conflict_overhead"
+symbol = "phi_bank_HBM"
+units = "dimensionless"
+description = "Supply-side fraction of HBM service time lost to bank, row, or pseudo-channel conflicts."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.controller_efficiency"
+symbol = "eta_HBM_ctrl"
+units = "dimensionless"
+description = "Memory-controller scheduling efficiency after arbitration and queueing overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.thermal_derate"
+symbol = "eta_HBM_thermal"
+units = "dimensionless"
+description = "Thermal throttling multiplier applied to the HBM service rate."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.bw_effective"
+symbol = "BW_HBM_eff"
+units = "byte/s"
+description = "Usable supply-side HBM bandwidth after refresh, bank, controller, and thermal losses."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.ecc_overhead"
+symbol = "phi_ecc_HBM"
+units = "dimensionless"
+description = "Fraction of raw HBM capacity consumed by ECC or metadata overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.capacity_usable"
+symbol = "B_HBM_use"
+units = "byte"
+description = "Usable HBM capacity after ECC or metadata overhead."
+kind = "DERIVED"
+sp_units = "byte"
+positive = true
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.compression_ratio"
+symbol = "rho_comp_mem"
+units = "dimensionless"
+description = "Effective compression ratio seen by memory traffic or footprint."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.hbm.capacity_effective"
+symbol = "B_HBM_eff_cap"
+units = "byte"
+description = "Effective HBM capacity after usable-capacity adjustment and compression."
+kind = "DERIVED"
+sp_units = "byte"
+positive = true
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.energy.per_byte_hbm"
+symbol = "E_B_hbm"
+units = "J/byte"
+description = "Energy per byte read from HBM."
+kind = "ROOT_INPUT"
+sp_units = "joule/byte"
+
+[[variables.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[variables]]
+name = "mem.tlb.entries"
+symbol = "N_TLB"
+units = "entries"
+description = "Effective GPU TLB entry count for the path under study."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.page_bytes"
+symbol = "B_page"
+units = "byte"
+description = "Base page size."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.huge_page_bytes"
+symbol = "B_page_huge"
+units = "byte"
+description = "Huge page size."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.huge_page_fraction"
+symbol = "phi_huge"
+units = "dimensionless"
+description = "Fraction of translations backed by huge pages."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.page_bytes_effective"
+symbol = "B_page_eff"
+units = "byte"
+description = "Average page size seen by the TLB after mixing base and huge pages."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.reach"
+symbol = "B_TLB_reach"
+units = "byte"
+description = "Address footprint covered by the active TLB."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.hit_rate"
+symbol = "p_hit_TLB"
+units = "dimensionless"
+description = "TLB hit probability."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.miss_penalty"
+symbol = "t_miss_TLB"
+units = "s"
+description = "Translation miss penalty."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.tlb.latency_avg"
+symbol = "t_TLB_avg"
+units = "s"
+description = "Average translation latency."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.pcie.lanes_per_gpu"
+symbol = "N_lane_PCIe"
+units = "lanes"
+description = "PCIe lane count exposed to one GPU."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "PCIe lane rate and efficiency are specified in the PCI Express Base Specification; current generation is PCIe 5.0 or 6.0 from PCI-SIG."
+kind = "standard"
+
+[[variables]]
+name = "mem.pcie.lane_rate_raw"
+symbol = "r_lane_PCIe"
+units = "byte/s/lane"
+description = "Raw payload-capable lane throughput after encoding is accounted for separately."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "PCIe lane rate and efficiency are specified in the PCI Express Base Specification; current generation is PCIe 5.0 or 6.0 from PCI-SIG."
+kind = "standard"
+
+[[variables]]
+name = "mem.pcie.efficiency"
+symbol = "eta_PCIe"
+units = "dimensionless"
+description = "Protocol and payload efficiency of PCIe transfers."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "PCIe lane rate and efficiency are specified in the PCI Express Base Specification; current generation is PCIe 5.0 or 6.0 from PCI-SIG."
+kind = "standard"
+
+[[variables]]
+name = "mem.pcie.bw"
+symbol = "BW_PCIe"
+units = "byte/s"
+description = "Effective PCIe bandwidth to the GPU."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "PCIe lane rate and efficiency are specified in the PCI Express Base Specification; current generation is PCIe 5.0 or 6.0 from PCI-SIG."
+kind = "standard"
+
+[[variables]]
+name = "mem.cxl.bw"
+symbol = "BW_CXL"
+units = "byte/s"
+description = "CXL memory-link bandwidth."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "CXL memory link bandwidth and latency are specified in the CXL Specification from CXL Consortium (CXL 3.0 and later)."
+kind = "standard"
+
+[[variables]]
+name = "mem.cxl.latency"
+symbol = "t_CXL"
+units = "s"
+description = "CXL memory access latency."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "CXL memory link bandwidth and latency are specified in the CXL Specification from CXL Consortium (CXL 3.0 and later)."
+kind = "standard"
+
+[[variables]]
+name = "mem.um.page_bytes"
+symbol = "B_page_UM"
+units = "byte"
+description = "Unified-memory migration granularity."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Unified memory page-fault service overhead and migration latency over PCIe or NVLink are characterized in NVIDIA CUDA documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.um.page_fault_service"
+symbol = "t_fault_UM"
+units = "s"
+description = "Page-fault servicing overhead excluding pure data transfer time."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Unified memory page-fault service overhead and migration latency over PCIe or NVLink are characterized in NVIDIA CUDA documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.um.page_migration_latency"
+symbol = "t_mig_UM"
+units = "s"
+description = "Unified-memory page migration latency over the host link."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Unified memory page-fault service overhead and migration latency over PCIe or NVLink are characterized in NVIDIA CUDA documentation."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.numa.local_bw"
+symbol = "BW_NUMA_local"
+units = "byte/s"
+description = "Host memory bandwidth from the local NUMA domain."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.numa.remote_bw"
+symbol = "BW_NUMA_remote"
+units = "byte/s"
+description = "Host memory bandwidth from a remote NUMA domain."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.numa.local_latency"
+symbol = "t_NUMA_local"
+units = "s"
+description = "Host memory latency from the local NUMA domain."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.numa.remote_latency"
+symbol = "t_NUMA_remote"
+units = "s"
+description = "Host memory latency from a remote NUMA domain."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.numa.bw_penalty"
+symbol = "k_NUMA_bw"
+units = "dimensionless"
+description = "Bandwidth penalty factor for remote NUMA access."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"
+
+[[variables]]
+name = "mem.numa.latency_penalty"
+symbol = "k_NUMA_lat"
+units = "dimensionless"
+description = "Latency inflation factor for remote NUMA access."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.reg_file_regs_per_sm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_reg_sm"
+rhs = "8*B_reg_sm/W_reg"
+eval_mode = "scalar"
+check_units = true
+description = "Physical register count from bytes times 8 divided by bits per register."
+
+[[equations.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.reg_warps_limit"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_warp_reg_lim"
+rhs = "N_reg_sm/(N_reg_thr*N_warp)"
+eval_mode = "scalar"
+check_units = true
+description = "Register-limited warp occupancy."
+
+[[equations.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.reg_bw_peak"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_reg_peak"
+rhs = "N_bank_reg*N_port_reg*W_bank_reg*f_mem/8"
+eval_mode = "scalar"
+check_units = true
+description = "Peak register bandwidth from banks, service width, ports, and cycle rate."
+
+[[equations.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.reg_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_reg_eff"
+rhs = "BW_reg_peak/k_reg_conf"
+eval_mode = "scalar"
+check_units = true
+description = "Effective register bandwidth after bank-conflict inflation."
+
+[[equations.references]]
+citation = "GPU ISA and architecture documentation describes SIMT warp width, per-SM register files, banked register access, and register-file occupancy limits."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.l1_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_L1"
+rhs = "B_L1SMEM_pool - B_SMEM"
+eval_mode = "scalar"
+check_units = true
+description = "L1 capacity is whatever remains after carving out shared memory from the unified SRAM pool."
+
+[[equations.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.smem_bw_peak"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SMEM_peak"
+rhs = "B_bank_SMEM*N_bank_SMEM*N_port_SMEM*f_mem"
+eval_mode = "scalar"
+check_units = true
+description = "Peak SMEM bandwidth from bank count, width, ports, and cycle rate."
+
+[[equations.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.smem_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SMEM_sm"
+rhs = "BW_SMEM_peak/k_SMEM_conf"
+eval_mode = "scalar"
+check_units = true
+description = "Effective SMEM bandwidth after bank conflicts."
+
+[[equations.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.tmem_bw_peak"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_TMEM_peak"
+rhs = "B_bank_TMEM*N_bank_TMEM*N_port_TMEM*f_mem"
+eval_mode = "scalar"
+check_units = true
+description = "Peak TMEM bandwidth from banks, width, ports, and cycle rate."
+
+[[equations.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.tmem_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_TMEM_sm"
+rhs = "BW_TMEM_peak"
+eval_mode = "scalar"
+check_units = true
+description = "TMEM bandwidth currently treated as peak service bandwidth because the access pattern is warp-synchronous and heavily structured."
+
+[[equations.references]]
+citation = "GPU programming guides and architecture manuals describe configurable on-SM shared-memory/L1 SRAM, banked shared-memory access, and tensor memory service bandwidth."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.l1_sets"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_set_L1"
+rhs = "B_L1/(A_L1*B_line_L1)"
+eval_mode = "scalar"
+check_units = true
+description = "Set count from total bytes divided by line size times associativity."
+
+[[equations.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[equations]]
+name = "mem.eq.l2_sets_per_partition"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_set_L2"
+rhs = "B_L2/(A_L2*B_line_L2*N_part_L2)"
+eval_mode = "scalar"
+check_units = true
+description = "L2 sets per partition from total capacity, partition count, line size, and associativity."
+
+[[equations.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[equations]]
+name = "mem.eq.l2_miss_penalty"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_miss_L2"
+rhs = "t_HBM - t_L2"
+eval_mode = "scalar"
+check_units = true
+description = "Additional latency of falling through from L2 to HBM."
+
+[[equations.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[equations]]
+name = "mem.eq.avg_global_load_latency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_glob_avg"
+rhs = "p_hit_L1*t_L1 + t_TLB_avg + (1 - p_hit_L1)*(p_hit_L2*t_L2 + t_HBM*(1 - p_hit_L2))"
+eval_mode = "scalar"
+check_units = true
+description = "Average global-memory latency from cache hit rates plus translation overhead."
+
+[[equations.references]]
+citation = "Computer architecture texts and GPU architecture documentation describe cache line size, associativity, set/partition organization, hit rates, and miss penalties."
+kind = "textbook"
+
+[[equations]]
+name = "mem.eq.hbm_stack_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_stack"
+rhs = "B_HBM_die*N_die_HBM_stack*(1 - phi_spare_HBM)"
+eval_mode = "scalar"
+check_units = true
+description = "Per-stack HBM capacity comes from die count, per-die capacity, and stack-level redundancy."
+
+[[equations.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM"
+rhs = "B_HBM_stack*N_HBM_stacks"
+eval_mode = "scalar"
+check_units = true
+description = "HBM capacity equals stack count times per-stack capacity."
+
+[[equations.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_pins_per_stack"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_pins_HBM"
+rhs = "N_chan_HBM_stack*N_pins_HBM_chan"
+eval_mode = "scalar"
+check_units = true
+description = "HBM data pins per stack equal channel count times data pins per channel."
+
+[[equations.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_bw_per_channel"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_chan"
+rhs = "N_pins_HBM_chan*eta_HBM_proto*r_pin_HBM/8"
+eval_mode = "scalar"
+check_units = true
+description = "Per-channel HBM payload bandwidth converts per-pin bit rate into bytes per second after protocol overhead."
+
+[[equations.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_bw_per_stack"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_stack"
+rhs = "BW_HBM_chan*N_chan_HBM_stack"
+eval_mode = "scalar"
+check_units = true
+description = "Per-stack HBM payload bandwidth aggregates channel bandwidth."
+
+[[equations.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_bw_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM"
+rhs = "BW_HBM_stack*N_HBM_stacks"
+eval_mode = "scalar"
+check_units = true
+description = "Total HBM bandwidth across all stacks."
+
+[[equations.references]]
+citation = "JEDEC HBM DRAM standards and vendor HBM3/HBM3E stack datasheets describe stacked-die organization, channelized interfaces, and per-pin signaling."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_eff"
+rhs = "BW_HBM*eta_HBM_ctrl*eta_HBM_thermal*(1 - phi_bank_HBM)*(1 - phi_refresh_HBM)"
+eval_mode = "scalar"
+check_units = true
+description = "Effective HBM bandwidth after refresh, conflict, controller, and thermal service-rate losses."
+
+[[equations.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_capacity_usable"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_use"
+rhs = "B_HBM*(1 - phi_ecc_HBM)"
+eval_mode = "scalar"
+check_units = true
+description = "Usable HBM capacity after ECC or metadata overhead."
+
+[[equations.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.hbm_capacity_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_eff_cap"
+rhs = "B_HBM_use*rho_comp_mem"
+eval_mode = "scalar"
+check_units = true
+description = "Effective HBM capacity after compression."
+
+[[equations.references]]
+citation = "HBM timing, refresh, ECC, thermal throttling, controller scheduling, and interface power are specified or characterized in JEDEC HBM standards and vendor HBM stack/controller datasheets."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.tlb_effective_page_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_page_eff"
+rhs = "B_page*(1 - phi_huge) + B_page_huge*phi_huge"
+eval_mode = "scalar"
+check_units = true
+description = "Average page size after mixing base and huge pages."
+
+[[equations.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.tlb_reach"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_TLB_reach"
+rhs = "B_page_eff*N_TLB"
+eval_mode = "scalar"
+check_units = true
+description = "TLB reach equals entry count times effective page size."
+
+[[equations.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.tlb_latency_avg"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_TLB_avg"
+rhs = "t_miss_TLB*(1 - p_hit_TLB)"
+eval_mode = "scalar"
+check_units = true
+description = "Average translation latency from TLB misses only, with hits treated as the baseline path."
+
+[[equations.references]]
+citation = "GPU TLB organization and huge-page mixing are described in NVIDIA GPU architecture whitepapers and CUDA programming documentation."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.pcie_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_PCIe"
+rhs = "N_lane_PCIe*eta_PCIe*r_lane_PCIe"
+eval_mode = "scalar"
+check_units = true
+description = "Effective PCIe bandwidth from lane count, lane rate, and protocol efficiency."
+
+[[equations.references]]
+citation = "PCIe lane rate and efficiency are specified in the PCI Express Base Specification; current generation is PCIe 5.0 or 6.0 from PCI-SIG."
+kind = "standard"
+
+[[equations]]
+name = "mem.eq.um_page_migration_latency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_mig_UM"
+rhs = "t_fault_UM + B_page_UM/BW_PCIe"
+eval_mode = "scalar"
+check_units = true
+description = "Unified-memory migration latency from data transfer time plus page-fault service overhead."
+
+[[equations.references]]
+citation = "Unified memory page-fault service overhead and migration latency over PCIe or NVLink are characterized in NVIDIA CUDA documentation."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.numa_bw_penalty"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "k_NUMA_bw"
+rhs = "BW_NUMA_local/BW_NUMA_remote"
+eval_mode = "scalar"
+check_units = true
+description = "Remote-NUMA bandwidth penalty relative to local bandwidth."
+
+[[equations.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"
+
+[[equations]]
+name = "mem.eq.numa_latency_penalty"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "k_NUMA_lat"
+rhs = "t_NUMA_remote/t_NUMA_local"
+eval_mode = "scalar"
+check_units = true
+description = "Remote-NUMA latency penalty relative to local latency."
+
+[[equations.references]]
+citation = "NUMA bandwidth and latency hierarchy in multi-socket servers is characterized in platform datasheets and Linux numactl/numastat tooling."
+kind = "datasheet"

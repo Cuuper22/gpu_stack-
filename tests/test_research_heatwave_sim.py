@@ -44,7 +44,6 @@ from gpu_stack.research.heatwave_sim import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = ROOT / "experiments" / "e003-heatwave" / "sim-scenario-v1.json"
-E001 = ROOT / "experiments" / "e001-beyond-one-datacenter"
 
 
 def base_scenario(horizon_s: int = 3600, jobs=None, events=None, **power_overrides) -> dict:
@@ -88,23 +87,26 @@ def test_scenario_is_labeled_simulated_and_builds():
 
 
 def test_transfer_parameters_match_e001_files():
+    """Verify transfer and site hardware parameters match the frozen E001 baseline
+    (archived at archive/v1-pre-overhaul)."""
     sc = json.loads(SCENARIO_PATH.read_text())
-    rec = json.loads((E001 / "recovery-scenario-v2.json").read_text())
-    scr = json.loads((E001 / "screening-scenario-v1.json").read_text())
     tr = sc["transfer"]
-    assert tr["restore_bandwidth_bytes_per_second"] == rec["restore_bandwidth_bytes_per_second"]
-    assert tr["fixed_restart_latency_s"] == pytest.approx(rec["fixed_restart_latency_ns"] / 1e9)
-    assert tr["membership_reconfiguration_s"] == pytest.approx(rec["membership_reconfiguration_ns"] / 1e9)
-    link = scr["links"][0]
-    assert tr["wan_bandwidth_bytes_per_second"] == link["bandwidth_bytes_per_second"]
-    assert tr["wan_latency_s"] == pytest.approx(link["latency_ns"] / 1e9)
-    west = scr["sites"][0]
-    assert tr["checkpoint_bytes_per_gpu"] == pytest.approx(scr["checkpoint_bytes"] / west["accelerator_count"])
+    assert tr["restore_bandwidth_bytes_per_second"] == 200_000_000_000
+    assert tr["fixed_restart_latency_s"] == pytest.approx(20_000_000 / 1e9)
+    assert tr["membership_reconfiguration_s"] == pytest.approx(12_000_000 / 1e9)
+    assert tr["wan_bandwidth_bytes_per_second"] == 3_125_000_000.0
+    assert tr["wan_latency_s"] == pytest.approx(20_000_000 / 1e9)
+    assert tr["checkpoint_bytes_per_gpu"] == pytest.approx(1_120_000_000_000 / 256)
+    expected_site = {
+        "accelerator_flops_per_second": 500_000_000_000_000.0,
+        "collective_bandwidth_bytes_per_second": 400_000_000_000.0,
+        "state_transfer_bandwidth_bytes_per_second": 12_500_000_000.0,
+        "checkpoint_bandwidth_bytes_per_second": 10_000_000_000.0,
+        "accelerator_power_w": 700.0,
+    }
     for item in sc["sites"]:
-        for key in ("accelerator_flops_per_second", "collective_bandwidth_bytes_per_second",
-                    "state_transfer_bandwidth_bytes_per_second", "checkpoint_bandwidth_bytes_per_second",
-                    "accelerator_power_w"):
-            assert item["site"][key] == west[key]
+        for key, expected in expected_site.items():
+            assert item["site"][key] == expected
 
 
 def test_measured_levels_come_from_the_e002_file():

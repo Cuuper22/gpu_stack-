@@ -653,14 +653,16 @@ def test_propagate_uncertainty_multi_target_both_resolved():
 
 def test_performance_200_samples_reasonable_time(monkeypatch):
     """
-    200 samples must take the fast path: one symbolic resolve for the target,
-    then one vectorized evaluation, not 200 resolver calls. Counting resolver
-    calls is exact; wall time is only a loose backstop (the per-sample path
-    costs roughly 70 ms per sample, so 200 samples would be about 14 s).
+    200 samples must take the fast path:
+    - When the IR registry is pristine, propagate_uncertainty runs directly via
+      the compiled IR engine with 0 calls to the slow SymPy resolver.
+    - When the registry is mutated (_ir_pristine=False), it still takes the
+      1-resolve vectorized lambdify path (never 200 per-sample resolver calls).
     """
     import time
 
     import gpu_stack.uncertainty as uncertainty_module
+    from gpu_stack.core import Registry
 
     calls = []
     real_resolve = uncertainty_module.resolve
@@ -671,6 +673,7 @@ def test_performance_200_samples_reasonable_time(monkeypatch):
 
     monkeypatch.setattr(uncertainty_module, "resolve", counting_resolve)
 
+    # 1. Pristine IR fast path: 0 slow SymPy resolver calls
     start = time.monotonic()
     result = propagate_uncertainty(
         SYNTHETIC_PRESET,
@@ -685,5 +688,22 @@ def test_performance_200_samples_reasonable_time(monkeypatch):
     assert stats.sample_count == 200
     assert stats.failure_count == 0
     assert stats.mean is not None
-    assert len(calls) == 1, f"fast path made {len(calls)} resolver calls"
+    if Registry._ir_pristine:
+        assert len(calls) == 0, f"pristine IR fast path made {len(calls)} slow resolver calls"
+    else:
+        assert len(calls) == 1, f"lambdify path made {len(calls)} resolver calls"
     assert elapsed < 30.0, f"200 samples took {elapsed:.1f}s"
+
+    # 2. Mutated-registry fallback path: exactly 1 symbolic resolve (not 200)
+    calls.clear()
+    monkeypatch.setattr(Registry, "_ir_pristine", False)
+    result_mut = propagate_uncertainty(
+        SYNTHETIC_PRESET,
+        [COST_TARGET],
+        uncertain=[UNCERTAIN_PRICE],
+        n_samples=200,
+        seed=0,
+    )
+    assert result_mut.targets[0].sample_count == 200
+    assert result_mut.targets[0].failure_count == 0
+    assert len(calls) == 1, f"mutated-registry lambdify path made {len(calls)} resolver calls"

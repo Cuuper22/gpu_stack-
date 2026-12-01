@@ -1,0 +1,758 @@
+# Domain specification: collective (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "collective"
+scope = "collective"
+tier = "core"
+description = "Ring, tree, and hierarchical collectives, plus overlap and MoE imbalance."
+
+[[variables]]
+name = "col.n_ranks"
+symbol = "p"
+units = "ranks"
+description = "Number of participating ranks in the collective."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.ranks_per_node"
+symbol = "p_node"
+units = "ranks/node"
+description = "Ranks that share the fast intra-node fabric."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.n_nodes"
+symbol = "N_node_col"
+units = "nodes"
+description = "Node count involved in the collective."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.payload"
+symbol = "N"
+units = "byte"
+description = "Total collective payload in bytes."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.payload_per_rank"
+symbol = "N_rank_col"
+units = "byte"
+description = "Collective payload per rank under equal partitioning."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.ring_steps"
+symbol = "S_ring_col"
+units = "steps"
+description = "Step count of a ring collective."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.tree_depth"
+symbol = "D_tree_col"
+units = "levels"
+description = "Tree depth for a tree or recursive-doubling style collective."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.latency_crossover_bytes"
+symbol = "B_xover_col"
+units = "byte"
+description = "Message size at which the generic alpha term equals the generic beta term."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[variables]]
+name = "col.allreduce.time_ring"
+symbol = "t_AR_ring"
+units = "s"
+description = "Ring allreduce completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.allreduce.time_tree"
+symbol = "t_AR_tree"
+units = "s"
+description = "Recursive-doubling or tree-style allreduce completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.allreduce.time_hier"
+symbol = "t_AR_hier"
+units = "s"
+description = "Hierarchical allreduce time with fast intra-node and slower inter-node phases."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.allreduce.time"
+symbol = "t_AR"
+units = "s"
+description = "Selected allreduce time, modeled as the minimum of the available implementations."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.allreduce.bw_effective"
+symbol = "BW_AR_eff"
+units = "byte/s"
+description = "Effective allreduce payload bandwidth."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.allgather.time_ring"
+symbol = "t_AG_ring"
+units = "s"
+description = "Ring allgather completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.allgather.time_hier"
+symbol = "t_AG_hier"
+units = "s"
+description = "Hierarchical allgather completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.allgather.time"
+symbol = "t_AG"
+units = "s"
+description = "Selected allgather completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.reducescatter.time_ring"
+symbol = "t_RS_ring"
+units = "s"
+description = "Ring reducescatter completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.reducescatter.time_hier"
+symbol = "t_RS_hier"
+units = "s"
+description = "Hierarchical reducescatter completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.reducescatter.time"
+symbol = "t_RS"
+units = "s"
+description = "Selected reducescatter completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[variables]]
+name = "col.alltoall.time_pairwise"
+symbol = "t_A2A_pair"
+units = "s"
+description = "Pairwise-exchange all-to-all completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[variables]]
+name = "col.alltoall.time_hier"
+symbol = "t_A2A_hier"
+units = "s"
+description = "Hierarchical all-to-all completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[variables]]
+name = "col.alltoall.time"
+symbol = "t_A2A"
+units = "s"
+description = "Selected all-to-all completion time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[variables]]
+name = "col.alltoall.bw_effective"
+symbol = "BW_A2A_eff"
+units = "byte/s"
+description = "Effective all-to-all payload bandwidth."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[variables]]
+name = "col.moe.imbalance"
+symbol = "rho_MoE"
+units = "dimensionless"
+description = "MoE load imbalance factor, meaning max expert load divided by average expert load."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[variables]]
+name = "col.moe.alltoall_time"
+symbol = "t_A2A_MoE"
+units = "s"
+description = "MoE all-to-all time after applying the imbalance factor to the selected all-to-all baseline."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[variables]]
+name = "col.async_tp.t_c"
+symbol = "T_c"
+units = "s"
+description = "Compute time that communication could potentially hide behind."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective overlap model: exposed communication is the communication duration left after the available compute window hides part of it."
+kind = "model"
+
+[[variables]]
+name = "col.async_tp.t_comm"
+symbol = "T_comm"
+units = "s"
+description = "Raw communication time of the collective segment being overlapped."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective overlap model: exposed communication is the communication duration left after the available compute window hides part of it."
+kind = "model"
+
+[[variables]]
+name = "col.async_tp.overlap_fraction"
+symbol = "rho_ov_col"
+units = "dimensionless"
+description = "Fraction of raw collective communication time hidden by compute."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Collective overlap model: exposed communication is the communication duration left after the available compute window hides part of it."
+kind = "model"
+
+[[variables]]
+name = "col.async_tp.t_exposed"
+symbol = "T_exp"
+units = "s"
+description = "Exposed, non-overlapped communication time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Collective overlap model: exposed communication is the communication duration left after the available compute window hides part of it."
+kind = "model"
+
+[[variables]]
+name = "col.allreduce.ring_alpha_coeff"
+symbol = "c_AR_lat_col"
+units = "dimensionless"
+description = "Ring allreduce latency-step multiplier (2 * S_ring_col) shared by collective and DP training communication."
+kind = "DERIVED"
+sp_units = "1"
+nonnegative = true
+
+[[variables.references]]
+citation = "Patarasuk and Yuan, Bandwidth optimal all-reduce algorithms, JPDC 2009."
+kind = "paper"
+year = 2009
+
+[[variables]]
+name = "col.allreduce.ring_beta_coeff"
+symbol = "c_AR_bw_col"
+units = "dimensionless"
+description = "Ring allreduce bandwidth multiplier (2 * S_ring_col / p) shared by collective and DP training communication."
+kind = "DERIVED"
+sp_units = "1"
+nonnegative = true
+
+[[variables.references]]
+citation = "Patarasuk and Yuan, Bandwidth optimal all-reduce algorithms, JPDC 2009."
+kind = "paper"
+year = 2009
+
+[[equations]]
+name = "col.eq.n_ranks_from_dp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p"
+rhs = "d_DP"
+eval_mode = "scalar"
+check_units = true
+description = "When participating in data-parallel training, the collective rank count equals the DP degree (boundary override preserves standalone collective calls)."
+
+[[equations.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[equations]]
+name = "col.eq.payload_per_rank"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_rank_col"
+rhs = "N/p"
+eval_mode = "scalar"
+check_units = true
+description = "Equal partitioning gives payload per rank as total payload divided by rank count."
+
+[[equations.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[equations]]
+name = "col.eq.ring_steps"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "S_ring_col"
+rhs = "p - 1"
+eval_mode = "scalar"
+check_units = true
+description = "A ring over p ranks takes p minus one steps."
+
+[[equations.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allreduce_ring_alpha_coeff"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "c_AR_lat_col"
+rhs = "2*S_ring_col"
+eval_mode = "scalar"
+check_units = true
+description = "Ring allreduce pays 2 * S_ring_col startup latencies across reduce-scatter and allgather phases."
+
+[[equations.references]]
+citation = "Patarasuk and Yuan, Bandwidth optimal all-reduce algorithms, JPDC 2009."
+kind = "paper"
+year = 2009
+
+[[equations]]
+name = "col.eq.allreduce_ring_beta_coeff"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "c_AR_bw_col"
+rhs = "2*S_ring_col/p"
+eval_mode = "scalar"
+check_units = true
+description = "Ring allreduce moves 2 * S_ring_col / p of the payload per rank across reduce-scatter and allgather phases."
+
+[[equations.references]]
+citation = "Patarasuk and Yuan, Bandwidth optimal all-reduce algorithms, JPDC 2009."
+kind = "paper"
+year = 2009
+
+[[equations]]
+name = "col.eq.n_nodes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_node_col"
+rhs = "p/p_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node count equals total ranks divided by ranks per node."
+
+[[equations.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[equations]]
+name = "col.eq.tree_depth"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "D_tree_col"
+rhs = "ceiling(log(p)/log(2))"
+eval_mode = "scalar"
+check_units = false
+description = "Tree depth is the ceiling of log base two of the rank count."
+
+[[equations.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[equations]]
+name = "col.eq.latency_crossover_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_xover_col"
+rhs = "alpha_L/beta_L"
+eval_mode = "scalar"
+check_units = true
+description = "The latency or bandwidth crossover message size is alpha divided by beta."
+
+[[equations.references]]
+citation = "Collective communication metadata model: rank topology, payload partitioning, and latency-bandwidth crossover quantities shared by collective algorithms."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allreduce_ring"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_AR_ring"
+rhs = "c_AR_lat_col*alpha_L + c_AR_bw_col*beta_L*N"
+eval_mode = "scalar"
+check_units = true
+description = "Ring allreduce has two p minus one phase traversals. Each phase pays one alpha startup and moves N over p bytes per step."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations.references]]
+citation = "Patarasuk and Yuan, Bandwidth optimal all-reduce algorithms, JPDC 2009."
+kind = "paper"
+
+[[equations]]
+name = "col.eq.allreduce_tree"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_AR_tree"
+rhs = "2*D_tree_col*alpha_L + N*beta_L*(2*p - 2)/p"
+eval_mode = "scalar"
+check_units = true
+description = "A recursive-doubling style allreduce reduces alpha cost to logarithmic depth while keeping the aggregate bandwidth term near two times N over BW."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allreduce_hier"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_AR_hier"
+rhs = "N*beta_NVL*(2*p_node - 2)/p_node + N*beta_SO*(2*N_node_col - 2)/(N_node_col*p_node) + alpha_NVL*(2*p_node - 2) + alpha_SO*(2*N_node_col - 2)"
+eval_mode = "scalar"
+check_units = true
+description = "Hierarchical allreduce performs local reduce-scatter plus all-gather on the fast intra-node fabric, then a smaller inter-node allreduce on the reduced shards."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allreduce"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_AR"
+rhs = "Min(t_AR_hier, t_AR_ring, t_AR_tree)"
+eval_mode = "scalar"
+check_units = true
+description = "Selected allreduce time is the minimum of the modeled ring, tree, and hierarchical variants."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allreduce_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_AR_eff"
+rhs = "N/t_AR"
+eval_mode = "scalar"
+check_units = true
+description = "Effective allreduce payload bandwidth is total payload divided by selected allreduce time."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allgather_ring"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_AG_ring"
+rhs = "N*S_ring_col*beta_L/p + S_ring_col*alpha_L"
+eval_mode = "scalar"
+check_units = true
+description = "Ring allgather takes p minus one steps, each paying alpha and moving N over p bytes."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allgather_hier"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_AG_hier"
+rhs = "N*beta_NVL*(p_node - 1)/p_node + N*beta_SO*(N_node_col - 1)/(N_node_col*p_node) + alpha_NVL*(p_node - 1) + alpha_SO*(N_node_col - 1)"
+eval_mode = "scalar"
+check_units = true
+description = "Hierarchical allgather first gathers across nodes and then expands inside the fast local domain. Across nodes each rank holds only its N/ranks_per_node shard, so the inter-node bandwidth term is N (nodes-1) / (nodes ranks_per_node) beta, the mirror image of hierarchical reducescatter."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.allgather"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_AG"
+rhs = "Min(t_AG_hier, t_AG_ring)"
+eval_mode = "scalar"
+check_units = true
+description = "Selected allgather time is the minimum of the ring and hierarchical variants."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.reducescatter_ring"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_RS_ring"
+rhs = "N*S_ring_col*beta_L/p + S_ring_col*alpha_L"
+eval_mode = "scalar"
+check_units = true
+description = "Ring reducescatter has the same step structure as ring allgather."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.reducescatter_hier"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_RS_hier"
+rhs = "N*beta_NVL*(p_node - 1)/p_node + N*beta_SO*(N_node_col - 1)/(N_node_col*p_node) + alpha_NVL*(p_node - 1) + alpha_SO*(N_node_col - 1)"
+eval_mode = "scalar"
+check_units = true
+description = "Hierarchical reducescatter first reduces locally and then scatters reduced shards across nodes."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.reducescatter"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_RS"
+rhs = "Min(t_RS_hier, t_RS_ring)"
+eval_mode = "scalar"
+check_units = true
+description = "Selected reducescatter time is the minimum of the ring and hierarchical variants."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants are represented with alpha-beta terms over generic, NVLink, and scale-out fabric paths."
+kind = "model"
+
+[[equations]]
+name = "col.eq.alltoall_pairwise"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_A2A_pair"
+rhs = "N*S_ring_col*beta_L/p + S_ring_col*alpha_L"
+eval_mode = "scalar"
+check_units = true
+description = "A pairwise all-to-all performs p minus one startup phases while each phase moves one rank's shard."
+
+[[equations.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[equations]]
+name = "col.eq.alltoall_hier"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_A2A_hier"
+rhs = "N*beta_NVL*(2*p_node - 2)/p_node + N*beta_SO*(N_node_col - 1)/N_node_col + alpha_NVL*(2*p_node - 2) + alpha_SO*(N_node_col - 1)"
+eval_mode = "scalar"
+check_units = true
+description = "Hierarchical all-to-all pays one local permutation phase on each side and one inter-node exchange phase in the middle."
+
+[[equations.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[equations]]
+name = "col.eq.alltoall"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_A2A"
+rhs = "Min(t_A2A_hier, t_A2A_pair)"
+eval_mode = "scalar"
+check_units = true
+description = "Selected all-to-all time is the minimum of the pairwise and hierarchical variants."
+
+[[equations.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[equations]]
+name = "col.eq.alltoall_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_A2A_eff"
+rhs = "N/t_A2A"
+eval_mode = "scalar"
+check_units = true
+description = "Effective all-to-all payload bandwidth is payload divided by selected all-to-all time."
+
+[[equations.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[equations]]
+name = "col.eq.alltoall_moe"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_A2A_MoE"
+rhs = "rho_MoE*t_A2A"
+eval_mode = "scalar"
+check_units = true
+description = "MoE imbalance stretches the selected all-to-all time by the hottest-expert over average-load ratio."
+
+[[equations.references]]
+citation = "All-to-all and MoE routing model: pairwise and hierarchical exchange costs are extended by a router load-imbalance factor."
+kind = "model"
+
+[[equations]]
+name = "col.eq.overlap_fraction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "rho_ov_col"
+rhs = "Min(1, T_c/T_comm)"
+eval_mode = "scalar"
+check_units = true
+description = "The hidden fraction is capped at one and grows with compute time over communication time."
+
+[[equations.references]]
+citation = "Collective overlap model: exposed communication is the communication duration left after the available compute window hides part of it."
+kind = "model"
+
+[[equations]]
+name = "col.eq.exposed_async_tp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_exp"
+rhs = "Max(0, -T_c + T_comm)"
+eval_mode = "scalar"
+check_units = false
+description = "Exposed communication is the part left after subtracting the overlappable compute window."
+
+[[equations.references]]
+citation = "Collective overlap model: exposed communication is the communication duration left after the available compute window hides part of it."
+kind = "model"

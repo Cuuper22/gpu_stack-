@@ -26,13 +26,12 @@ import sympy as sp
 import gpu_stack
 from gpu_stack import Registry, resolve
 from gpu_stack.core.units import (
-    HOUR, JOULE, KELVIN, KILOGRAM, KWH, SECOND, WATT, UnitError,
+    HOUR, JOULE, KELVIN, KILOGRAM, KWH, SECOND, USD, WATT, UnitError,
     check_equation_units, infer_expr_units_with_coefficient,
 )
 from gpu_stack.scopes import (
     SCOPE_DESCRIPTIONS, SCOPE_MODULES, power_forecast as pf,
 )
-from gpu_stack.scopes.economics_capex_refs import USD
 
 
 # Equations that carry a unit check. Pinned on purpose: the one piecewise
@@ -70,27 +69,27 @@ def test_scope_is_registered_after_economics():
 
 
 def test_every_variable_and_equation_has_units_and_references():
-    assert pf.POWER_FORECAST_VARIABLES
-    assert [v.name for v in pf.POWER_FORECAST_VARIABLES if v.sp_units is None] == []
-    assert [v.name for v in pf.POWER_FORECAST_VARIABLES if not v.references] == []
-    assert [e.name for e in pf.POWER_FORECAST_EQUATIONS if not e.references] == []
-    assert all(v.scope == "power_forecast" for v in pf.POWER_FORECAST_VARIABLES)
+    assert pf.VARIABLES
+    assert [v.name for v in pf.VARIABLES if v.sp_units is None] == []
+    assert [v.name for v in pf.VARIABLES if not v.references] == []
+    assert [e.name for e in pf.EQUATIONS if not e.references] == []
+    assert all(v.scope == "power_forecast" for v in pf.VARIABLES)
 
 
 def test_unit_checked_equations_are_explicitly_curated():
     unchecked = {
         e.name
-        for e in pf.POWER_FORECAST_EQUATIONS
+        for e in pf.EQUATIONS
         if not getattr(e, "_check_units_flag", False)
     }
     assert unchecked == UNCHECKED_POWER_FORECAST_RELATIONS
 
 
 def test_names_follow_the_forecast_prefix_and_are_unique():
-    names = [v.name for v in pf.POWER_FORECAST_VARIABLES]
+    names = [v.name for v in pf.VARIABLES]
     assert len(names) == len(set(names))
     assert all(n.startswith("forecast.") for n in names)
-    eq_names = [e.name for e in pf.POWER_FORECAST_EQUATIONS]
+    eq_names = [e.name for e in pf.EQUATIONS]
     assert len(eq_names) == len(set(eq_names))
     assert all(n.startswith("forecast.eq.") or n.startswith("forecast.ineq.") for n in eq_names)
 
@@ -98,7 +97,7 @@ def test_names_follow_the_forecast_prefix_and_are_unique():
 def test_sources_are_cited_with_links():
     sources = {
         r
-        for v in pf.POWER_FORECAST_VARIABLES
+        for v in pf.VARIABLES
         for r in v.references
         if r.kind in {"paper", "textbook"}
     }
@@ -142,24 +141,25 @@ def test_the_scope_adds_no_cycles_and_no_duplicate_of_existing_variables():
     }
     used = {
         v.name
-        for e in pf.POWER_FORECAST_EQUATIONS
+        for e in pf.EQUATIONS
         for v in e.variables_in_relation()
     }
     assert reused <= used
 
 
 def test_representative_units():
-    assert pf.site_power_cap.sp_units == WATT
-    assert pf.overcap_energy.sp_units == KWH
-    assert pf.overcap_penalty_cost.sp_units == USD
-    assert pf.rc_resistance.sp_units == KELVIN / WATT
-    assert pf.rc_capacitance.sp_units == JOULE / KELVIN
-    assert pf.rc_time_constant.sp_units == SECOND
-    assert pf.rc_steady_temperature.sp_units == KELVIN
-    assert pf.lost_work_unwarned.sp_units == HOUR
-    assert pf.facility_energy_per_token.sp_units == JOULE
-    assert pf.carbon_per_token.sp_units == KILOGRAM
-    assert pf.price_paid.sp_units == USD / KWH
+    v = Registry.variables
+    assert v["forecast.plan.site_power_cap"].sp_units == WATT
+    assert v["forecast.plan.overcap_energy"].sp_units == KWH
+    assert v["forecast.plan.overcap_penalty_cost"].sp_units == USD
+    assert v["forecast.rc.resistance"].sp_units == KELVIN / WATT
+    assert v["forecast.rc.capacitance"].sp_units == JOULE / KELVIN
+    assert v["forecast.rc.time_constant"].sp_units == SECOND
+    assert v["forecast.rc.steady_temperature"].sp_units == KELVIN
+    assert v["forecast.ckpt.lost_work_unwarned"].sp_units == HOUR
+    assert v["forecast.shift.facility_energy_per_token"].sp_units == JOULE
+    assert v["forecast.shift.carbon_per_token"].sp_units == KILOGRAM
+    assert v["forecast.shift.price_paid"].sp_units == USD / KWH
 
 
 def _units_agree(equation, rhs):
@@ -172,19 +172,22 @@ def _units_agree(equation, rhs):
 
 
 def test_unit_checks_pass_as_written_and_raise_when_broken():
-    for equation in pf.POWER_FORECAST_EQUATIONS:
+    for equation in pf.EQUATIONS:
         if getattr(equation, "_check_units_flag", False):
             _units_agree(equation, equation.rhs)
 
+    eqs = Registry.equations
+    v = Registry.variables
     # Dropping or doubling a conversion factor must be caught.
     broken = {
-        pf.eq_overcap_energy: pf.eq_overcap_energy.rhs * sp.Integer(3_600_000),
-        pf.eq_lost_work_unwarned: pf.eq_lost_work_unwarned.rhs * sp.Integer(3600),
-        pf.eq_energy_cost_per_token: pf.eq_energy_cost_per_token.rhs * sp.Integer(3_600_000),
+        eqs["forecast.eq.plan.overcap_energy"]: eqs["forecast.eq.plan.overcap_energy"].rhs * sp.Integer(3_600_000),
+        eqs["forecast.eq.ckpt.lost_work_unwarned"]: eqs["forecast.eq.ckpt.lost_work_unwarned"].rhs * sp.Integer(3600),
+        eqs["forecast.eq.shift.energy_cost_per_token"]: eqs["forecast.eq.shift.energy_cost_per_token"].rhs * sp.Integer(3_600_000),
     }
     # A time constant swapped for a resistance changes the exponent's dimension.
-    broken[pf.eq_rc_temperature_at_time] = pf.eq_rc_temperature_at_time.rhs.subs(
-        pf.rc_time_constant.symbol, pf.rc_resistance.symbol
+    eq_rc = eqs["forecast.eq.rc.temperature_at_time"]
+    broken[eq_rc] = eq_rc.rhs.subs(
+        v["forecast.rc.time_constant"].symbol, v["forecast.rc.resistance"].symbol
     )
     for equation, bad_rhs in broken.items():
         with pytest.raises(UnitError):

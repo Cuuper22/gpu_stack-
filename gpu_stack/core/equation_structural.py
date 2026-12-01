@@ -1,16 +1,10 @@
 """
-Public wrappers for the structural relation builders.
-
-The real implementations live in equation_relations. These thin wrappers
-exist so the public ``core.equation`` facade can export the helpers with
-stable module identity, while equation_relations stays private.
+Public wrappers for the structural relation builders (lazy SymPy).
 """
 
 from __future__ import annotations
 
-from typing import List, Tuple
-
-import sympy as sp
+from typing import Any, List, Tuple
 
 from .equation_relations import (
     domain_relations_for_variable as _domain_relations_for_variable,
@@ -25,38 +19,31 @@ from .symbolic import ExprLike
 from .variable import Variable
 
 
-def gt(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Strict greater-than relation that does not simplify under assumptions."""
+def gt(lhs: ExprLike, rhs: ExprLike) -> Any:
     return _gt(lhs, rhs)
 
 
-def ge(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Greater-than-or-equal relation that does not simplify under assumptions."""
+def ge(lhs: ExprLike, rhs: ExprLike) -> Any:
     return _ge(lhs, rhs)
 
 
-def lt(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Strict less-than relation that does not simplify under assumptions."""
+def lt(lhs: ExprLike, rhs: ExprLike) -> Any:
     return _lt(lhs, rhs)
 
 
-def le(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Less-than-or-equal relation that does not simplify under assumptions."""
+def le(lhs: ExprLike, rhs: ExprLike) -> Any:
     return _le(lhs, rhs)
 
 
-def ne(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Not-equal relation that does not simplify under assumptions."""
+def ne(lhs: ExprLike, rhs: ExprLike) -> Any:
     return _ne(lhs, rhs)
 
 
-def valid_all(*conditions: object) -> sp.Expr:
-    """Conjunction that keeps approximation-validity predicates structural."""
+def valid_all(*conditions: object) -> Any:
     return _valid_all(*conditions)
 
 
-def domain_relations_for_variable(var: Variable) -> List[Tuple[str, sp.Expr]]:
-    """Structural relations implied by a variable's declared domain metadata."""
+def domain_relations_for_variable(var: Variable) -> List[Tuple[str, Any]]:
     return _domain_relations_for_variable(var)
 
 

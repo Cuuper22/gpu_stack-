@@ -77,7 +77,7 @@ def _describe_unresolved_inputs(missing: Set[str]) -> List[UnresolvedInput]:
         out.append(
             UnresolvedInput(
                 variable=var.name,
-                symbol=str(var.symbol),
+                symbol=var.symbol_name,
                 units=var.units,
                 scope=var.scope,
                 kind=var.kind.name,

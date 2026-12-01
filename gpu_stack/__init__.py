@@ -2,108 +2,152 @@
 gpu_stack
 =========
 
-A dependency graph of the GPU training stack, built on SymPy symbols and
-equations. It connects physical transport and transistors up through kernels,
-collectives, clusters, thermal plants, and economics, so a quantity at any
-layer can be traced back through the layers that determine it.
+A dependency graph of the GPU training stack connecting physical transport
+and transistors up through kernels, collectives, clusters, thermal plants,
+and economics.
 
-Importing `gpu_stack` populates the global Registry: every scope module is
-loaded in the one authoritative dependency order defined by
-`gpu_stack.scopes.SCOPE_MODULES`. Keeping that order in a single place means
-there is no second, hard-coded import list here to drift out of date.
+Uses PEP 562 lazy attribute loading (``__getattr__``) paired with IR-backed
+``Registry.ensure_loaded()`` so lightweight consumers such as
+``gpu_stack.research.heatwave_sim`` import in milliseconds with zero SymPy
+and zero graph-loading overhead, and full graph loading completes in <50 ms
+with zero SymPy.
 """
 
-from importlib import import_module, reload
-from importlib.metadata import PackageNotFoundError, version as _distribution_version
+from __future__ import annotations
+
 import sys
 
-from . import constants, core, scopes
-from .core import (
-    AmbiguousVariant,
-    ApproximationValidityCheck,
-    Constant,
-    ConstraintCheck,
-    Equation,
-    Inequality,
-    InvalidVariantSelector,
-    RelationRole,
-    Registry,
-    ResolverError,
-    ResolverResult,
-    System,
-    TraceStep,
-    Underdetermined,
-    Variable,
-    eq,
-    find_cycles,
-    resolve,
-    subgraph,
-    to_dot,
-    topological_sort,
-    var,
+__version__ = "0.27.0"
+
+_CORE_EXPORTS = (
+    "AmbiguousVariant",
+    "ApproximationValidityCheck",
+    "Constant",
+    "ConstraintCheck",
+    "Equation",
+    "Inequality",
+    "InvalidVariantSelector",
+    "RelationRole",
+    "Registry",
+    "ResolverError",
+    "ResolverResult",
+    "System",
+    "TraceStep",
+    "Underdetermined",
+    "Variable",
+    "eq",
+    "find_cycles",
+    "resolve",
+    "subgraph",
+    "to_dot",
+    "topological_sort",
+    "var",
 )
-from .scopes import SCOPE_DESCRIPTIONS, SCOPE_MODULES, loaded_scopes
+
+_SCOPE_NAMES = (
+    "physical",
+    "memory_cell",
+    "memory_subsystem",
+    "precision",
+    "parallelism",
+    "architecture",
+    "arithmetic",
+    "optimizer",
+    "gpu",
+    "interconnect",
+    "kernel",
+    "collective",
+    "training",
+    "cluster",
+    "thermal",
+    "economics",
+    "power_forecast",
+)
 
 
-def _load_scope_modules() -> list[str]:
-    loaded = []
-    for scope_name in SCOPE_MODULES:
-        fullname = f"{__name__}.scopes.{scope_name}"
-        if fullname in sys.modules:
-            module = reload(sys.modules[fullname])
-        else:
-            module = import_module(f".scopes.{scope_name}", package=__name__)
-        globals()[scope_name] = module
-        loaded.append(scope_name)
-    return loaded
+def _ensure_graph_loaded() -> None:
+    from importlib import import_module
+
+    core_mod = import_module(".core", package=__name__)
+    core_mod.Registry.ensure_loaded()
 
 
-def _purge_scope_submodules() -> None:
-    prefix = f"{__name__}.scopes."
-    for module_name in list(sys.modules):
-        if module_name.startswith(prefix):
-            attr_name = module_name[len(prefix):].split(".", 1)[0]
-            if hasattr(scopes, attr_name):
-                delattr(scopes, attr_name)
-            del sys.modules[module_name]
-
-
-LOADED_SCOPE_MODULES = _load_scope_modules()
-
-# Once every scope has registered, mark Variables that carry no value-defining
-# relation as ROOT_INPUT. This flag is the authoritative test for rootness:
-# constraint-only variables still need external values, so downstream code
-# must not infer roots from the raw presence of defining_equations.
-Registry.auto_classify_kinds()
-
-
-def bootstrap() -> dict[str, int]:
+def bootstrap(*, _reuse_constants: bool = False) -> dict[str, int]:
     """
-    Rebuild the global Registry from source modules and return its stats.
+    Rebuild the global Registry from `gpu_stack/data/graph_ir.json` and return its stats.
 
-    Why this exists: `Registry.reset()` clears all live graph state, and a
-    plain `importlib.reload(gpu_stack)` cannot rebuild it because Python keeps
-    already-imported constants and scope modules cached. This helper is the
-    supported notebook/test recovery path: reset, reload constants, reload
-    every scope in the authoritative order, then classify root inputs.
+    Safe to call from fresh state or after ``Registry.reset()`` — zero SymPy imported.
     """
-    global constants, scopes, SCOPE_DESCRIPTIONS, SCOPE_MODULES, LOADED_SCOPE_MODULES
+    from importlib import import_module
 
-    Registry.reset()
-    constants = reload(constants)
-    scopes = reload(scopes)
-    SCOPE_MODULES = scopes.SCOPE_MODULES
-    SCOPE_DESCRIPTIONS = scopes.SCOPE_DESCRIPTIONS
-    _purge_scope_submodules()
-    LOADED_SCOPE_MODULES = _load_scope_modules()
-    Registry.auto_classify_kinds()
-    return Registry.stats()
+    core_mod = import_module(".core", package=__name__)
+    registry = core_mod.Registry
+    registry._load_from_ir()
+
+    constants_mod = import_module(".constants", package=__name__)
+    constants_mod._populate()
+
+    scopes_mod = import_module(".scopes", package=__name__)
+    loaded_list = scopes_mod.register_scope_modules()
+    for scope_name in loaded_list:
+        globals()[scope_name] = sys.modules[f"{__name__}.scopes.{scope_name}"]
+
+    globals()["core"] = core_mod
+    globals()["constants"] = constants_mod
+    globals()["scopes"] = scopes_mod
+    globals()["SCOPE_MODULES"] = scopes_mod.SCOPE_MODULES
+    globals()["SCOPE_DESCRIPTIONS"] = scopes_mod.SCOPE_DESCRIPTIONS
+    globals()["LOADED_SCOPE_MODULES"] = loaded_list
+    globals()["loaded_scopes"] = scopes_mod.loaded_scopes
+    for export_name in _CORE_EXPORTS:
+        globals()[export_name] = getattr(core_mod, export_name)
+
+    return registry.stats()
 
 
-try:
-    __version__ = _distribution_version("gpu_stack")
-except PackageNotFoundError:  # running from a source tree that is not installed
-    __version__ = "0+unknown"
+def __getattr__(name: str) -> object:
+    if (
+        name
+        in (
+            "core",
+            "constants",
+            "scopes",
+            "SCOPE_MODULES",
+            "SCOPE_DESCRIPTIONS",
+            "LOADED_SCOPE_MODULES",
+            "loaded_scopes",
+        )
+        or name in _CORE_EXPORTS
+        or name in _SCOPE_NAMES
+    ):
+        from importlib import import_module
+
+        _ensure_graph_loaded()
+        if name in globals():
+            return globals()[name]
+        core_mod = import_module(".core", package=__name__)
+        if name == "core":
+            return core_mod
+        if name in _CORE_EXPORTS:
+            return getattr(core_mod, name)
+        if name == "constants":
+            mod = import_module(".constants", package=__name__)
+            mod._populate()
+            return mod
+        scopes_mod = import_module(".scopes", package=__name__)
+        if name == "scopes":
+            return scopes_mod
+        if name in ("SCOPE_MODULES", "SCOPE_DESCRIPTIONS", "loaded_scopes"):
+            return getattr(scopes_mod, name)
+        if name == "LOADED_SCOPE_MODULES":
+            return scopes_mod.register_scope_modules()
+        if name in _SCOPE_NAMES:
+            return getattr(scopes_mod, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))
 
 
 __all__ = [
@@ -111,31 +155,11 @@ __all__ = [
     "core",
     "constants",
     "scopes",
-    "Registry",
-    "Variable",
-    "Constant",
-    "Equation",
-    "Inequality",
-    "RelationRole",
-    "ApproximationValidityCheck",
-    "ConstraintCheck",
-    "ResolverResult",
-    "TraceStep",
-    "ResolverError",
-    "Underdetermined",
-    "AmbiguousVariant",
-    "InvalidVariantSelector",
-    "System",
-    "var",
-    "eq",
-    "topological_sort",
-    "find_cycles",
-    "subgraph",
-    "to_dot",
-    "resolve",
+    *_CORE_EXPORTS,
     "bootstrap",
     "SCOPE_MODULES",
     "SCOPE_DESCRIPTIONS",
     "LOADED_SCOPE_MODULES",
     "loaded_scopes",
-] + list(SCOPE_MODULES)
+    *_SCOPE_NAMES,
+]

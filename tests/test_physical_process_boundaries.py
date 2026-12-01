@@ -15,7 +15,6 @@ violation diagnostic naming the right constraint with the offending value.
 import pytest
 
 from gpu_stack import Registry, resolve
-from gpu_stack.scopes import physical_process
 
 
 PROCESS_BOUNDARY_CASES = [
@@ -79,7 +78,7 @@ def _violated_constraint(result, equation_name):
 
 
 def test_process_boundary_constraints_are_registered_once():
-    process_equation_names = [eq.name for eq in physical_process.PROCESS_EQUATIONS]
+    process_equation_names = [eq.name for eq in Registry.systems["physical"].equations]
     assert len(process_equation_names) == len(set(process_equation_names))
 
     for variable_name, _invalid_value, constraint_name in [

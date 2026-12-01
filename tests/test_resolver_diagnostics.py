@@ -153,7 +153,7 @@ def test_constraint_violation_diagnostic_captures_evaluated_inputs():
         if item.equation == "physical.eq.clock_timing_constraint"
     )
     assert diagnostic.variable == "physical.gate.elmore_delay"
-    assert diagnostic.evaluated is sp.S.false
+    assert diagnostic.evaluated in (False, sp.S.false)
     assert diagnostic.inputs["physical.clock_period"] == 1.0
     assert diagnostic.inputs["physical.gate.elmore_delay"] == 2.0
     assert "timing closure" in diagnostic.description

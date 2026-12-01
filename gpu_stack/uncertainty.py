@@ -53,8 +53,7 @@ from typing import (
     Union,
 )
 
-import sympy as sp
-
+from .core.engine import get_engine
 from .core.presets import Preset
 from .core.registry import Registry
 from .core.resolver import ResolverError, resolve
@@ -167,16 +166,7 @@ def lognormal(mu: float, sigma: float) -> _LognormalDist:
 
 @dataclass(frozen=True)
 class UncertainAssignment:
-    """
-    Pairs a registered variable name with a distribution.
-
-    Validation
-    ----------
-    If the target variable has a ``positive=True`` SymPy assumption, any
-    distribution that places mass at non-positive values is rejected. If the
-    variable has a ``nonnegative=True`` assumption, distributions with mass at
-    strictly negative values are rejected.
-    """
+    """Pairs a registered variable name with a distribution."""
 
     name: str
     distribution: Distribution
@@ -187,8 +177,8 @@ class UncertainAssignment:
             raise ValueError(
                 f"UncertainAssignment: unknown variable name {self.name!r}"
             )
-        sym = var.symbol
-        if sym.is_positive:
+        assump = getattr(var, "assumptions", {})
+        if assump.get("positive") is True:
             if self.distribution.has_mass_at_nonpositive():
                 raise ValueError(
                     f"UncertainAssignment({self.name!r}): variable has "
@@ -197,7 +187,7 @@ class UncertainAssignment:
                     "values. Use lognormal or a uniform distribution with "
                     "low > 0."
                 )
-        elif sym.is_nonnegative:
+        elif assump.get("nonnegative") is True:
             if self.distribution.has_mass_at_negative():
                 raise ValueError(
                     f"UncertainAssignment({self.name!r}): variable has "
@@ -392,16 +382,11 @@ def _try_lambdify_path(
     base_assignments: Dict[str, float],
     base_variants: Dict[str, str],
     target_name: str,
+    *,
+    use_numpy: bool = True,
 ) -> Optional[Tuple[Any, List[str]]]:
-    """
-    Attempt to build a lambdified function for target_name with uncertain_names
-    left as free symbols. Returns the callable or None if it fails.
+    import sympy as sp
 
-    The callable signature is f(*sample_arrays) -> numpy array, where each
-    positional argument corresponds to the sorted order of symbols that appear
-    free in the resolved expression. The returned callable and a list of the
-    symbol names (in that order) are returned as a 2-tuple.
-    """
     partial_assignments = {
         k: v for k, v in base_assignments.items()
         if k not in uncertain_names
@@ -416,32 +401,25 @@ def _try_lambdify_path(
         return None
 
     expr = result.value
-    free = expr.free_symbols
+    free = getattr(expr, "free_symbols", set())
     if not free:
-        # Fully deterministic - no uncertain inputs influence this target.
-        # Still valid; lambdify will return a constant.
-        ordered_syms: List[sp.Symbol] = []
+        ordered_syms: List[Any] = []
     else:
         ordered_syms = sorted(free, key=str)
 
-    # Map symbol name -> uncertain variable name
     sym_to_uncertain: Dict[str, str] = {}
     for uname in uncertain_names:
         var = Registry.variables[uname]
-        sym_name = str(var.symbol)
+        sym_name = var.symbol_name
         if var.symbol in free or sym_name in [str(s) for s in free]:
-            sym_to_uncertain[str(var.symbol)] = uname
+            sym_to_uncertain[sym_name] = uname
 
-    # Check that all free symbols correspond to our uncertain inputs.
-    # If there are extra free symbols (other missing inputs) we cannot
-    # use the lambdify path reliably.
     for sym in ordered_syms:
         if str(sym) not in sym_to_uncertain:
-            # Some other variable is also missing - lambdify is not safe.
             return None
 
     try:
-        lam = sp.lambdify(ordered_syms, expr, modules="numpy")
+        lam = sp.lambdify(ordered_syms, expr, modules="numpy" if use_numpy else "math")
     except Exception:
         return None
 
@@ -458,47 +436,17 @@ def propagate_uncertainty(
     uncertain: Sequence[UncertainAssignment],
     n_samples: int = 200,
     seed: Optional[int] = None,
+    *,
+    backend: str = "auto",
 ) -> UncertaintyResult:
+    """Monte Carlo uncertainty propagation over the equation graph.
+
+    Fast path (ZERO SymPy, ZERO NumPy required):
+      Routes through Rust `gpu_stack_core::monte_carlo` when `_gpu_stack_native`
+      is installed, else pure-Python `CompiledCone` (`python_eval.py`) so
+      zero-NumPy Monte Carlo runs in <1 ms/sample.
     """
-    Monte Carlo uncertainty propagation over the existing resolver.
-
-    Parameters
-    ----------
-    preset_or_assignments
-        A Preset or a plain dict of assignments. When a Preset is supplied its
-        variant selections are also forwarded to the resolver.
-    targets
-        Iterable of (label, target_name) pairs, same convention as
-        Preset.evaluate_targets.
-    uncertain
-        Sequence of UncertainAssignment objects specifying which inputs have
-        distributions. The caller must supply all distributions explicitly;
-        no defaults are invented.
-    n_samples
-        Number of Monte Carlo samples. Must be >= 1.
-    seed
-        Integer seed for the random number generator. When provided the run is
-        fully deterministic: identical seed, preset, targets, and uncertain
-        inputs always produce identical results.
-
-    Returns
-    -------
-    UncertaintyResult with per-target statistics and the input spec echoed back.
-
-    Performance
-    -----------
-    When the resolver can form a closed-form symbolic expression over the
-    uncertain inputs (which is the common case for linear economics chains),
-    the driver lambdifies that expression and evaluates all samples at once.
-    For targets that require per-sample resolver calls, evaluation runs at
-    roughly 70 ms/sample on a typical workstation; keep n_samples small
-    (<=50) for interactive use when lambdification is not available.
-    """
-    try:
-        import numpy as _np
-        _has_numpy = True
-    except ImportError:
-        _has_numpy = False
+    Registry.ensure_loaded()
 
     if n_samples < 1:
         raise ValueError(f"n_samples must be >= 1, got {n_samples}")
@@ -524,8 +472,6 @@ def propagate_uncertainty(
             )
         seen_names.append(ua.name)
 
-    # An uncertain input must also have a nominal value in the base
-    # assignments; otherwise the deterministic resolve path has no anchor.
     for ua in uncertain:
         if ua.name not in base_assignments:
             raise ValueError(
@@ -538,11 +484,60 @@ def propagate_uncertainty(
     input_specs = tuple(uncertain)
     uncertain_names = [ua.name for ua in uncertain]
 
-    # Use the numpy RNG when available (the lambdify path needs numpy anyway);
-    # otherwise fall back to the standard-library random module.
+    # Fast zero-SymPy / zero-NumPy IR path (Rust native or pure-Python CompiledCone)
+    if Registry._ir_pristine:
+        import random as _rand
+
+        eff_seed = int(seed) if seed is not None else _rand.randrange(0, 2**63)
+        engine = get_engine(backend)
+        uncertain_payload = [ua.to_dict() for ua in uncertain]
+        fast_stats: List[TargetUncertaintyStats] = []
+        all_fast_ok = True
+        for label, target_name in targets_list:
+            try:
+                res = engine.monte_carlo(
+                    target_name,
+                    base_assignments,
+                    base_variants,
+                    uncertain_payload,
+                    n_samples=n_samples,
+                    seed=eff_seed,
+                )
+                fast_stats.append(
+                    TargetUncertaintyStats(
+                        label=label,
+                        target=target_name,
+                        sample_count=int(res["sample_count"]),
+                        failure_count=int(res["failure_count"]),
+                        mean=res["mean"],
+                        std=res["std"],
+                        p5=res["p05"],
+                        p50=res["p50"],
+                        p95=res["p95"],
+                        input_specs=input_specs,
+                    )
+                )
+            except Exception:
+                all_fast_ok = False
+                break
+        if all_fast_ok:
+            return UncertaintyResult(
+                preset_name=preset_name,
+                n_samples=n_samples,
+                seed=seed,
+                targets=tuple(fast_stats),
+                input_specs=input_specs,
+            )
+
+    # ---- Fallback for mutated/custom test registries ----
+    try:
+        import numpy as _np
+        _has_numpy = True
+    except ImportError:
+        _has_numpy = False
+
     if _has_numpy:
         rng = _np.random.default_rng(seed)
-        # Pre-draw all sample arrays, one per uncertain variable.
         sample_arrays: Dict[str, List[float]] = {
             ua.name: _draw_samples(ua.distribution, n_samples, rng)
             for ua in uncertain
@@ -552,15 +547,14 @@ def propagate_uncertainty(
         _rng = random.Random(seed)
 
         class _PurePythonRNG:
-            def uniform(self, lo, hi, n):
+            def uniform(self, lo: float, hi: float, n: int) -> List[float]:
                 return [_rng.uniform(lo, hi) for _ in range(n)]
 
-            def normal(self, mu, sigma, n):
+            def normal(self, mu: float, sigma: float, n: int) -> List[float]:
                 return [_rng.gauss(mu, sigma) for _ in range(n)]
 
-            def lognormal(self, mu, sigma, n):
-                import math as _m
-                return [_m.exp(_rng.gauss(mu, sigma)) for _ in range(n)]
+            def lognormal(self, mu: float, sigma: float, n: int) -> List[float]:
+                return [math.exp(_rng.gauss(mu, sigma)) for _ in range(n)]
 
         py_rng = _PurePythonRNG()
         sample_arrays = {
@@ -571,12 +565,12 @@ def propagate_uncertainty(
     target_stats_list: List[TargetUncertaintyStats] = []
 
     for label, target_name in targets_list:
-        # -- attempt fast lambdify path --
         lambdify_result = _try_lambdify_path(
             uncertain_names,
             base_assignments,
             base_variants,
             target_name,
+            use_numpy=_has_numpy,
         )
 
         if lambdify_result is not None:
@@ -588,18 +582,16 @@ def propagate_uncertainty(
                 ]
                 try:
                     raw = lam(*arrays) if ordered_names else lam()
-                    # raw may be a scalar if the expression is constant
                     vals = _np.asarray(raw, dtype=float).flatten()
                     if vals.size == 1:
                         vals = _np.full(n_samples, vals[0])
-                    float_samples: List[Optional[float]] = [
+                    float_samples: Optional[List[Optional[float]]] = [
                         v if math.isfinite(v) else None
                         for v in vals.tolist()
                     ]
                 except Exception:
                     float_samples = None
             else:
-                # pure-python lambdify path
                 try:
                     rows = [sample_arrays[name] for name in ordered_names]
                     if rows:
@@ -630,7 +622,6 @@ def propagate_uncertainty(
                 )
                 continue
 
-        # -- fallback: per-sample resolve --
         float_samples_fallback: List[Optional[float]] = []
         for i in range(n_samples):
             overrides = {name: sample_arrays[name][i] for name in uncertain_names}

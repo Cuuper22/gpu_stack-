@@ -5,34 +5,26 @@ core/resolver.py
 The scenario resolver: given a target variable and a set of input values,
 compute the target by chaining equations through the dependency graph.
 
-The flow is simple to state. Find the cone of variables the target depends
-on, stopping at anything the caller assigned. Order that cone so
-dependencies come first. Walk the order, picking one defining relation per
-variable and substituting known values. What cannot be computed is
-reported as missing, and the finished scenario is checked against every
-constraint and approximation-validity predicate in reach.
+Fast path (ZERO SymPy imported):
+  Numeric calls against the canonical IR graph dispatch directly through
+  `gpu_stack.core.engine` (Rust `_gpu_stack_native` when available, else
+  pure-Python `python_eval.py`).
 
-This module owns that high-level flow and the stable import surface. The
-machinery — equation selection, graph ordering, diagnostics, relation
-evaluation, and the opt-in extensions — lives in the private resolver_*
-modules.
+Symbolic path (lazy SymPy):
+  Partial-input symbolic expressions, symbolic assignments, custom test
+  registries after `Registry.reset()`, or advanced flags (`solve_systems`,
+  `fallback_on_violated_validity`, `explain_selection`) run transparently
+  through the lazy SymPy backend.
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional, Set, Union
+import math
+from typing import Any, Dict, List, Mapping, Optional, Set, Tuple, Union
 
-import sympy as sp
-
+from .engine import EngineError, get_engine
+from .equation_types import RelationRole
 from .registry import Registry
-from .resolver_advanced import (
-    _check_validity_violated,
-    _find_small_cycles,
-    _not_selectable_alternatives,
-    _selection_reason_for_equation,
-    resolve_small_system,
-    try_fallback_for_step,
-)
 from .resolver_diagnostics import (
     _boundary_family,  # noqa: F401  (re-exported for cli_root_debt)
     _constraint_evaluation_scope,
@@ -56,6 +48,7 @@ from .resolver_models import (
     ConstraintCheck,
     ConstraintViolation,
     InvalidVariantSelector,
+    NumericValue,
     ResolverError,
     ResolverResult,
     TraceStep,
@@ -70,64 +63,182 @@ from .resolver_selection import (
 from .variable import Variable
 
 
+def _try_extract_numeric_fast_inputs(
+    target: Any,
+    assignments: Optional[Mapping[AssignmentKey, AssignmentValue]],
+) -> Optional[Tuple[str, Dict[str, float]]]:
+    """Return `(target_name, numeric_assignments)` if the call needs zero SymPy, else None."""
+    if isinstance(target, str):
+        target_name = target
+    elif isinstance(target, Variable):
+        target_name = target.name
+    else:
+        return None
+
+    num_assign: Dict[str, float] = {}
+    if assignments:
+        for k, v in assignments.items():
+            if isinstance(k, str):
+                kname = k
+            elif isinstance(k, Variable):
+                kname = k.name
+            else:
+                return None
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                return None
+            fv = float(v)
+            if not math.isfinite(fv):
+                return None
+            num_assign[kname] = fv
+    return target_name, num_assign
+
+
+def _resolve_fast_numeric(
+    target_name: str,
+    numeric_assignments: Dict[str, float],
+    variants_map: Dict[str, str],
+    backend: str = "auto",
+) -> Optional[ResolverResult]:
+    """Attempt zero-SymPy numeric resolution via Rust/Python IR engine.
+
+    Returns a complete `ResolverResult` when the target resolves numerically
+    with zero missing inputs; returns `None` when the caller should fall back
+    to the symbolic SymPy path (e.g., partial-input closed-form expression or
+    non-scalar equation).
+    """
+    engine = get_engine(backend)
+    try:
+        raw = engine.resolve(target_name, numeric_assignments, variants_map, None)
+    except EngineError as exc:
+        if exc.kind == "unknown_variable":
+            if target_name in Registry.variables:
+                raise ResolverError(f"unknown variable name in assignments: {exc.message}") from exc
+            raise ResolverError(exc.message) from exc
+        if exc.kind == "unknown_preset":
+            raise ResolverError(exc.message) from exc
+        if exc.kind == "invalid_variant_selector":
+            raise InvalidVariantSelector(exc.message) from exc
+        if exc.kind == "ambiguous_variant":
+            raise AmbiguousVariant(exc.message) from exc
+        if exc.kind == "cycle_detected":
+            raise ResolverError(exc.message) from exc
+        return None
+
+    if raw["value"] is None or raw["missing"]:
+        # If target did not resolve numerically, check if it's a pure missing root input
+        # (Underdetermined) vs a partial-input symbolic formula (fall back to SymPy).
+        return None
+
+    # Guard against NaN or JSON-null non-finite values (e.g. Rust f64::INFINITY -> null)
+    val = float(raw["value"])
+    if not math.isfinite(val):
+        return None
+    if any(st["value"] is None for st in raw["trace"]) or any(v is None for v in raw["values"].values()):
+        return None
+
+    trace = [
+        TraceStep(
+            variable=st["variable"],
+            equation=st["equation"],
+            role=RelationRole[st["role"]],
+            variant=st.get("variant"),
+            value=NumericValue(st["value"]),
+        )
+        for st in raw["trace"]
+    ]
+    values: Dict[str, Any] = {
+        k: NumericValue(v) for k, v in raw["values"].items()
+    }
+    constraints: List[ConstraintCheck] = []
+    for c in raw["constraints"]:
+        eq_name = c["equation"]
+        c_inputs: Dict[str, Any] = {}
+        if eq_name.startswith("domain."):
+            vname = c["variable"]
+            if vname in values:
+                c_inputs[vname] = values[vname]
+        else:
+            eq_obj = Registry.equations.get(eq_name)
+            if eq_obj is not None:
+                for rv in eq_obj.variables_in_relation():
+                    if rv.name in values:
+                        c_inputs[rv.name] = values[rv.name]
+                    elif c["satisfied"] is False:
+                        try:
+                            rv_res = engine.resolve(rv.name, numeric_assignments, variants_map, None)
+                            if rv_res["value"] is not None:
+                                c_inputs[rv.name] = NumericValue(rv_res["value"])
+                        except EngineError:
+                            pass
+            elif c["variable"] in values:
+                c_inputs[c["variable"]] = values[c["variable"]]
+        constraints.append(
+            ConstraintCheck(
+                equation=eq_name,
+                variable=c["variable"],
+                relation=eq_name,
+                evaluated=c["satisfied"],
+                satisfied=c["satisfied"],
+                missing=set(c.get("missing") or ()),
+                inputs=c_inputs,
+            )
+        )
+    approx_validity: List[ApproximationValidityCheck] = [
+        ApproximationValidityCheck(
+            equation=a["equation"],
+            variable=a["variable"],
+            validity=a["equation"],
+            evaluated=a["satisfied"],
+            satisfied=a["satisfied"],
+            missing=set(a.get("missing") or ()),
+        )
+        for a in raw["approximation_validity"]
+    ]
+    violated_constraints = _describe_constraint_violations(constraints)
+
+    return ResolverResult(
+        value=NumericValue(val),
+        trace=trace,
+        values=values,
+        missing=set(),
+        constraints=constraints,
+        approximation_validity=approx_validity,
+        unresolved_inputs=[],
+        violated_constraints=violated_constraints,
+    )
+
+
 def resolve(
-    target: Union[Variable, sp.Symbol, str],
+    target: Union[Variable, Any, str],
     assignments: Optional[Mapping[AssignmentKey, AssignmentValue]] = None,
     variants: Optional[Mapping[str, str]] = None,
     fallback_on_violated_validity: bool = False,
     solve_systems: bool = False,
     explain_selection: bool = False,
+    *,
+    backend: str = "auto",
 ) -> ResolverResult:
-    """
-    Evaluate `target` under a scenario.
+    """Evaluate `target` under a scenario (fast zero-SymPy numeric path + lazy SymPy fallback)."""
+    Registry.ensure_loaded()
+    variants_map = dict(variants or {})
 
-    Parameters
-    ----------
-    target
-        Variable instance, SymPy Symbol, or registered variable name.
-    assignments
-        Numeric or symbolic values for scenario inputs. Keys may be
-        Variable instances, SymPy Symbols, or registered variable names.
-        Constants do not need to be passed; they carry their own values.
-    variants
-        Per-variable variant selections for multi-definition variables
-        tagged with RelationRole.VARIANT, for example
-        `{"training.flops_per_step": "dense", "opt.param_next": "adamw"}`.
-    fallback_on_violated_validity
-        Opt-in flag. When True, if a selected Approximation equation has a
-        validity predicate that evaluates to False for the current
-        assignments, and at least one alternative defining relation exists
-        for the same variable, the resolver retries with the alternative and
-        records a trace entry explaining the switch.  Default (False):
-        report the violation but do not switch.
-    solve_systems
-        Opt-in flag. When True, if resolution stalls because 2-3 unresolved
-        variables define each other through invertible relations (a small
-        cycle in the selected-relation graph), gather the equations and solve
-        the subsystem with sympy.solve/linsolve.  Only unique real solutions
-        consistent with symbol assumptions are accepted.  Default (False):
-        leave the variables missing as today.
-    explain_selection
-        Opt-in flag. When True, each TraceStep includes a `selection_reason`
-        string explaining why that relation was chosen; each UnresolvedInput
-        includes a `not_selectable_alternatives` tuple listing equation names
-        that existed but could not be selected.  Default (False): fields are
-        None/empty.
+    # Fast zero-SymPy path for numeric scenarios against the canonical IR graph
+    if (
+        Registry._ir_pristine
+        and not fallback_on_violated_validity
+        and not solve_systems
+        and not explain_selection
+    ):
+        fast_in = _try_extract_numeric_fast_inputs(target, assignments)
+        if fast_in is not None:
+            tname, num_assign = fast_in
+            fast_res = _resolve_fast_numeric(tname, num_assign, variants_map, backend=backend)
+            if fast_res is not None:
+                return fast_res
 
-    Returns
-    -------
-    ResolverResult with the computed value, the ordered trace, the full
-    map of intermediate values, and the set of missing inputs.
+    # ---- Lazy SymPy symbolic / partial / mutated-registry / advanced path ----
+    import sympy as sp
 
-    Raises
-    ------
-    Underdetermined
-        When a needed variable has no assignment and no usable defining
-        relation. The `missing` set on the raised error names the gaps.
-    AmbiguousVariant
-        When a variable has multiple identities, multiple approximations,
-        or an unselected variant family.
-    """
     if isinstance(target, str):
         target_var = Registry.variables.get(target)
         if target_var is None:
@@ -142,10 +253,9 @@ def resolve(
         raise ResolverError(f"bad target type: {type(target).__name__}")
 
     assignments_map = _normalize_assignments(assignments or {})
-    variants_map = dict(variants or {})
     _validate_variant_selectors(variants_map)
 
-    values: Dict[str, sp.Expr] = dict(assignments_map)
+    values: Dict[str, Any] = dict(assignments_map)
     trace: List[TraceStep] = []
     missing: Set[str] = set()
 
@@ -170,22 +280,22 @@ def resolve(
             missing.add(v.name)
             continue
 
-        # Validity-aware fallback (opt-in)
-        if fallback_on_violated_validity and _check_validity_violated(eq, values):
-            fallback_step = try_fallback_for_step(
-                v, eq, variants_map, values, explain=explain_selection
-            )
-            if fallback_step is not None:
-                values[v.name] = fallback_step.value
-                trace.append(fallback_step)
-                continue
-            # No alternative available; fall through to use the original eq
-            # (violation will appear in approximation_validity as before)
+        if fallback_on_violated_validity:
+            from .resolver_advanced import _check_validity_violated, try_fallback_for_step
+            if _check_validity_violated(eq, values):
+                fallback_step = try_fallback_for_step(
+                    v, eq, variants_map, values, explain=explain_selection
+                )
+                if fallback_step is not None:
+                    values[v.name] = fallback_step.value
+                    trace.append(fallback_step)
+                    continue
 
         rhs_value = _equation_value(eq, values)
         values[v.name] = rhs_value
 
         if explain_selection:
+            from .resolver_advanced import _selection_reason_for_equation
             reason = _selection_reason_for_equation(eq, v)
             step = TraceStep(
                 variable=v.name,
@@ -205,16 +315,12 @@ def resolve(
             )
         trace.append(step)
 
-    # Cyclic nodes from topo ordering are immediately missing (no assignments)
     for name in cyclic_names:
         if name not in values:
             missing.add(name)
 
-    # Small simultaneous-system solving (opt-in)
     if solve_systems and missing:
-        cyclic_vars = [
-            v for v in cone if v.name in cyclic_names
-        ]
+        cyclic_vars = [v for v in cone if v.name in cyclic_names]
         _attempt_system_solve(
             missing, values, trace, cyclic_vars, variants_map, explain_selection
         )
@@ -268,18 +374,7 @@ def _topo_order_with_cycle_handling(
     variants_map: Mapping[str, str],
     boundary_names: Set[str],
     allow_cycles: bool,
-) -> tuple:
-    """
-    Compute a topological ordering of `cone` variables.
-
-    When `allow_cycles` is True, cyclic sub-graphs are silently omitted from
-    the result (they will be handled by the system solver).  The second
-    element of the returned tuple is the set of variable names that were
-    left out due to cycles.
-
-    When `allow_cycles` is False, behaves exactly like `topo_order_restricted`
-    (raises ResolverError on cycles).
-    """
+) -> Tuple[List[Variable], Set[str]]:
     if not allow_cycles:
         return (
             [v for v in topo_order_restricted(cone, variants_map, boundary_names)
@@ -287,7 +382,6 @@ def _topo_order_with_cycle_handling(
             set(),
         )
 
-    # Attempt the topo sort; if it fails, identify cyclic nodes and exclude them.
     try:
         order = [
             v for v in topo_order_restricted(cone, variants_map, boundary_names)
@@ -296,10 +390,6 @@ def _topo_order_with_cycle_handling(
         return order, set()
     except ResolverError:
         pass
-
-    # Find which nodes are NOT part of cycles by progressively excluding
-    # nodes that form a cycle.
-    from .resolver_selection import _select_equation as _se
 
     cone_set = {v.name for v in cone}
     by_name = {v.name: v for v in cone}
@@ -313,7 +403,7 @@ def _topo_order_with_cycle_handling(
             in_deg[v.name] = 0
             continue
         try:
-            eq = _se(v, variants_map)
+            eq = _select_equation(v, variants_map)
         except ResolverError:
             eq = None
         if eq is None:
@@ -350,23 +440,20 @@ def _topo_order_with_cycle_handling(
 
 def _attempt_system_solve(
     missing: Set[str],
-    values: Dict[str, sp.Expr],
+    values: Dict[str, Any],
     trace: List[TraceStep],
     cyclic_vars: List[Variable],
     variants_map: Mapping[str, str],
     explain: bool,
 ) -> None:
-    """
-    Try to resolve small cycles among `cyclic_vars` by solving them
-    simultaneously.  Updates `missing`, `values`, and `trace` in place.
-    """
     if not cyclic_vars:
         return
+    from .resolver_advanced import _find_small_cycles, resolve_small_system
 
     cycles = _find_small_cycles(cyclic_vars, values, variants_map)
     for group in cycles:
         if not all(v.name in missing for v in group):
-            continue  # some already resolved in a prior iteration
+            continue
         steps = resolve_small_system(group, values, variants_map, explain)
         if steps is None:
             continue
@@ -379,12 +466,10 @@ def _attempt_system_solve(
 def _enrich_unresolved_with_alternatives(
     unresolved_inputs: List[UnresolvedInput],
     missing: Set[str],
-    values: Mapping[str, sp.Expr],
+    values: Mapping[str, Any],
 ) -> List[UnresolvedInput]:
-    """
-    Return a new list of UnresolvedInput objects enriched with
-    `not_selectable_alternatives` for the explain_selection path.
-    """
+    from .resolver_advanced import _not_selectable_alternatives
+
     out = []
     for item in unresolved_inputs:
         var = Registry.variables.get(item.variable)
@@ -412,12 +497,12 @@ def _enrich_unresolved_with_alternatives(
     return out
 
 
-
 __all__ = [
     "ResolverError",
     "Underdetermined",
     "AmbiguousVariant",
     "InvalidVariantSelector",
+    "NumericValue",
     "TraceStep",
     "ConstraintCheck",
     "ApproximationValidityCheck",

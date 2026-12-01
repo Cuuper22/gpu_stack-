@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "build_heatwave_lab_data.py"
-LAB = ROOT / "docs" / "data" / "e003-heatwave-lab-v1.json"
-STORY = ROOT / "docs" / "data" / "e003-heatwave-story-v1.json"
+LAB = ROOT / "site" / "public" / "data" / "e003-heatwave-lab-v1.json"
+STORY = ROOT / "site" / "public" / "data" / "e003-heatwave-story-v1.json"
 
 
 def _builder():

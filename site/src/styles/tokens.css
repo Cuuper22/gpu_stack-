@@ -1,0 +1,143 @@
+@layer tokens {
+  :root {
+    /* Archival Paper (Light Default - U1) */
+    --bg-ground: #FAF9F6;
+    --bg-surface: #F3F0E8;
+    --bg-elevated: #FFFFFF;
+    --bg-well: #ECE8DE;
+    --bg-hover: #E7E2D5;
+
+    --border-hairline: #D8D2C5;
+    --border-strong: #AEA697;
+
+    --ink-primary: #17191E;
+    --ink-secondary: #505664;
+    --ink-inverse: #FAF9F6;
+
+    --accent-primary: #1D4E89;
+    --accent-primary-soft: rgba(29, 78, 137, 0.1);
+    --accent-signal: #0F766E;
+    --accent-signal-soft: rgba(15, 118, 110, 0.11);
+
+    --status-spec: #15803D;
+    --status-spec-bg: #DCFCE7;
+    --status-spec-ink: #14532D;
+
+    --status-assume: #B45309;
+    --status-assume-bg: #FEF3C7;
+    --status-assume-ink: #78350F;
+
+    --status-user: #1D4E89;
+    --status-user-bg: #DBEAFE;
+    --status-user-ink: #1E3A8A;
+
+    --status-alert: #B91C1C;
+    --status-alert-bg: #FEE2E2;
+    --status-alert-ink: #7F1D1D;
+
+    --radius: 2px;
+    --radius-badge: 0px;
+    --topbar-h: 48px;
+
+    /* Typography */
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans: var(--font-body);
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --font-value: var(--font-mono);
+    --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+    --font-display: var(--font-body);
+    --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Semantic token bridge for preserved 9 Story figures, 37 animated SVGs & Heatwave Lab */
+    --text-dark: var(--ink-primary);
+    --text-soft: var(--ink-secondary);
+    --text-light: var(--ink-inverse);
+    --window-body: var(--bg-elevated);
+    --window-chrome: var(--bg-surface);
+    --pane-bright: var(--bg-elevated);
+    --chrome-well: var(--bg-well);
+    --chrome-border: var(--border-strong);
+    --frame-line: var(--border-hairline);
+    --inset-dark: var(--border-strong);
+    --button-face: var(--bg-surface);
+    --button-hover: var(--bg-hover);
+    --title-bar: var(--accent-primary);
+    --title-bar-end: #245B9E;
+    --link-color: var(--accent-primary);
+    --accent-cyan: var(--accent-signal);
+    --accent-cyan-deep: var(--accent-signal);
+    --accent-gold: #D97706;
+    --gold-line: var(--status-assume);
+    --gold-wash: rgba(180, 83, 9, 0.14);
+    --accent-green: var(--status-spec);
+    --danger-red: var(--status-alert);
+    --pixel-ink: var(--ink-primary);
+    --well-dark: #1E2430;
+    --shadow: 0 1px 2px rgba(23, 25, 30, 0.06);
+    --gsx-css: 1;
+  }
+
+  :root[data-theme="dark"] {
+    /* Hardware Ink (Dark Mode - U2, zero purple) */
+    --bg-ground: #111318;
+    --bg-surface: #171B23;
+    --bg-elevated: #1E232D;
+    --bg-well: #0C0E12;
+    --bg-hover: #252B37;
+
+    --border-hairline: #2A3140;
+    --border-strong: #3F495E;
+
+    --ink-primary: #ECEFF4;
+    --ink-secondary: #96A0B2;
+    --ink-inverse: #0C0E12;
+
+    --accent-primary: #60A5FA;
+    --accent-primary-soft: rgba(96, 165, 250, 0.14);
+    --accent-signal: #38BDF8;
+    --accent-signal-soft: rgba(56, 189, 248, 0.14);
+
+    --status-spec: #34D399;
+    --status-spec-bg: rgba(52, 211, 153, 0.16);
+    --status-spec-ink: #A7F3D0;
+
+    --status-assume: #FBBF24;
+    --status-assume-bg: rgba(251, 191, 36, 0.16);
+    --status-assume-ink: #FDE68A;
+
+    --status-user: #60A5FA;
+    --status-user-bg: rgba(96, 165, 250, 0.18);
+    --status-user-ink: #BFDBFE;
+
+    --status-alert: #F87171;
+    --status-alert-bg: rgba(248, 113, 113, 0.16);
+    --status-alert-ink: #FECACA;
+
+    /* Dark theme semantic bridge for figures & SVGs */
+    --text-dark: var(--ink-primary);
+    --text-soft: var(--ink-secondary);
+    --text-light: #0C0E12;
+    --window-body: var(--bg-surface);
+    --window-chrome: var(--bg-elevated);
+    --pane-bright: var(--bg-surface);
+    --chrome-well: var(--bg-well);
+    --chrome-border: var(--border-strong);
+    --frame-line: var(--border-hairline);
+    --inset-dark: var(--border-strong);
+    --button-face: var(--bg-elevated);
+    --button-hover: var(--bg-hover);
+    --title-bar: #2563EB;
+    --title-bar-end: #1D4ED8;
+    --link-color: var(--accent-primary);
+    --accent-cyan: var(--accent-signal);
+    --accent-cyan-deep: var(--accent-signal);
+    --accent-gold: var(--status-assume);
+    --gold-line: var(--status-assume);
+    --gold-wash: rgba(251, 191, 36, 0.18);
+    --accent-green: var(--status-spec);
+    --danger-red: var(--status-alert);
+    --pixel-ink: var(--ink-primary);
+    --well-dark: #090B0F;
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+}

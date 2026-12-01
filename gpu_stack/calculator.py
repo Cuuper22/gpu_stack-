@@ -77,9 +77,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-import sympy as sp
-
-import gpu_stack  # noqa: F401  (registers every variable and equation)
+from gpu_stack.core.engine import get_engine
 from gpu_stack.core.registry import Registry
 from gpu_stack.core.resolver import resolve
 from gpu_stack import calculator_cost_basis as basis
@@ -352,21 +350,61 @@ class _Step:
     unit: str
     kind: str  # "graph equation" | "setting" | "unit conversion"
     equation: Optional[str]
-    expr: sp.Expr
+    expr: Any
 
 
 @dataclass
 class CalculatorModel:
     """Closed-form output expressions, resolved from the graph, plus their chains."""
 
-    symbols: Dict[str, sp.Symbol]
-    outputs: Dict[str, sp.Expr]
+    symbols: Dict[str, Any]
+    outputs: Dict[str, Any]
     chains: Dict[str, List[_Step]]
     funcs: Dict[str, Callable[..., float]] = field(default_factory=dict)
 
     def inputs_of(self, output: str) -> List[str]:
         used = {s.name for s in self.outputs[output].free_symbols}
         return [i for i in INPUT_ORDER if i in used]
+
+
+_OUTPUT_INPUTS: Dict[str, Tuple[str, ...]] = {
+    "training_days": ("params", "tokens", "n_gpus", "peak_flops", "mfu"),
+    "gpu_hours": ("params", "tokens", "peak_flops", "mfu"),
+    "energy_mwh": (
+        "params", "tokens", "peak_flops", "tdp_w", "mfu", "pue",
+        "gpu_power_fraction", "server_power_fraction",
+    ),
+    "electricity_cost": (
+        "params", "tokens", "peak_flops", "tdp_w", "mfu", "pue",
+        "electricity_price", "gpu_power_fraction", "server_power_fraction",
+    ),
+    "hardware_cost": (
+        "params", "tokens", "peak_flops", "tdp_w", "mfu", "gpu_price",
+        "useful_life_years", "residual_fraction", "other_hardware_fraction",
+        "server_power_fraction",
+    ),
+    "total_cost": (
+        "params", "tokens", "peak_flops", "tdp_w", "mfu", "pue",
+        "electricity_price", "gpu_price", "useful_life_years", "residual_fraction",
+        "other_hardware_fraction", "gpu_power_fraction", "server_power_fraction",
+    ),
+    "cost_per_million_tokens": (
+        "params", "peak_flops", "tdp_w", "mfu", "pue",
+        "electricity_price", "gpu_price", "useful_life_years", "residual_fraction",
+        "other_hardware_fraction", "gpu_power_fraction", "server_power_fraction",
+    ),
+}
+
+_CONV_PLAIN: Dict[str, Tuple[str, str, str]] = {
+    "training_days": ("Training time", "run time in seconds / 86,400", "days"),
+    "gpu_hours": ("GPU-hours", "number of GPUs x run time in seconds / 3,600", "GPU-hours"),
+    "energy_mwh": (
+        "Energy",
+        "power x run time (the graph's electricity-cost equation with the price taken out), in MWh",
+        "MWh",
+    ),
+    "cost_per_million_tokens": ("Cost per million tokens", "cost per token x 1,000,000", "USD"),
+}
 
 
 def _eq_inputs(equation: str) -> List[str]:
@@ -377,6 +415,9 @@ def _eq_inputs(equation: str) -> List[str]:
 @lru_cache(maxsize=1)
 def build_model() -> CalculatorModel:
     """Resolve the graph once, with every calculator input as a SymPy symbol."""
+    import sympy as sp
+
+    Registry.ensure_loaded()
     S = {i: sp.Symbol(i, positive=True) for i in INPUT_ORDER}
     ssum = SECONDS_PER_YEAR
 
@@ -407,7 +448,7 @@ def build_model() -> CalculatorModel:
     if facility.missing:
         raise RuntimeError(f"facility amortization did not resolve: {sorted(facility.missing)}")
 
-    pins: Dict[str, sp.Expr] = {
+    pins: Dict[str, Any] = {
         "gpu.peak_flops_power_limited": S["peak_flops"] * S["mfu"],
         "thermal.dc.total_power": (
             S["pue"] * S["n_gpus"] * S["tdp_w"] * S["gpu_power_fraction"] * (1 + S["server_power_fraction"])
@@ -446,7 +487,7 @@ def build_model() -> CalculatorModel:
     per_token = run("econ.cost.per_token")
 
     n, T = S["n_gpus"], wall.value
-    outputs: Dict[str, sp.Expr] = {
+    outputs: Dict[str, Any] = {
         "training_days": sp.simplify(T / 86400),
         # No graph variable for GPU-hours: GPUs x seconds / 3600.
         "gpu_hours": sp.simplify(n * T / 3600),
@@ -622,6 +663,10 @@ def resolve_inputs(
             raise ValueError(f"{iid} must be a finite number")
     if values["params"] <= 0 or values["tokens"] <= 0 or values["n_gpus"] <= 0:
         raise ValueError("params, tokens and n_gpus must be positive")
+    if values["peak_flops"] <= 0:
+        raise ValueError("peak_flops must be positive")
+    if values["tdp_w"] < 0:
+        raise ValueError("tdp_w cannot be negative")
     if not 0 < values["mfu"] <= 1:
         raise ValueError("mfu must be between 0 and 1 (for example 0.40)")
     if values["pue"] < 1:
@@ -635,6 +680,14 @@ def resolve_inputs(
         if values[iid] < 0:
             raise ValueError(f"{iid} cannot be negative")
     return g, values, tags
+
+
+def _engine_calc_payload(gpu_key: str, values: Dict[str, float]) -> Dict[str, Any]:
+    payload: Dict[str, Any] = dict(values)
+    payload["gpu"] = gpu_key if gpu_key in GPUS else "H100-SXM"
+    payload["facility_usd_per_w"] = float(basis.FACILITY_USD_PER_W)
+    payload["facility_useful_life_years"] = float(basis.FACILITY_USEFUL_LIFE_YEARS)
+    return payload
 
 
 def estimate(
@@ -671,12 +724,21 @@ def estimate(
     g, values, tags = resolve_inputs(
         params, tokens, gpu, n_gpus, mfu, pue, electricity_price, gpu_price, useful_life_years, **more  # type: ignore[arg-type]
     )
-    model = build_model()
-    args = [values[i] for i in INPUT_ORDER]
-    res = {k: float(f(*args)) for k, f in model.funcs.items()}
+    out = get_engine().evaluate_calculator(_engine_calc_payload(g.key, values))
     return Estimate(
-        params=values["params"], tokens=values["tokens"], gpu=g.key, n_gpus=values["n_gpus"],
-        inputs=values, tags=tags, **res,
+        params=values["params"],
+        tokens=values["tokens"],
+        gpu=g.key,
+        n_gpus=values["n_gpus"],
+        training_days=float(out["training_days"]),
+        gpu_hours=float(out["gpu_hours"]),
+        energy_mwh=float(out["energy_mwh"]),
+        electricity_cost=float(out["electricity_cost"]),
+        hardware_cost=float(out["hardware_cost"]),
+        total_cost=float(out["total_cost"]),
+        cost_per_million_tokens=float(out["cost_per_million_tokens"]),
+        inputs=values,
+        tags=tags,
     )
 
 
@@ -693,20 +755,113 @@ def breakdown(est: Estimate) -> List[Dict[str, Any]]:
     estimate. ``inputs`` lists every input that output uses with its value and
     tag ("you entered", "hardware spec (cited)" or "assumption").
     """
-    model = build_model()
-    args = [est.inputs[i] for i in INPUT_ORDER]
-    order = [model.symbols[i] for i in INPUT_ORDER]
+    v = est.inputs
+    engine = get_engine()
+    calc_out = engine.evaluate_calculator(_engine_calc_payload(est.gpu, v))
+    raw_chains: Dict[str, List[Dict[str, Any]]] = calc_out["chains"]
+
+    capex_val = v["gpu_price"] * (1.0 + v["other_hardware_fraction"])
+    life_s = v["useful_life_years"] * SECONDS_PER_YEAR
+    amort_val = float(engine.resolve(
+        "econ.gpu.hourly_amortized",
+        {
+            "econ.gpu.capex": capex_val,
+            "econ.asset.residual_fraction": v["residual_fraction"],
+            "econ.asset.useful_life": life_s,
+        },
+    )["value"])
+    fac_capex_val = basis.FACILITY_USD_PER_W * v["tdp_w"] * (1.0 + v["server_power_fraction"])
+    fac_life_s = basis.FACILITY_USEFUL_LIFE_YEARS * SECONDS_PER_YEAR
+    fac_val = float(engine.resolve(
+        "econ.cluster.facility_capex_rate",
+        {
+            "econ.cluster.facility_capex": fac_capex_val,
+            "econ.facility.useful_life": fac_life_s,
+        },
+    )["value"])
+    pin_values = {
+        "gpu.peak_flops_power_limited": v["peak_flops"] * v["mfu"],
+        "thermal.dc.total_power": (
+            v["pue"] * v["n_gpus"] * v["tdp_w"] * v["gpu_power_fraction"] * (1.0 + v["server_power_fraction"])
+        ),
+        "econ.gpu.capex": capex_val,
+        "econ.asset.useful_life": life_s,
+        "econ.cluster.facility_capex": fac_capex_val,
+        "econ.facility.useful_life": fac_life_s,
+        "econ.job.capex_rate": v["n_gpus"] * (amort_val + fac_val),
+    }
+
+    def pin_step(var_name: str) -> Dict[str, Any]:
+        label, formula, unit = PIN_PLAIN[var_name]
+        return {
+            "variable": var_name, "label": label, "formula": formula, "unit": unit,
+            "kind": "setting", "equation": None, "value": pin_values[var_name],
+        }
+
+    amort_step = {
+        "variable": "econ.gpu.hourly_amortized",
+        "label": PLAIN_STEPS["econ.gpu.hourly_amortized"][0],
+        "formula": PLAIN_STEPS["econ.gpu.hourly_amortized"][1],
+        "unit": PLAIN_STEPS["econ.gpu.hourly_amortized"][2],
+        "kind": "graph equation",
+        "equation": "econ.eq.amortized",
+        "value": amort_val,
+    }
+    fac_step = {
+        "variable": "econ.cluster.facility_capex_rate",
+        "label": PLAIN_STEPS["econ.cluster.facility_capex_rate"][0],
+        "formula": PLAIN_STEPS["econ.cluster.facility_capex_rate"][1],
+        "unit": PLAIN_STEPS["econ.cluster.facility_capex_rate"][2],
+        "kind": "graph equation",
+        "equation": "econ.eq.cluster_facility_capex_rate",
+        "value": fac_val,
+    }
+
     out: List[Dict[str, Any]] = []
     for oid in OUTPUT_ORDER:
-        chain = []
-        for st in model.chains[oid]:
-            val = float(sp.lambdify(order, st.expr, modules="math")(*args))
-            chain.append({
-                "variable": st.var, "label": st.label, "formula": st.formula, "unit": st.unit,
-                "kind": st.kind, "equation": st.equation, "value": val,
+        graph_steps: List[Dict[str, Any]] = []
+        step_vars = set()
+        for raw_s in raw_chains[oid]:
+            sname = raw_s["var"]
+            step_vars.add(sname)
+            if raw_s["kind"] == "unit conversion":
+                label, formula, unit = _CONV_PLAIN[sname]
+            elif sname in PLAIN_STEPS:
+                label, formula, unit = PLAIN_STEPS[sname]
+            else:
+                label, formula, unit = sname, sname, raw_s.get("unit", "")
+            graph_steps.append({
+                "variable": sname, "label": label, "formula": formula, "unit": unit,
+                "kind": raw_s["kind"], "equation": raw_s["equation"], "value": float(raw_s["value"]),
             })
+
+        pre: List[Dict[str, Any]] = []
+        has_hw = bool(step_vars & {"econ.run.hw_cost", "econ.run.total_cost", "econ.cost.per_token"})
+        if has_hw:
+            pre.extend([
+                pin_step("econ.gpu.capex"),
+                pin_step("econ.asset.useful_life"),
+                amort_step,
+                pin_step("econ.cluster.facility_capex"),
+                pin_step("econ.facility.useful_life"),
+                fac_step,
+            ])
+        if "training.peak_flops_power_limited" in step_vars:
+            pre.append(pin_step("gpu.peak_flops_power_limited"))
+        if "econ.job.dc_power" in step_vars:
+            pre.append(pin_step("thermal.dc.total_power"))
+        if has_hw:
+            pre.append(pin_step("econ.job.capex_rate"))
+
+        seen_v: set[str] = set()
+        chain: List[Dict[str, Any]] = []
+        for s in pre + graph_steps:
+            if s["variable"] not in seen_v:
+                seen_v.add(s["variable"])
+                chain.append(s)
+
         inputs = []
-        for iid in model.inputs_of(oid):
+        for iid in _OUTPUT_INPUTS[oid]:
             spec = INPUTS[iid]
             inputs.append({
                 "id": iid, "label": spec.label, "unit": spec.unit,
@@ -806,13 +961,15 @@ def format_breakdown(est: Estimate) -> str:
 # ---------------------------------------------------------------------------
 
 
-def expr_to_tree(e: sp.Expr) -> Any:
+def expr_to_tree(e: Any) -> Any:
     """Turn a SymPy expression into a small JSON tree the browser evaluates.
 
     Nodes: a number, an input name (string), ["add", ...], ["mul", ...] or
     ["pow", base, exponent]. Anything else raises, so a new kind of graph
     expression cannot silently drop out of the web calculator.
     """
+    import sympy as sp
+
     if isinstance(e, sp.Symbol):
         return e.name
     if e.is_Number:

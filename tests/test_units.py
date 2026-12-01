@@ -30,6 +30,7 @@ def registry_snapshot():
     equations = dict(Registry.equations)
     systems = dict(Registry.systems)
     symbol_cache = dict(Registry._symbol_cache)
+    ir_pristine = Registry._ir_pristine
     backrefs = {
         name: (list(v._defined_by), list(v._used_in))
         for name, v in variables.items()
@@ -45,6 +46,7 @@ def registry_snapshot():
     Registry.equations = equations
     Registry.systems = systems
     Registry._symbol_cache = symbol_cache
+    Registry._ir_pristine = ir_pristine
 
 
 def test_structural_unit_inference_preserves_subtraction_units():

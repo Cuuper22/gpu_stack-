@@ -1,24 +1,10 @@
 """
-Numeric evaluation for the scenario resolver.
-
-Two jobs live here. The first is substitution: take an equation or a
-relation, replace each variable's symbol with its known value, and simplify
-— but only when the expression is small, because simplifying a huge
-partially-symbolic expression can take tens of seconds for no benefit.
-
-The second is checking: after the target resolves, evaluate every
-constraint, declared variable domain, and approximation-validity predicate
-that the scenario can reach, and record whether each one held. Constraints
-may need helper variables that sit outside the value-resolution cone
-(constraint edges do not define values), so a deliberately bounded local
-resolution fills those in without becoming a second full resolver pass.
+Symbolic evaluation helpers for the scenario resolver (lazy SymPy + filtered xreplace).
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional, Set
-
-import sympy as sp
+from typing import Any, Dict, List, Mapping, Optional, Set
 
 from .equation import (
     Approximation,
@@ -38,25 +24,24 @@ from .resolver_selection import _select_equation
 from .variable import Variable
 
 
-def _equation_value(eq: Equation, values: Mapping[str, sp.Expr]) -> sp.Expr:
+def _equation_value(eq: Equation, values: Mapping[str, Any]) -> Any:
     """Evaluate the value side of a selected equation under current values."""
     return _simplify_if_small(eq.value_expr(_sym_subs(values)))
 
 
 def _evaluate_relation(
-    relation: sp.Expr,
-    subs: Mapping[sp.Symbol, sp.Expr],
-) -> sp.Expr:
-    """
-    Substitute known values into a feasibility relation.
+    relation: Any,
+    subs: Mapping[Any, Any],
+) -> Any:
+    import sympy as sp
 
-    If registered symbols remain, keep the relation structural. Calling
-    `simplify()` on an unevaluated relation such as `x > 0` can collapse it to
-    `True` when `x` has a positive SymPy assumption, hiding missing scenario
-    inputs. Fully numeric relations still simplify to concrete booleans.
-    """
     try:
-        evaluated = relation.subs(dict(subs))
+        free = getattr(relation, "free_symbols", None)
+        if free:
+            local = {k: v for k, v in subs.items() if k in free}
+            evaluated = relation.subs(local) if local else relation
+        else:
+            evaluated = relation
     except (TypeError, ValueError, ZeroDivisionError):
         return sp.S.false
     if getattr(evaluated, "free_symbols", set()):
@@ -68,10 +53,9 @@ def _evaluate_relation(
 
 
 def _missing_from_expr(
-    expr: sp.Expr,
-    values: Mapping[str, sp.Expr],
+    expr: Any,
+    values: Mapping[str, Any],
 ) -> Set[str]:
-    """Registered variables left as symbolic boundaries in a resolved value."""
     missing: Set[str] = set()
     for sym in getattr(expr, "free_symbols", set()):
         v = Registry.lookup_by_symbol(sym)
@@ -81,11 +65,10 @@ def _missing_from_expr(
 
 
 def _relation_inputs(
-    relation: sp.Expr,
-    values: Mapping[str, sp.Expr],
-) -> Dict[str, sp.Expr]:
-    """Known variable values that participated in an evaluated relation."""
-    inputs: Dict[str, sp.Expr] = {}
+    relation: Any,
+    values: Mapping[str, Any],
+) -> Dict[str, Any]:
+    inputs: Dict[str, Any] = {}
     for sym in sorted(getattr(relation, "free_symbols", set()), key=str):
         var = Registry.lookup_by_symbol(sym)
         if var is not None and var.name in values:
@@ -93,9 +76,8 @@ def _relation_inputs(
     return inputs
 
 
-def _sym_subs(values: Mapping[str, sp.Expr]) -> Dict[sp.Symbol, sp.Expr]:
-    """Build a SymPy substitution dict from name->value, preserving symbols."""
-    subs: Dict[sp.Symbol, sp.Expr] = {}
+def _sym_subs(values: Mapping[str, Any]) -> Dict[Any, Any]:
+    subs: Dict[Any, Any] = {}
     for name, val in values.items():
         v = Registry.variables.get(name)
         if v is None:
@@ -106,10 +88,11 @@ def _sym_subs(values: Mapping[str, sp.Expr]) -> Dict[sp.Symbol, sp.Expr]:
 
 def _evaluate_constraints(
     cone: List[Variable],
-    values: Mapping[str, sp.Expr],
+    values: Mapping[str, Any],
     variants: Mapping[str, str],
 ) -> List[ConstraintCheck]:
-    """Evaluate CONSTRAINT relations owned by or involving cone variables."""
+    import sympy as sp
+
     seen: Set[str] = set()
     checks: List[ConstraintCheck] = []
     for var in cone:
@@ -154,9 +137,10 @@ def _evaluate_constraints(
 
 def _evaluate_domain_constraints(
     cone: List[Variable],
-    values: Mapping[str, sp.Expr],
+    values: Mapping[str, Any],
 ) -> List[ConstraintCheck]:
-    """Evaluate declared Variable domains against resolved scenario values."""
+    import sympy as sp
+
     checks: List[ConstraintCheck] = []
     subs = _sym_subs(values)
     for var in cone:
@@ -192,10 +176,11 @@ def _evaluate_domain_constraints(
 
 def _evaluate_approximation_validity(
     trace: List[TraceStep],
-    values: Mapping[str, sp.Expr],
+    values: Mapping[str, Any],
     variants: Mapping[str, str],
 ) -> List[ApproximationValidityCheck]:
-    """Evaluate validity predicates for selected Approximation relations."""
+    import sympy as sp
+
     seen: Set[str] = set()
     checks: List[ApproximationValidityCheck] = []
     for step in trace:
@@ -239,7 +224,6 @@ def _evaluate_approximation_validity(
 
 
 def _constraint_relations_for(var: Variable) -> List[Equation]:
-    """Constraints where `var` is either the constrained LHS or an input."""
     constraints = list(var.constraints())
     constraints.extend(
         eq for eq in var.appearances
@@ -249,23 +233,13 @@ def _constraint_relations_for(var: Variable) -> List[Equation]:
 
 
 def _extend_values_for_relation(
-    relation: sp.Expr,
-    values: Mapping[str, sp.Expr],
+    relation: Any,
+    values: Mapping[str, Any],
     variants: Mapping[str, str],
     max_helper_nodes: int = 64,
     max_helper_ops: int = 500,
-) -> Dict[str, sp.Expr]:
-    """
-    Compute simple helper variables needed to evaluate a constraint relation.
-
-    Constraint edges are deliberately excluded from the target's definitional
-    dependency cone. This helper lets a constraint still evaluate `T_clk` from
-    an assigned `f_clk` through the identity `T_clk = 1/f_clk`, without making
-    constraints participate in graph causality. It is deliberately shallow:
-    constraint reporting should not recursively expand an unrelated unresolved
-    subtree just to make a side check look more complete.
-    """
-    out: Dict[str, sp.Expr] = dict(values)
+) -> Dict[str, Any]:
+    out: Dict[str, Any] = dict(values)
     attempted: Set[str] = set()
     remaining = max_helper_nodes
 
@@ -288,19 +262,14 @@ def _extend_values_for_relation(
 
 def _extend_value_for_variable(
     var: Variable,
-    values: Dict[str, sp.Expr],
+    values: Dict[str, Any],
     variants: Mapping[str, str],
     max_helper_nodes: int = 64,
     max_helper_ops: int = 500,
     attempted: Optional[Set[str]] = None,
 ) -> int:
-    """
-    Locally resolve a helper variable needed only for a constraint check.
+    import sympy as sp
 
-    This is intentionally bounded and seeded by the relation's own free
-    symbols, so a side constraint can evaluate simple helper chains without
-    turning constraint reporting into a second unbounded resolver pass.
-    """
     if var.name in values:
         return 0
     attempted = attempted if attempted is not None else set()
@@ -324,7 +293,7 @@ def _extend_value_for_variable(
     except ResolverError:
         return 0
 
-    local: Dict[str, sp.Expr] = dict(values)
+    local: Dict[str, Any] = dict(values)
     computed = 0
     for node in order:
         if node.name in local:
@@ -355,23 +324,16 @@ def _extend_value_for_variable(
     return 0
 
 
-def _expr_too_large(expr: sp.Expr, max_ops: int) -> bool:
+def _expr_too_large(expr: Any, max_ops: int) -> bool:
+    import sympy as sp
     try:
         return sp.count_ops(expr) > max_ops
     except Exception:
         return True
 
 
-def _simplify_if_small(expr: sp.Expr, max_ops: int = 80) -> sp.Expr:
-    """
-    Apply SymPy simplification only when the expression is small enough.
-
-    Resolver outputs are often partially symbolic by design. Once a scenario
-    leaves a high-level hardware quantity unpinned, eager simplification can
-    spend tens of seconds trying to polish a huge expression that the caller
-    only needs as an audit trace. Small expressions still benefit from normal
-    cleanup, while large ones keep their structural form.
-    """
+def _simplify_if_small(expr: Any, max_ops: int = 80) -> Any:
+    import sympy as sp
     try:
         if sp.count_ops(expr) > max_ops:
             return expr

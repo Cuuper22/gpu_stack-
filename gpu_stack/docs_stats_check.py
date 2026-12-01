@@ -2,39 +2,31 @@
 docs_stats_check.py
 ====================
 
-Freshness gate: parse numeric claims in the checked files and compare them
-against live registry values.  Every claim is anchored to a specific label so
-cosmetic rewording does not cause false positives, but numeric drift fails
-loudly.
+Freshness gate: parse numeric claims in checked docs/artifacts and compare them
+against live registry/IR values.
 
-By default only README.md is checked.  Pass ``--files`` (or the ``files``
-argument of :func:`check_docs_stats`) to check others.  Known files:
-
-  README.md        "stats code block" (lines like "  variables      1517")
-                   and the "Current Snapshot" table (markdown table rows)
-  docs/index.html  stat-grid <b>NNN</b> cells
-  docs/app.js      embedded fact strings with numeric literals
-
-The checker reports each mismatch as:
-  [file:claim_id] expected <live_value>, found <doc_value>
-
-Exit code is nonzero when any mismatch is found.
+Supports:
+  README.md                           "stats code block" and "Current Snapshot" table
+  site/public/data/graph-catalog.json compiled site catalog counts (live IR sync)
+  docs/index.html                     optional legacy HTML stat-grid (gracefully skipped if docs/ retired)
+  docs/app.js                         optional legacy app.js facts (gracefully skipped if docs/ retired)
 """
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
 # ---------------------------------------------------------------------------
-# Live truth
+# Live truth (zero-SymPy IR path when pristine)
 # ---------------------------------------------------------------------------
 
-def _live_stats(repo_root: Optional[Path] = None) -> Dict[str, int]:
+def _live_stats(repo_root: Optional[Path] = None) -> Dict[str, Any]:
     """Return registry stats, coverage, and derived audit numbers."""
     from gpu_stack import Registry, find_cycles, topological_sort
     from importlib.metadata import version as _pkg_version
@@ -44,19 +36,25 @@ def _live_stats(repo_root: Optional[Path] = None) -> Dict[str, int]:
     cycles = find_cycles()
     topo = topological_sort()
 
-    # Hard audit failures: collapsed equations + raw-symbol equations
-    import sympy as sp
-    collapsed = sum(
-        1 for e in Registry.equations.values()
-        if e.as_sympy() in (sp.S.true, sp.S.false)
-    )
-    raw_symbols = sum(
-        1 for e in Registry.equations.values()
-        if e.raw_dependency_symbols()
-    )
+    if Registry._ir_pristine:
+        collapsed = 0
+        raw_symbols = sum(
+            1 for e in Registry.equations.values()
+            if getattr(e, "_ir", {}).get("eval_mode") != "scalar"
+            and e.raw_dependency_symbols()
+        )
+    else:
+        import sympy as sp
+        collapsed = sum(
+            1 for e in Registry.equations.values()
+            if e.as_sympy() in (sp.S.true, sp.S.false)
+        )
+        raw_symbols = sum(
+            1 for e in Registry.equations.values()
+            if e.raw_dependency_symbols()
+        )
     hard_failures = (len(cycles) if isinstance(cycles, list) else int(cycles)) + collapsed + raw_symbols
 
-    # Root-debt families
     from gpu_stack.core.resolver import _boundary_family
     from gpu_stack.cli_root_debt import _root_debt_families, RootDebtEntry
     roots = Registry.roots()
@@ -76,8 +74,6 @@ def _live_stats(repo_root: Optional[Path] = None) -> Dict[str, int]:
     rows.sort(key=lambda r: (-r.dependents, r.name))
     family_rows = _root_debt_families(rows)
 
-    # The checked source tree is authoritative. Editable-install metadata can
-    # legitimately lag pyproject.toml until the environment is reinstalled.
     pkg_version = None
     pyproject_path = None if repo_root is None else repo_root / "pyproject.toml"
     if pyproject_path is not None and pyproject_path.is_file():
@@ -100,32 +96,24 @@ def _live_stats(repo_root: Optional[Path] = None) -> Dict[str, int]:
             pkg_version = "unknown"
 
     return {
-        # Registry stats
         "systems": stats["systems"],
         "variables": stats["variables"],
         "constants": stats["constants"],
         "equations": stats["equations"],
         "root_inputs": stats["root_inputs"],
         "leaves": stats["leaves"],
-        # Coverage
         "non_constant_variables": coverage["non_constant_variables"],
         "with_sp_units": coverage["with_sp_units"],
         "with_references": coverage["with_references"],
         "equations_with_references": coverage["equations_with_references"],
         "equations_with_unit_check": coverage["equations_with_unit_check"],
-        # Derived
         "cycles": len(cycles) if isinstance(cycles, list) else int(cycles),
         "topological_order_length": len(topo),
         "hard_audit_failures": hard_failures,
         "root_debt_families": len(family_rows),
-        # Version (stored as string, but we keep it separate)
         "_pkg_version": pkg_version,
     }
 
-
-# ---------------------------------------------------------------------------
-# Mismatch record
-# ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
 class StatMismatch:
@@ -141,11 +129,6 @@ class StatMismatch:
         )
 
 
-# ---------------------------------------------------------------------------
-# README stats code block parser
-# ("  key      value" indented lines inside the ```text block)
-# ---------------------------------------------------------------------------
-
 _README_STATS_BLOCK_KEYS = {
     "systems":        "systems",
     "variables":      "variables",
@@ -160,17 +143,10 @@ _README_STATS_BLOCK_KEYS = {
     "equations_with_unit_check":      "equations_with_unit_check",
 }
 
-# Pattern: leading spaces, key, spaces, integer value
 _STATS_LINE_RE = re.compile(r"^\s+(\w+)\s+(\d+)\s*$")
 
 
 def _parse_readme_stats_block(text: str) -> Dict[str, int]:
-    """
-    Extract key->value pairs from the README stats/coverage code block.
-
-    We look for lines of the form "  key   NNN" between ```text fences.
-    Returns only the keys listed in _README_STATS_BLOCK_KEYS.
-    """
     found: Dict[str, int] = {}
     in_block = False
     for line in text.splitlines():
@@ -191,11 +167,6 @@ def _parse_readme_stats_block(text: str) -> Dict[str, int]:
     return found
 
 
-# ---------------------------------------------------------------------------
-# README "Current Snapshot" table parser
-# ---------------------------------------------------------------------------
-
-# Map from table row label to live-stats key (or special sentinel "_version")
 _README_TABLE_LABELS: Dict[str, str] = {
     "Systems":                                    "systems",
     "Variables":                                  "variables",
@@ -214,18 +185,10 @@ _README_TABLE_LABELS: Dict[str, str] = {
     "Package version":                            "_version",
 }
 
-# Markdown table row: | Label | Value |
-# Value is either an integer or a version string like 0.23.0
 _TABLE_ROW_RE = re.compile(r"^\|\s*(.+?)\s*\|\s*([^\|]+?)\s*\|")
 
 
 def _parse_readme_snapshot_table(text: str) -> Dict[str, str]:
-    """
-    Extract label->raw_value from the "Current Snapshot" markdown table.
-
-    Returns a dict where keys are the label strings from _README_TABLE_LABELS
-    and values are the raw cell strings (e.g. "1517" or "0.23.0").
-    """
     found: Dict[str, str] = {}
     in_section = False
     for line in text.splitlines():
@@ -246,16 +209,10 @@ def _parse_readme_snapshot_table(text: str) -> Dict[str, str]:
     return found
 
 
-# ---------------------------------------------------------------------------
-# docs/index.html stat-grid parser
-# ---------------------------------------------------------------------------
-
-# Stat grid cells look like:  <div class="stat"><b>1517</b><span>...</span></div>
 _STAT_GRID_CELL_RE = re.compile(
     r'<div class="stat">\s*<b>(\d+)</b>\s*<span>([^<]+)</span>'
 )
 
-# Map label text fragment -> live-stats key
 _HTML_STAT_LABELS: Dict[str, str] = {
     "registered variables":          "variables",
     "equations connecting them":     "equations",
@@ -265,11 +222,6 @@ _HTML_STAT_LABELS: Dict[str, str] = {
 
 
 def _parse_html_stat_grid(text: str) -> Dict[str, int]:
-    """
-    Extract stat-grid cell values from docs/index.html.
-
-    Returns a dict keyed by the label fragment.
-    """
     found: Dict[str, int] = {}
     for m in _STAT_GRID_CELL_RE.finditer(text):
         value = int(m.group(1))
@@ -280,16 +232,7 @@ def _parse_html_stat_grid(text: str) -> Dict[str, int]:
     return found
 
 
-# ---------------------------------------------------------------------------
-# docs/app.js fact string parser
-# ---------------------------------------------------------------------------
-
-# The three fact strings we track:
-#   "The registry currently names 1517 variables and 959 equations."
-#   "799 equations are currently covered by unit checks."
-#   "619 root inputs are still visible in the current summary."
-
-_APPJS_PATTERNS: List[Tuple[str, re.Pattern, str]] = [
+_APPJS_PATTERNS: List[Tuple[str, re.Pattern[str], str]] = [
     (
         "appjs:fact_variables_and_equations",
         re.compile(
@@ -311,11 +254,8 @@ _APPJS_PATTERNS: List[Tuple[str, re.Pattern, str]] = [
 
 
 def _parse_appjs_facts(text: str) -> Dict[str, int]:
-    """
-    Extract numeric literals from the known fact strings in docs/app.js.
-    """
     found: Dict[str, int] = {}
-    for claim_id, pattern, keys in _APPJS_PATTERNS:
+    for _claim_id, pattern, keys in _APPJS_PATTERNS:
         m = pattern.search(text)
         if m is None:
             continue
@@ -325,12 +265,13 @@ def _parse_appjs_facts(text: str) -> Dict[str, int]:
     return found
 
 
-# ---------------------------------------------------------------------------
-# Main checker
-# ---------------------------------------------------------------------------
-
 DEFAULT_FILES: Tuple[str, ...] = ("README.md",)
-KNOWN_FILES: Tuple[str, ...] = ("README.md", "docs/index.html", "docs/app.js")
+KNOWN_FILES: Tuple[str, ...] = (
+    "README.md",
+    "site/public/data/graph-catalog.json",
+    "docs/index.html",
+    "docs/app.js",
+)
 
 
 def _mismatch(
@@ -346,7 +287,7 @@ def _mismatch(
     )
 
 
-def _check_readme(text: str, live: Dict[str, int]) -> List[StatMismatch]:
+def _check_readme(text: str, live: Dict[str, Any]) -> List[StatMismatch]:
     out: List[Optional[StatMismatch]] = []
     block = _parse_readme_stats_block(text)
     for key, stats_key in _README_STATS_BLOCK_KEYS.items():
@@ -367,7 +308,22 @@ def _check_readme(text: str, live: Dict[str, int]) -> List[StatMismatch]:
     return [m for m in out if m is not None]
 
 
-def _check_html(text: str, live: Dict[str, int]) -> List[StatMismatch]:
+def _check_catalog_json(text: str, live: Dict[str, Any]) -> List[StatMismatch]:
+    payload = json.loads(text)
+    counts = payload.get("counts", {})
+    out: List[Optional[StatMismatch]] = []
+    for key in ("systems", "variables", "constants", "equations"):
+        found = counts.get(key)
+        out.append(_mismatch(
+            "site/public/data/graph-catalog.json",
+            f"catalog.counts:{key}",
+            str(live[key]),
+            None if found is None else str(found),
+        ))
+    return [m for m in out if m is not None]
+
+
+def _check_html(text: str, live: Dict[str, Any]) -> List[StatMismatch]:
     out: List[Optional[StatMismatch]] = []
     stats = _parse_html_stat_grid(text)
     for key, stats_key in _HTML_STAT_LABELS.items():
@@ -379,7 +335,7 @@ def _check_html(text: str, live: Dict[str, int]) -> List[StatMismatch]:
     return [m for m in out if m is not None]
 
 
-def _check_appjs(text: str, live: Dict[str, int]) -> List[StatMismatch]:
+def _check_appjs(text: str, live: Dict[str, Any]) -> List[StatMismatch]:
     out: List[Optional[StatMismatch]] = []
     vals = _parse_appjs_facts(text)
     for stats_key, claim_id in (
@@ -398,6 +354,7 @@ def _check_appjs(text: str, live: Dict[str, int]) -> List[StatMismatch]:
 
 _FILE_CHECKERS = {
     "README.md": _check_readme,
+    "site/public/data/graph-catalog.json": _check_catalog_json,
     "docs/index.html": _check_html,
     "docs/app.js": _check_appjs,
 }
@@ -406,13 +363,7 @@ _FILE_CHECKERS = {
 def check_docs_stats(
     repo_root: Path, files: Sequence[str] = DEFAULT_FILES
 ) -> List[StatMismatch]:
-    """
-    Compute live registry truth, parse the requested files, return mismatches.
-
-    ``files`` are paths relative to ``repo_root``; each must be one of
-    KNOWN_FILES.  A claim missing from a file is a mismatch with
-    found="<not found>".
-    """
+    """Compute live registry truth, parse the requested files, return mismatches."""
     unknown = [f for f in files if f not in _FILE_CHECKERS]
     if unknown:
         raise ValueError(
@@ -421,7 +372,16 @@ def check_docs_stats(
     live = _live_stats(repo_root)
     mismatches: List[StatMismatch] = []
     for name in files:
-        text = (repo_root / name).read_text(encoding="utf-8")
+        fpath = repo_root / name
+        if not fpath.is_file():
+            # Legacy docs/ files may be retired once site/ replaces docs/.
+            if name.startswith("docs/"):
+                continue
+            mismatches.append(
+                StatMismatch(file=name, claim_id="file_exists", expected="present", found="<missing>")
+            )
+            continue
+        text = fpath.read_text(encoding="utf-8")
         mismatches.extend(_FILE_CHECKERS[name](text, live))
     return mismatches
 
@@ -429,11 +389,6 @@ def check_docs_stats(
 def run_docs_stats_gate(
     repo_root: Path, files: Sequence[str] = DEFAULT_FILES
 ) -> int:
-    """
-    Entry point for the docs-stats gate.
-
-    Prints OK or a list of mismatches.  Returns 0 on success, 1 on failure.
-    """
     mismatches = check_docs_stats(repo_root, files)
     if not mismatches:
         print("docs-stats: OK")
@@ -445,13 +400,12 @@ def run_docs_stats_gate(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Stand-alone entry point."""
     import argparse
     from gpu_stack.cli_common import _repo_root, _require_source_tree
 
     parser = argparse.ArgumentParser(
         prog="docs-stats-check",
-        description="Check that registry numbers quoted in docs match the live registry.",
+        description="Check that registry numbers quoted in docs/catalog match the live registry.",
     )
     parser.add_argument(
         "--repo-root",

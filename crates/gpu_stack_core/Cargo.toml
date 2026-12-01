@@ -1,0 +1,28 @@
+[package]
+name = "gpu_stack_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Fast pure-Rust causal equation-graph engine for gpu_stack (native, PyO3, and WASM)."
+
+[features]
+default = ["cli", "rayon"]
+cli = ["dep:toml"]
+rayon = ["dep:rayon"]
+
+[dependencies]
+libm = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = { version = "0.8", optional = true }
+rayon = { version = "1.10", optional = true }
+
+[[bin]]
+name = "compile_specs"
+path = "src/bin/compile_specs.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "gpu-stack-rs"
+path = "src/bin/gpu_stack_rs.rs"
+required-features = ["cli"]

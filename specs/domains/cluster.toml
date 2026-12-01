@@ -1,0 +1,2382 @@
+# Domain specification: cluster (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "cluster"
+scope = "cluster"
+tier = "core"
+description = "Node NIC topology, rack, site, and hyperscaler aggregation with reliability and storage-path detail."
+
+[[variables]]
+name = "cluster.node.n_gpus"
+symbol = "N_G_node"
+units = "GPUs"
+description = "GPUs per server node."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Node composition treats GPUs, host CPUs, CPU DRAM, local SSDs, and NICs as the planning bill of materials for one accelerator server."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.n_cpus"
+symbol = "N_C_node"
+units = "CPUs"
+description = "Host CPUs per server node."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Node composition treats GPUs, host CPUs, CPU DRAM, local SSDs, and NICs as the planning bill of materials for one accelerator server."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.ram"
+symbol = "B_RAM_node"
+units = "byte"
+description = "CPU-side DRAM capacity per node."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Node composition treats GPUs, host CPUs, CPU DRAM, local SSDs, and NICs as the planning bill of materials for one accelerator server."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.ram_bw"
+symbol = "BW_RAM_node"
+units = "byte/s"
+description = "Aggregate CPU-side DRAM bandwidth per node."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Node composition treats GPUs, host CPUs, CPU DRAM, local SSDs, and NICs as the planning bill of materials for one accelerator server."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.local_ssd.count"
+symbol = "N_SSD_node"
+units = "drives"
+description = "Number of local SSDs or NVMe drives in one node."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Node composition treats GPUs, host CPUs, CPU DRAM, local SSDs, and NICs as the planning bill of materials for one accelerator server."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.local_ssd.capacity_per_drive"
+symbol = "B_SSD_drv"
+units = "byte"
+description = "Usable capacity of one local SSD or NVMe drive."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Node composition treats GPUs, host CPUs, CPU DRAM, local SSDs, and NICs as the planning bill of materials for one accelerator server."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.local_ssd.bw_per_drive"
+symbol = "BW_SSD_drv"
+units = "byte/s"
+description = "Sustained streaming bandwidth of one local SSD or NVMe drive."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Node composition treats GPUs, host CPUs, CPU DRAM, local SSDs, and NICs as the planning bill of materials for one accelerator server."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.cpu.power_per_cpu"
+symbol = "P_cpu_socket"
+units = "W/CPU"
+description = "Power draw of one host CPU package or socket."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.cpu_power"
+symbol = "P_cpu_node"
+units = "W"
+description = "CPU package power per node."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.ram.power_per_byte"
+symbol = "P_RAM_byte"
+units = "W/byte"
+description = "Host DRAM power coefficient per installed byte of CPU-side memory."
+kind = "ROOT_INPUT"
+sp_units = "watt/byte"
+nonnegative = true
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.ram_power"
+symbol = "P_ram_node"
+units = "W"
+description = "CPU-side DRAM power per node."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic.power_per_nic"
+symbol = "P_NIC_card"
+units = "W/NIC"
+description = "Power draw of one installed scale-out NIC card before port-facing overhead."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic.power_per_port"
+symbol = "P_NIC_port"
+units = "W/port"
+description = "Power draw for each active NIC port, including PHY, optics, or retimer budget."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic_power"
+symbol = "P_nic_node"
+units = "W"
+description = "NIC and retimer power per node."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.local_ssd.power_per_drive"
+symbol = "P_SSD_drv"
+units = "W/drive"
+description = "Power draw of one local SSD or NVMe drive."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.storage_power"
+symbol = "P_stor_node"
+units = "W"
+description = "Local storage power per node."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.misc.fixed_power"
+symbol = "P_misc_fixed"
+units = "W"
+description = "Fixed node chassis, BMC, motherboard, and fan overhead independent of installed accelerators."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.misc.power_per_gpu"
+symbol = "P_misc_gpu"
+units = "W/GPU"
+description = "Per-GPU slot, riser, cabling, and chassis support overhead."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.misc_power"
+symbol = "P_misc_node"
+units = "W"
+description = "Remaining node-level power, for fans, BMCs, and motherboard losses."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.peak_flops"
+symbol = "F_node"
+units = "FLOP/s"
+description = "Aggregate peak FLOPs of one node."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.peak_flops_power_limited"
+symbol = "F_node_pl"
+units = "FLOP/s"
+description = "Power-limited peak FLOPs of one node."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.hbm_capacity"
+symbol = "B_HBM_node"
+units = "byte"
+description = "Aggregate usable HBM capacity in one node."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.hbm_bw"
+symbol = "BW_HBM_node"
+units = "byte/s"
+description = "Aggregate effective HBM bandwidth in one node."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.local_ssd.capacity"
+symbol = "B_SSD_node"
+units = "byte"
+description = "Aggregate local SSD capacity in one node."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.local_ssd.bw"
+symbol = "BW_SSD_node"
+units = "byte/s"
+description = "Aggregate local SSD bandwidth in one node."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic.count"
+symbol = "N_NIC_node"
+units = "NICs"
+description = "Number of scale-out NICs installed in one node."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic.ports_per_nic"
+symbol = "N_port_NIC"
+units = "ports/NIC"
+description = "Scale-out network ports exposed by one node NIC."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic.port_rate"
+symbol = "BW_NIC_port"
+units = "byte/s"
+description = "Line-rate payload bandwidth of one scale-out NIC port before node-level protocol efficiency."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic.protocol_efficiency"
+symbol = "eta_NIC_node_proto"
+units = "dimensionless"
+description = "Payload efficiency of the node scale-out NIC path after link, transport, and host overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic_bw_raw"
+symbol = "BW_NIC_node_raw"
+units = "byte/s"
+description = "Raw node scale-out injection bandwidth before protocol efficiency."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.nic_bw"
+symbol = "BW_NIC_node"
+units = "byte/s"
+description = "Scale-out NIC bandwidth per node."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[variables]]
+name = "cluster.node.power"
+symbol = "P_node"
+units = "W"
+description = "Total power draw of one node."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.n_nodes"
+symbol = "N_node_rack"
+units = "nodes/rack"
+description = "Compute nodes per rack."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.peak_flops"
+symbol = "F_rack"
+units = "FLOP/s"
+description = "Aggregate peak FLOPs in one rack."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.peak_flops_power_limited"
+symbol = "F_rack_pl"
+units = "FLOP/s"
+description = "Aggregate power-limited peak FLOPs in one rack."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.hbm_capacity"
+symbol = "B_HBM_rack"
+units = "byte"
+description = "Aggregate usable HBM capacity in one rack."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.hbm_bw"
+symbol = "BW_HBM_rack"
+units = "byte/s"
+description = "Aggregate effective HBM bandwidth in one rack."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.local_ssd.capacity"
+symbol = "B_SSD_rack"
+units = "byte"
+description = "Aggregate local SSD capacity in one rack."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.local_ssd.bw"
+symbol = "BW_SSD_rack"
+units = "byte/s"
+description = "Aggregate local SSD bandwidth in one rack."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.nic_bw"
+symbol = "BW_NIC_rack"
+units = "byte/s"
+description = "Aggregate node NIC injection bandwidth in one rack before top-of-rack fabric limits."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.count"
+symbol = "N_ToR_rack"
+units = "switches"
+description = "Top-of-rack or rack-local scale-out switches serving one rack."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.downlink_ports_per_switch"
+symbol = "N_ToR_down_port_sw"
+units = "ports/switch"
+description = "Node-facing scale-out ports on one rack switch."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.downlink_port_rate"
+symbol = "BW_ToR_down_port"
+units = "byte/s"
+description = "Payload line rate of one node-facing rack switch port before rack-switch efficiency."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.downlink_protocol_efficiency"
+symbol = "eta_ToR_down"
+units = "dimensionless"
+description = "Payload efficiency of the rack-switch node-facing downlink side."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.downlink_bw_per_switch"
+symbol = "BW_ToR_down_sw"
+units = "byte/s"
+description = "Aggregate node-facing downlink payload bandwidth of one rack scale-out switch."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.uplink_ports_per_switch"
+symbol = "N_ToR_up_port_sw"
+units = "ports/switch"
+description = "Fabric-facing scale-out ports on one rack switch."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.uplink_port_rate"
+symbol = "BW_ToR_up_port"
+units = "byte/s"
+description = "Payload line rate of one fabric-facing rack switch port before rack-switch efficiency."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.uplink_protocol_efficiency"
+symbol = "eta_ToR_up"
+units = "dimensionless"
+description = "Payload efficiency of the rack-switch fabric-facing uplink side."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.tor.uplink_bw_per_switch"
+symbol = "BW_ToR_up_sw"
+units = "byte/s"
+description = "Aggregate fabric-facing uplink payload bandwidth of one rack scale-out switch."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.scaleout_downlink_bw"
+symbol = "BW_rack_down"
+units = "byte/s"
+description = "Aggregate node-facing scale-out downlink bandwidth available in one rack."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.scaleout_uplink_bw"
+symbol = "BW_rack_up"
+units = "byte/s"
+description = "Aggregate fabric-facing scale-out uplink bandwidth available from one rack."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.scaleout_oversubscription"
+symbol = "rho_rack_so"
+units = "dimensionless"
+description = "Rack scale-out oversubscription ratio: node-facing downlink capacity divided by fabric-facing uplink capacity."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.scaleout_bisection_bw"
+symbol = "BW_rack_so_bisect"
+units = "byte/s"
+description = "Usable off-rack scale-out bandwidth after node injection, rack downlink, and rack uplink limits."
+kind = "DERIVED"
+sp_units = "byte/second"
+positive = true
+
+[[variables.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.power"
+symbol = "P_rack_W"
+units = "W"
+description = "Total IT power drawn by one rack."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.gpus_per_power_domain"
+symbol = "N_GPU_pd"
+units = "GPUs"
+description = "GPUs that can disappear together when a shared power domain fails."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Rack reliability planning treats shared rack or row power equipment as a failure domain that can remove multiple nodes at once."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.nodes_per_power_domain"
+symbol = "N_node_pd"
+units = "nodes"
+description = "Nodes attached to one shared rack-level or row-level power domain."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Rack reliability planning treats shared rack or row power equipment as a failure domain that can remove multiple nodes at once."
+kind = "model"
+
+[[variables]]
+name = "cluster.rack.flops_per_intra_byte"
+symbol = "AI_rack_intra"
+units = "FLOP/byte"
+description = "Rack-level compute to intra-rack fabric balance using NVLink-rack bandwidth."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "Rack compute-to-fabric balance compares power-limited rack FLOPs against the aggregate intra-rack fabric bisection bandwidth."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.n_racks"
+symbol = "N_rack"
+units = "racks"
+description = "Number of racks in one site."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.n_nodes"
+symbol = "N_node_site"
+units = "nodes"
+description = "Total nodes in one site."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.n_gpus"
+symbol = "N_GPU_clust"
+units = "GPUs"
+description = "Total GPUs in one site."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.peak_flops"
+symbol = "F_clust"
+units = "FLOP/s"
+description = "Aggregate peak FLOPs of one site."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.peak_flops_power_limited"
+symbol = "F_clust_pl"
+units = "FLOP/s"
+description = "Aggregate power-limited peak FLOPs of one site."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.power_it"
+symbol = "P_IT"
+units = "W"
+description = "Total IT power of one site, before facility overhead."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.hbm_capacity"
+symbol = "B_HBM_site"
+units = "byte"
+description = "Aggregate usable HBM capacity of one site."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.hbm_bw"
+symbol = "BW_HBM_site"
+units = "byte/s"
+description = "Aggregate effective HBM bandwidth of one site."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.local_ssd.capacity"
+symbol = "B_SSD_site"
+units = "byte"
+description = "Aggregate local SSD capacity of one site."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.local_ssd.bw"
+symbol = "BW_SSD_site"
+units = "byte/s"
+description = "Aggregate local SSD bandwidth of one site."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.nic_bw"
+symbol = "BW_NIC_site"
+units = "byte/s"
+description = "Aggregate scale-out NIC bandwidth of one site."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.power_overhead_factor_est"
+symbol = "k_site_pow"
+units = "dimensionless"
+description = "Planning-stage multiplier from IT power to total site power before the detailed facility model is attached."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Planning-stage site power applies a coarse facility overhead multiplier to IT power before the detailed thermal and facility model is attached."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.power_total_est"
+symbol = "P_site_est"
+units = "W"
+description = "Estimated total site electrical power from a simple planning multiplier."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Planning-stage site power applies a coarse facility overhead multiplier to IT power before the detailed thermal and facility model is attached."
+kind = "model"
+
+[[variables]]
+name = "cluster.site.flops_per_scaleout_byte"
+symbol = "AI_site_fabric"
+units = "FLOP/byte"
+description = "Site-level compute to scale-out fabric balance."
+kind = "DERIVED"
+sp_units = "FLOP/byte"
+
+[[variables.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[variables]]
+name = "cluster.sched.queue_wait"
+symbol = "T_queue"
+units = "s"
+description = "Time a job spends waiting in the scheduler queue."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scheduler start delay is decomposed into queue wait, allocation, and provisioning terms before first useful training work begins."
+kind = "model"
+
+[[variables]]
+name = "cluster.sched.allocation_time"
+symbol = "T_alloc"
+units = "s"
+description = "Control-plane time to allocate nodes, wire up containers, and stage the job."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scheduler start delay is decomposed into queue wait, allocation, and provisioning terms before first useful training work begins."
+kind = "model"
+
+[[variables]]
+name = "cluster.sched.provisioning_time"
+symbol = "T_prov"
+units = "s"
+description = "Time spent on image pull, filesystem mounts, and runtime startup."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scheduler start delay is decomposed into queue wait, allocation, and provisioning terms before first useful training work begins."
+kind = "model"
+
+[[variables]]
+name = "cluster.sched.job_start_delay"
+symbol = "T_start_delay"
+units = "s"
+description = "End-to-end delay between job submission and first training step."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scheduler start delay is decomposed into queue wait, allocation, and provisioning terms before first useful training work begins."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.n_sites"
+symbol = "N_DC"
+units = "sites"
+description = "Number of sites operated by the hyperscaler."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.n_gpus"
+symbol = "N_GPU_hs"
+units = "GPUs"
+description = "Total GPUs across all sites."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.peak_flops"
+symbol = "F_hs"
+units = "FLOP/s"
+description = "Aggregate peak FLOPs across all sites."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.power_total"
+symbol = "P_hs_tot"
+units = "W"
+description = "Estimated total electrical load across all sites."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.hbm_capacity"
+symbol = "B_HBM_hs"
+units = "byte"
+description = "Aggregate usable HBM capacity across all sites."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.local_ssd.capacity"
+symbol = "B_SSD_hs"
+units = "byte"
+description = "Aggregate local SSD capacity across all sites."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across.links_per_site"
+symbol = "N_WAN_site"
+units = "links/site"
+description = "Number of long-haul or inter-DC links attached to one site for scale-across training or checkpoint replication."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across.bw_per_link"
+symbol = "BW_WAN_link"
+units = "byte/s"
+description = "Payload bandwidth of one inter-site link."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across.efficiency"
+symbol = "eta_SA"
+units = "dimensionless"
+description = "Protocol and utilization efficiency of the inter-site transport path."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across.bw_per_site"
+symbol = "BW_SA_site"
+units = "byte/s"
+description = "Aggregate effective inter-site bandwidth available to one site."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across_bw"
+symbol = "BW_SA"
+units = "byte/s"
+description = "Effective inter-site bandwidth per GPU when a whole site participates in scale-across training."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across_latency"
+symbol = "L_SA"
+units = "s"
+description = "One-way inter-site latency for scale-across communication."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across_msg_size"
+symbol = "B_SA_msg"
+units = "byte"
+description = "Representative message size moved across sites."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.hs.scale_across_transfer_time"
+symbol = "T_SA_msg"
+units = "s"
+description = "Transfer time for one representative inter-site message."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[variables]]
+name = "cluster.data.bytes_per_sample"
+symbol = "B_sample"
+units = "byte/sample"
+description = "Average bytes read from storage per training sample after sharding and preprocessing."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[variables]]
+name = "cluster.data.storage_to_loader_eff"
+symbol = "eta_loader"
+units = "dimensionless"
+description = "Efficiency factor from raw storage bandwidth to sustained bytes delivered into the training input pipeline."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[variables]]
+name = "cluster.data.storage_stream_bw_effective"
+symbol = "BW_stream_eff"
+units = "byte/s"
+description = "Sustained storage bandwidth available to the data-loading pipeline."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[variables]]
+name = "cluster.data.max_sample_rate_from_storage"
+symbol = "R_sample_max"
+units = "samples/s"
+description = "Maximum sustained training-sample rate permitted by the storage path."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[variables]]
+name = "cluster.data.required_sample_rate"
+symbol = "R_sample_req"
+units = "samples/s"
+description = "Training-sample rate demanded by the workload."
+kind = "ROOT_INPUT"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[variables]]
+name = "cluster.data.pipeline_utilization"
+symbol = "u_loader"
+units = "dimensionless"
+description = "Fraction of storage-path sample-rate capacity consumed by the workload."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[variables]]
+name = "cluster.data.stall_fraction_est"
+symbol = "f_stall_data"
+units = "dimensionless"
+description = "Coarse lower bound on stall fraction when demanded sample rate exceeds storage-path capacity."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.racks_per_fabric_domain"
+symbol = "N_rack_fd"
+units = "racks"
+description = "Racks that fail together under one fabric-domain or aggregation-switch outage."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.node_mtbf"
+symbol = "MTBF_node"
+units = "s"
+description = "Mean time between node failures."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.tor_switch_mtbf"
+symbol = "MTBF_tor"
+units = "s"
+description = "Mean time between top-of-rack switch failures."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.rack_power_domain_mtbf"
+symbol = "MTBF_rack_pwr"
+units = "s"
+description = "Mean time between rack-level power-domain failures."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.site_fabric_mtbf"
+symbol = "MTBF_site_fab"
+units = "s"
+description = "Mean time between site-level fabric or control-plane failures that interrupt many racks."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.node_failure_rate"
+symbol = "lambda_node"
+units = "1/s"
+description = "Failure hazard rate of one node under an exponential-failure approximation."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.rack_infra_failure_rate"
+symbol = "lambda_rack_inf"
+units = "1/s"
+description = "Failure hazard rate from rack-level shared infrastructure."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.site_failure_rate"
+symbol = "lambda_site"
+units = "1/s"
+description = "Aggregate interruption hazard rate of the site from node, rack, and site-domain failures."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.site_mtbf"
+symbol = "MTBF_site"
+units = "s"
+description = "Mean time between site-level job interruptions."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.gpus_per_fabric_domain"
+symbol = "N_GPU_fd"
+units = "GPUs"
+description = "GPUs that can disappear together in one shared fabric-domain failure."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.mttr"
+symbol = "MTTR_site"
+units = "s"
+description = "Mean time to recover a failed distributed training job after interruption."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.checkpoint_size"
+symbol = "B_ckpt"
+units = "byte"
+description = "Bytes written by one checkpoint, including model, optimizer, and metadata."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.checkpoint_bw"
+symbol = "BW_ckpt"
+units = "byte/s"
+description = "Sustained checkpoint write bandwidth."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.checkpoint_time"
+symbol = "T_ckpt"
+units = "s"
+description = "Time to write one checkpoint."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.optimal_checkpoint_interval"
+symbol = "T_ckpt_opt"
+units = "s"
+description = "Young-style optimal checkpoint interval that trades checkpoint cost against expected lost work."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.checkpoint_overhead_fraction"
+symbol = "f_ckpt"
+units = "dimensionless"
+description = "Fractional time overhead from taking checkpoints at the optimal interval."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.lost_work_fraction"
+symbol = "f_lost"
+units = "dimensionless"
+description = "Expected fractional loss from work discarded between failures."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.recovery_overhead_fraction"
+symbol = "f_rec"
+units = "dimensionless"
+description = "Fractional wall-clock overhead from restore and restart work after failures."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[variables]]
+name = "cluster.rel.availability_est"
+symbol = "A_rel"
+units = "dimensionless"
+description = "Reliability-only availability estimate after checkpoint, lost-work, and recovery overheads."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_peak_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_node"
+rhs = "N_G_node*P_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Node peak FLOPs equal GPUs per node times per-GPU peak FLOPs."
+
+[[equations.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_peak_flops_power_limited"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_node_pl"
+rhs = "N_G_node*P_GPU_pwlim"
+eval_mode = "scalar"
+check_units = true
+description = "Node power-limited peak FLOPs equal GPUs per node times per-GPU power-limited peak FLOPs."
+
+[[equations.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_hbm_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_node"
+rhs = "B_HBM_eff_cap*N_G_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node HBM capacity aggregates usable per-GPU HBM across the node."
+
+[[equations.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_hbm_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_node"
+rhs = "BW_HBM_eff*N_G_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node HBM bandwidth aggregates effective per-GPU HBM bandwidth across the node."
+
+[[equations.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_local_ssd_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_SSD_node"
+rhs = "B_SSD_drv*N_SSD_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node local storage capacity equals drive count times per-drive capacity."
+
+[[equations.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_local_ssd_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SSD_node"
+rhs = "BW_SSD_drv*N_SSD_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node local storage bandwidth equals drive count times per-drive streaming bandwidth."
+
+[[equations.references]]
+citation = "Node aggregate compute, HBM, local storage, and network quantities are linear rollups of per-device capacities inside one server chassis."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_nic_bw_raw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NIC_node_raw"
+rhs = "BW_NIC_port*N_NIC_node*N_port_NIC"
+eval_mode = "scalar"
+check_units = true
+description = "Raw node scale-out bandwidth equals NIC count times ports per NIC times port rate."
+
+[[equations.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_nic_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NIC_node"
+rhs = "BW_NIC_node_raw*eta_NIC_node_proto"
+eval_mode = "scalar"
+check_units = true
+description = "Effective node scale-out bandwidth applies node-level protocol efficiency to physical NIC injection."
+
+[[equations.references]]
+citation = "Node scale-out bandwidth is a bill-of-materials and cable-plan quantity: NIC count, port count, port rate, and protocol efficiency bound injection before any per-GPU traffic allocation."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_cpu_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_cpu_node"
+rhs = "N_C_node*P_cpu_socket"
+eval_mode = "scalar"
+check_units = true
+description = "Node CPU package power equals CPU count times the per-CPU package power."
+
+[[equations.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_ram_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_ram_node"
+rhs = "B_RAM_node*P_RAM_byte"
+eval_mode = "scalar"
+check_units = true
+description = "Node host-DRAM power equals installed CPU-side DRAM capacity times the per-byte power coefficient."
+
+[[equations.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_nic_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_nic_node"
+rhs = "N_NIC_node*(N_port_NIC*P_NIC_port + P_NIC_card)"
+eval_mode = "scalar"
+check_units = true
+description = "Node NIC power equals installed NIC cards plus port-facing PHY, optics, or retimer overhead."
+
+[[equations.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_storage_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_stor_node"
+rhs = "N_SSD_node*P_SSD_drv"
+eval_mode = "scalar"
+check_units = true
+description = "Node local-storage power equals SSD count times per-drive power."
+
+[[equations.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_misc_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_misc_node"
+rhs = "N_G_node*P_misc_gpu + P_misc_fixed"
+eval_mode = "scalar"
+check_units = true
+description = "Node miscellaneous power combines fixed chassis overhead with per-GPU slot support overhead."
+
+[[equations.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_node"
+rhs = "N_G_node*P_GPU_tot + P_cpu_node + P_misc_node + P_nic_node + P_ram_node + P_stor_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node power equals GPU package power plus CPU, DRAM, NIC, storage, and chassis overhead."
+
+[[equations.references]]
+citation = "Node non-GPU power is modeled as a compact bill of materials: CPU sockets, installed host DRAM capacity, NIC cards and active ports, local SSDs, and fixed/per-GPU chassis overhead."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_gpu_count"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_GPU_rack"
+rhs = "N_G_node*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "GPUs per rack equal nodes per rack times GPUs per node."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_peak_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_rack"
+rhs = "F_node*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack peak FLOPs equal nodes per rack times node peak FLOPs."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_peak_flops_power_limited"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_rack_pl"
+rhs = "F_node_pl*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack power-limited peak FLOPs equal nodes per rack times node power-limited peak FLOPs."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_hbm_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_rack"
+rhs = "B_HBM_node*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack HBM capacity equals nodes per rack times node HBM capacity."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_hbm_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_rack"
+rhs = "BW_HBM_node*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack HBM bandwidth equals nodes per rack times node HBM bandwidth."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_local_ssd_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_SSD_rack"
+rhs = "B_SSD_node*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack local SSD capacity equals nodes per rack times node local storage capacity."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_local_ssd_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SSD_rack"
+rhs = "BW_SSD_node*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack local SSD bandwidth equals nodes per rack times node local storage bandwidth."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_nic_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NIC_rack"
+rhs = "BW_NIC_node*N_node_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack node-injection bandwidth equals nodes per rack times node NIC bandwidth."
+
+[[equations.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_tor_downlink_bw_per_switch"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_ToR_down_sw"
+rhs = "BW_ToR_down_port*N_ToR_down_port_sw*eta_ToR_down"
+eval_mode = "scalar"
+check_units = true
+description = "Rack switch downlink bandwidth equals downlink port count times port rate and payload efficiency."
+
+[[equations.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_tor_uplink_bw_per_switch"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_ToR_up_sw"
+rhs = "BW_ToR_up_port*N_ToR_up_port_sw*eta_ToR_up"
+eval_mode = "scalar"
+check_units = true
+description = "Rack switch uplink bandwidth equals uplink port count times port rate and payload efficiency."
+
+[[equations.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_scaleout_downlink_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_rack_down"
+rhs = "BW_ToR_down_sw*N_ToR_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack scale-out downlink bandwidth equals switch count times node-facing bandwidth per switch."
+
+[[equations.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_scaleout_uplink_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_rack_up"
+rhs = "BW_ToR_up_sw*N_ToR_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack scale-out uplink bandwidth equals switch count times fabric-facing bandwidth per switch."
+
+[[equations.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_scaleout_oversubscription"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "rho_rack_so"
+rhs = "BW_rack_down/BW_rack_up"
+eval_mode = "scalar"
+check_units = true
+description = "Rack scale-out oversubscription is downlink capacity divided by uplink capacity."
+
+[[equations.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_scaleout_bisection_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_rack_so_bisect"
+rhs = "Min(BW_NIC_rack, BW_rack_down, BW_rack_up)"
+eval_mode = "scalar"
+check_units = true
+description = "Rack off-rack scale-out bisection is the minimum of node injection, ToR downlink, and ToR uplink capacity."
+
+[[equations.references]]
+citation = "Rack scale-out bandwidth is bounded separately by node NIC injection, top-of-rack downlink capacity, and top-of-rack uplink capacity; the usable off-rack bisection is the minimum of those physical limits."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_rack_W"
+rhs = "N_node_rack*P_node"
+eval_mode = "scalar"
+check_units = true
+description = "Rack IT power equals nodes per rack times node power."
+
+[[equations.references]]
+citation = "Rack aggregate compute, memory, local-storage, and power quantities are linear rollups of homogeneous node-level capacities for one rack."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_gpus_per_power_domain"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_GPU_pd"
+rhs = "N_G_node*N_node_pd"
+eval_mode = "scalar"
+check_units = true
+description = "GPUs lost in one shared rack power-domain failure equal GPUs per node times nodes served by that power domain."
+
+[[equations.references]]
+citation = "Rack reliability planning treats shared rack or row power equipment as a failure domain that can remove multiple nodes at once."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_flops_per_intra_byte"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_rack_intra"
+rhs = "F_rack_pl/BW_NVL_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack compute to NVLink-rack balance equals rack power-limited FLOPs divided by aggregate intra-rack fabric bandwidth."
+
+[[equations.references]]
+citation = "Rack compute-to-fabric balance compares power-limited rack FLOPs against the aggregate intra-rack fabric bisection bandwidth."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_n_nodes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_node_site"
+rhs = "N_node_rack*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site nodes equal racks times nodes per rack."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_n_gpus"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_GPU_clust"
+rhs = "N_GPU_rack*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site GPUs equal racks times GPUs per rack."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_peak_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_clust"
+rhs = "F_rack*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site peak FLOPs equal racks times rack peak FLOPs."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_peak_flops_power_limited"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_clust_pl"
+rhs = "F_rack_pl*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site power-limited peak FLOPs equal racks times rack power-limited peak FLOPs."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_power_it"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_IT"
+rhs = "N_rack*P_rack_W"
+eval_mode = "scalar"
+check_units = true
+description = "Site IT power equals racks times rack IT power."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_hbm_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_site"
+rhs = "B_HBM_rack*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site HBM capacity equals racks times rack HBM capacity."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_hbm_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_site"
+rhs = "BW_HBM_rack*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site HBM bandwidth equals racks times rack HBM bandwidth."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_local_ssd_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_SSD_site"
+rhs = "B_SSD_rack*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site local SSD capacity equals racks times rack local SSD capacity."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_local_ssd_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SSD_site"
+rhs = "BW_SSD_rack*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site local SSD bandwidth equals racks times rack local SSD bandwidth."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_nic_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NIC_site"
+rhs = "BW_rack_so_bisect*N_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Site scale-out bandwidth equals racks times rack off-rack bisection bandwidth."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_total_power_est"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_site_est"
+rhs = "P_IT*k_site_pow"
+eval_mode = "scalar"
+check_units = true
+description = "Planning-stage total site power equals IT power times a coarse overhead multiplier."
+
+[[equations.references]]
+citation = "Planning-stage site power applies a coarse facility overhead multiplier to IT power before the detailed thermal and facility model is attached."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_flops_per_scaleout_byte"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "AI_site_fabric"
+rhs = "F_clust_pl/BW_NIC_site"
+eval_mode = "scalar"
+check_units = true
+description = "Site compute to scale-out balance equals site power-limited FLOPs divided by aggregate bisection-aware scale-out bandwidth."
+
+[[equations.references]]
+citation = "Site aggregate compute, memory, local-storage, bandwidth, and IT-power quantities are rack-level rollups under a uniform-rack planning model."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.job_start_delay"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_start_delay"
+rhs = "T_alloc + T_prov + T_queue"
+eval_mode = "scalar"
+check_units = true
+description = "Job start delay equals queue wait plus scheduler allocation plus provisioning time."
+
+[[equations.references]]
+citation = "Scheduler start delay is decomposed into queue wait, allocation, and provisioning terms before first useful training work begins."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.hs_n_gpus"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_GPU_hs"
+rhs = "N_DC*N_GPU_clust"
+eval_mode = "scalar"
+check_units = true
+description = "Hyperscaler GPUs equal sites times GPUs per site under a uniform-site planning assumption."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.hs_peak_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_hs"
+rhs = "F_clust*N_DC"
+eval_mode = "scalar"
+check_units = true
+description = "Hyperscaler peak FLOPs equal sites times site peak FLOPs under a uniform-site planning assumption."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.hs_total_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_hs_tot"
+rhs = "N_DC*P_site_est"
+eval_mode = "scalar"
+check_units = true
+description = "Hyperscaler total electrical load is estimated as sites times estimated site power."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.hs_hbm_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_hs"
+rhs = "B_HBM_site*N_DC"
+eval_mode = "scalar"
+check_units = true
+description = "Hyperscaler HBM capacity equals sites times site HBM capacity."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.hs_local_ssd_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_SSD_hs"
+rhs = "B_SSD_site*N_DC"
+eval_mode = "scalar"
+check_units = true
+description = "Hyperscaler local SSD capacity equals sites times site local SSD capacity."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.scale_across_bw_per_site"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SA_site"
+rhs = "BW_WAN_link*N_WAN_site*eta_SA"
+eval_mode = "scalar"
+check_units = true
+description = "Per-site scale-across bandwidth equals link count times per-link bandwidth times transport efficiency."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.scale_across_bw_per_gpu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SA"
+rhs = "BW_SA_site/N_GPU_clust"
+eval_mode = "scalar"
+check_units = true
+description = "Per-GPU inter-site bandwidth equals per-site WAN bandwidth divided by GPUs sharing it."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.scale_across_transfer_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_SA_msg"
+rhs = "L_SA + B_SA_msg/BW_SA_site"
+eval_mode = "scalar"
+check_units = true
+description = "A first-order inter-site transfer time equals path latency plus bytes divided by sustained per-site WAN bandwidth."
+
+[[equations.references]]
+citation = "Scale-across WAN capacity is modeled from per-site long-haul link count, per-link payload bandwidth, transport efficiency, message size, and one-way latency."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.storage_stream_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_stream_eff"
+rhs = "BW_SSD_site*eta_loader"
+eval_mode = "scalar"
+check_units = true
+description = "Effective storage-path bandwidth equals local-storage bandwidth times the end-to-end input-pipeline efficiency."
+
+[[equations.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.max_sample_rate_from_storage"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "R_sample_max"
+rhs = "BW_stream_eff/B_sample"
+eval_mode = "scalar"
+check_units = true
+description = "Maximum sample rate equals sustained storage-path bandwidth divided by bytes consumed per sample."
+
+[[equations.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.data_pipeline_utilization"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "u_loader"
+rhs = "R_sample_req/R_sample_max"
+eval_mode = "scalar"
+check_units = true
+description = "Data-pipeline utilization equals required sample rate divided by maximum sample rate from storage."
+
+[[equations.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.data_stall_fraction_est"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "f_stall_data"
+rhs = "Max(0, -R_sample_max/R_sample_req + 1)"
+eval_mode = "scalar"
+check_units = true
+description = "A coarse lower bound on data stalls is zero when storage keeps up, otherwise the fractional shortfall in sample rate."
+
+[[equations.references]]
+citation = "Storage-path ingest is modeled from bytes consumed per sample, sustained local-storage bandwidth, loader efficiency, demanded sample rate, and the resulting capacity shortfall."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.node_failure_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "lambda_node"
+rhs = "1/MTBF_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node failure hazard rate is the reciprocal of node MTBF under an exponential-failure approximation."
+
+[[equations.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.rack_infra_failure_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "lambda_rack_inf"
+rhs = "1/MTBF_tor + 1/MTBF_rack_pwr"
+eval_mode = "scalar"
+check_units = true
+description = "Rack infrastructure failure rate sums top-of-rack switch and shared power-domain hazards."
+
+[[equations.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_failure_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "lambda_site"
+rhs = "N_node_site*lambda_node + N_rack*lambda_rack_inf + 1/MTBF_site_fab"
+eval_mode = "scalar"
+check_units = true
+description = "Site interruption rate is the sum of node hazards, rack shared-infrastructure hazards, and one site-domain hazard term."
+
+[[equations.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.site_mtbf"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "MTBF_site"
+rhs = "1/lambda_site"
+eval_mode = "scalar"
+check_units = true
+description = "Site MTBF is the reciprocal of the aggregate interruption hazard rate."
+
+[[equations.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.gpus_per_fabric_domain"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_GPU_fd"
+rhs = "N_GPU_rack*N_rack_fd"
+eval_mode = "scalar"
+check_units = true
+description = "GPUs per fabric domain equal racks covered by that domain times GPUs per rack."
+
+[[equations.references]]
+citation = "Cluster reliability planning separates node hazards, rack shared infrastructure hazards, site-fabric hazards, and correlated failure domains before aggregating interruption risk."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.checkpoint_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_ckpt"
+rhs = "B_ckpt/BW_ckpt"
+eval_mode = "scalar"
+check_units = true
+description = "Checkpoint time equals checkpoint bytes divided by sustained checkpoint write bandwidth."
+
+[[equations.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.optimal_checkpoint_interval"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_ckpt_opt"
+rhs = "sqrt(2)*sqrt(MTBF_site*T_ckpt)"
+eval_mode = "scalar"
+check_units = true
+description = "Young's classic checkpoint interval is the square root of twice the product of checkpoint time and MTBF."
+
+[[equations.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.checkpoint_overhead_fraction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "f_ckpt"
+rhs = "T_ckpt/T_ckpt_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Checkpoint overhead fraction equals checkpoint time divided by checkpoint interval."
+
+[[equations.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.lost_work_fraction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "f_lost"
+rhs = "T_ckpt_opt/(2*MTBF_site)"
+eval_mode = "scalar"
+check_units = true
+description = "Expected lost-work fraction under periodic checkpointing is half the interval divided by MTBF."
+
+[[equations.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.recovery_overhead_fraction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "f_rec"
+rhs = "MTTR_site/MTBF_site"
+eval_mode = "scalar"
+check_units = true
+description = "Recovery overhead fraction equals mean time to recover divided by site MTBF."
+
+[[equations.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"
+
+[[equations]]
+name = "cluster.eq.availability_from_reliability"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_rel"
+rhs = "-f_ckpt - f_lost - f_rec + 1"
+eval_mode = "scalar"
+check_units = true
+description = "A first-order reliability availability estimate subtracts checkpoint, lost-work, and recovery overhead fractions from one."
+
+[[equations.references]]
+citation = "Checkpoint reliability overhead follows a Young-style periodic checkpoint model: checkpoint write time, MTBF, lost work, recovery time, and the resulting availability fraction."
+kind = "model"

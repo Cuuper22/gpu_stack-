@@ -10,10 +10,6 @@ Subcommands:
   stats              Print Registry.stats() and the coverage report.
   audit              Print graph-integrity and metadata audit signals.
   root-debt          Rank unresolved root inputs by downstream blast radius.
-  experiment-protocol
-                     Print a preregistered research protocol.
-  experiment-run     Execute a virtual research experiment from an explicit
-                     scenario artifact.
   verify             Run a compact local verification profile.
   estimate           Estimate training time, energy and cost (the calculator);
                      `--explain` shows what each number is made of.
@@ -55,7 +51,6 @@ from gpu_stack.cli_scenario import (
     cmd_scenario_report,
 )
 from gpu_stack.cli_export_graph import cmd_export_graph
-from gpu_stack.cli_research import cmd_experiment_protocol, cmd_experiment_run
 from gpu_stack.cli_verify import (
     VERIFY_TIMEOUT_RETURN_CODE,  # noqa: F401  (imported by tests)
     VerifyGate,  # noqa: F401  (imported by tests)
@@ -87,8 +82,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="return nonzero on cycles, collapsed equations, raw symbols, or topo failure",
     )
     p_audit.add_argument(
+        "--check-units", action="store_true",
+        help="verify dimensional consistency and 8x bit/byte scale rules across all equations",
+    )
+    p_audit.add_argument(
         "--large-file-threshold", type=int, default=700,
-        help="line-count threshold for reporting oversized scope files",
+        help="line-count threshold for reporting oversized project files",
     )
     p_audit.set_defaults(func=cmd_audit)
 
@@ -115,100 +114,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--json", action="store_true", help="print root-debt data as JSON"
     )
     p_roots.set_defaults(func=cmd_root_debt)
-
-    p_experiment_protocol = subparsers.add_parser(
-        "experiment-protocol",
-        help="print a preregistered research protocol and falsifiers",
-    )
-    p_experiment_protocol.add_argument(
-        "experiment",
-        choices=(
-            "E001",
-            "E001-RECOVERY-V2",
-            "E002",
-        ),
-        help="experiment identifier",
-    )
-    p_experiment_protocol.add_argument(
-        "--json",
-        action="store_true",
-        help="emit the protocol and canonical hash as structured JSON",
-    )
-    p_experiment_protocol.set_defaults(func=cmd_experiment_protocol)
-
-    p_experiment_run = subparsers.add_parser(
-        "experiment-run",
-        help="execute a virtual or measured experiment from an explicit scenario artifact",
-    )
-    p_experiment_run.add_argument(
-        "experiment",
-        choices=(
-            "E001",
-            "E001-RECOVERY-V2",
-            "E001-LC1",
-            "E001-LC2",
-            "E001-LC3",
-            "E001-SC1",
-            "E002-PW1",
-            "E002-PW2",
-            "E002-PW3",
-        ),
-        help="experiment identifier",
-    )
-    p_experiment_run.add_argument(
-        "--scenario",
-        required=True,
-        metavar="PATH",
-        help="path to the machine-readable experiment scenario",
-    )
-    p_experiment_run.add_argument(
-        "--output",
-        "-o",
-        default="-",
-        metavar="PATH",
-        help="result artifact path; defaults to stdout (use - for stdout)",
-    )
-    p_experiment_run.add_argument(
-        "--observatory-output",
-        metavar="PATH",
-        help="also write the evidence-preserving causal-observatory projection",
-    )
-    p_experiment_run.add_argument(
-        "--dataset",
-        metavar="PATH",
-        help=(
-            "local source dataset shard for a measured experiment; required by "
-            "E001-LC1, E001-LC2, E001-LC3, E001-SC1, E002-PW1, E002-PW2, and E002-PW3 "
-            "and is never "
-            "copied into the repository"
-        ),
-    )
-    p_experiment_run.add_argument(
-        "--telemetry-config",
-        metavar="PATH",
-        help=(
-            "physical sensor bindings for E002-PW3; contains endpoint and "
-            "environment-variable names but no credentials"
-        ),
-    )
-    p_experiment_run.add_argument(
-        "--raw-output-dir",
-        metavar="PATH",
-        help=(
-            "directory for chunked E002-PW3 GPU, rack, storage, cooling, and "
-            "event traces; defaults beside the result artifact"
-        ),
-    )
-    p_experiment_run.add_argument(
-        "--observation",
-        action="append",
-        metavar="PATH",
-        help=(
-            "observation JSON to embed in the observatory artifact; repeat for "
-            "multiple. E001 defaults to the packaged literature observations"
-        ),
-    )
-    p_experiment_run.set_defaults(func=cmd_experiment_run)
 
     p_verify = subparsers.add_parser(
         "verify",

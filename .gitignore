@@ -26,10 +26,20 @@ htmlcov/
 *.swp
 .DS_Store
 
-# Local agent worktrees
+# Local agent worktrees and metadata
 .worktrees/
+.agents/
 
 # Virtualenvs
 .venv/
 venv/
 env/
+
+# Rust, WASM, and Node build artifacts
+target/
+node_modules/
+site/dist/
+site/src/wasm/pkg/
+crates/**/pkg/
+crates/**/pkg/*.wasm
+

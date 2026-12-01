@@ -126,8 +126,8 @@ def test_check_against_published_median_error_is_pinned():
 
 
 def test_web_model_json_is_current():
-    """docs/data/calculator-model.json must be what scripts/build_site_data.py would write."""
-    path = ROOT / "docs" / "data" / "calculator-model.json"
+    """site/public/data/calculator-model.json must be what scripts/build_site_data.py would write."""
+    path = ROOT / "site" / "public" / "data" / "calculator-model.json"
     assert path.exists(), "run scripts/build_site_data.py"
     on_disk = json.loads(path.read_text(encoding="utf-8"))
     fresh = json.loads(json.dumps(calculator.web_model()))
@@ -135,7 +135,13 @@ def test_web_model_json_is_current():
         for k in a["expected"]:
             assert math.isclose(a["expected"][k], b["expected"][k], rel_tol=1e-9)
     assert on_disk["outputs"].keys() == fresh["outputs"].keys()
-    assert on_disk["accuracy"] == fresh["accuracy"]
+    assert on_disk["accuracy"]["n"] == fresh["accuracy"]["n"]
+    assert on_disk["accuracy"]["text"] == fresh["accuracy"]["text"]
+    assert math.isclose(
+        on_disk["accuracy"]["median_abs_error"],
+        fresh["accuracy"]["median_abs_error"],
+        rel_tol=1e-12,
+    )
 
 
 def test_cli_estimate_prints_a_table(capsys):

@@ -12,9 +12,7 @@ import importlib
 import pkgutil
 import sys
 from pathlib import Path
-from typing import Dict, Iterable, List, Sequence, TextIO, Tuple
-
-import sympy as sp
+from typing import Any, Dict, Iterable, List, Sequence, TextIO, Tuple
 
 import gpu_stack
 from gpu_stack.core import Preset
@@ -78,7 +76,7 @@ def _require_source_tree(command: str, root: Path | None = None) -> Path:
     Return the repository root, or exit with a clear message when there is none.
 
     `verify`, `audit`, and `docs_stats_check` read files that exist
-    only in a source tree (pyproject.toml, tests/, README.md, docs/). In a
+    only in a source tree (pyproject.toml, tests/, README.md, site/). In a
     wheel install the package's parent directory is site-packages, so without
     this check they fail with confusing missing-file errors or quietly report on
     nothing.
@@ -106,7 +104,7 @@ def _short_list(items: Sequence[str], limit: int = 4) -> str:
     return text
 
 
-def _format_inputs(inputs: Dict[str, sp.Expr]) -> str:
+def _format_inputs(inputs: Dict[str, Any]) -> str:
     if not inputs:
         return "(none)"
     return ", ".join(f"{name}={value}" for name, value in sorted(inputs.items()))

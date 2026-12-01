@@ -1,0 +1,1826 @@
+# Domain specification: optimizer (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "optimizer"
+scope = "optimizer"
+tier = "core"
+description = "AdamW, Muon, SGD-family optimizers, schedules, EMA, and optimizer-state memory."
+
+[[variables]]
+name = "opt.grad"
+symbol = "g_opt"
+units = "grad"
+description = "Gradient at step t."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "First-order optimizer bookkeeping treats parameters, gradients, moments, learning-rate coefficients, and signed update directions as dimensionless tensor values; storage state is tracked separately in bytes."
+kind = "model"
+
+[[variables]]
+name = "opt.lr"
+symbol = "eta_opt"
+units = "dimensionless"
+description = "Selected learning rate used by the optimizer update."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "First-order optimizer bookkeeping treats parameters, gradients, moments, learning-rate coefficients, and signed update directions as dimensionless tensor values; storage state is tracked separately in bytes."
+kind = "model"
+
+[[variables]]
+name = "opt.weight_decay"
+symbol = "lambda_wd_opt"
+units = "dimensionless"
+description = "Weight-decay coefficient."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Loshchilov and Hutter, Decoupled Weight Decay Regularization, ICLR 2019."
+kind = "paper"
+year = 2019
+
+[[variables]]
+name = "opt.param"
+symbol = "theta_opt"
+units = "param"
+description = "Parameter value at step t."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "First-order optimizer bookkeeping treats parameters, gradients, moments, learning-rate coefficients, and signed update directions as dimensionless tensor values; storage state is tracked separately in bytes."
+kind = "model"
+
+[[variables]]
+name = "opt.param_next"
+symbol = "theta_next_opt"
+units = "param"
+description = "Parameter value at step t + 1 under the selected optimizer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "First-order optimizer bookkeeping treats parameters, gradients, moments, learning-rate coefficients, and signed update directions as dimensionless tensor values; storage state is tracked separately in bytes."
+kind = "model"
+
+[[variables]]
+name = "opt.step_index"
+symbol = "t_opt"
+units = "step"
+description = "Optimizer step index, starting at one."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "First-order optimizer bookkeeping treats parameters, gradients, moments, learning-rate coefficients, and signed update directions as dimensionless tensor values; storage state is tracked separately in bytes."
+kind = "model"
+
+[[variables]]
+name = "opt.bytes_per_param"
+symbol = "B_opt_state_opt"
+units = "byte/param"
+description = "Bytes per optimizer-state value."
+kind = "DERIVED"
+sp_units = "byte"
+default_variant = "fp32"
+
+[[variables.references]]
+citation = "First-order optimizer bookkeeping treats parameters, gradients, moments, learning-rate coefficients, and signed update directions as dimensionless tensor values; storage state is tracked separately in bytes."
+kind = "model"
+
+[[variables]]
+name = "opt.adam.m"
+symbol = "m_adam_opt"
+units = "moment"
+description = "AdamW first-moment estimate."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.v"
+symbol = "v_adam_opt"
+units = "moment"
+description = "AdamW second-moment estimate."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.m_prev"
+symbol = "m_prev_adam_opt"
+units = "moment"
+description = "Previous AdamW first moment."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.v_prev"
+symbol = "v_prev_adam_opt"
+units = "moment"
+description = "Previous AdamW second moment."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.beta1"
+symbol = "beta1_adam_opt"
+units = "dimensionless"
+description = "EMA coefficient for AdamW first moment."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.beta2"
+symbol = "beta2_adam_opt"
+units = "dimensionless"
+description = "EMA coefficient for AdamW second moment."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.eps"
+symbol = "eps_adam_opt"
+units = "dimensionless"
+description = "Numerical stability epsilon in AdamW."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.m_hat"
+symbol = "mhat_adam_opt"
+units = "moment"
+description = "Bias-corrected AdamW first moment."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.adam.v_hat"
+symbol = "vhat_adam_opt"
+units = "moment"
+description = "Bias-corrected AdamW second moment."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[variables]]
+name = "opt.sgd.velocity_prev"
+symbol = "v_prev_sgd_opt"
+units = "moment"
+description = "Previous SGD momentum buffer."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[variables]]
+name = "opt.sgd.velocity"
+symbol = "v_sgd_opt"
+units = "moment"
+description = "Current SGD momentum buffer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[variables]]
+name = "opt.sgd.momentum"
+symbol = "mu_sgd_opt"
+units = "dimensionless"
+description = "Momentum coefficient for SGD."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[variables]]
+name = "opt.sgd.theta_next"
+symbol = "theta_next_sgd_opt"
+units = "param"
+description = "Parameter after an SGD-with-momentum update."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[variables]]
+name = "opt.sgd.theta_next_nesterov"
+symbol = "theta_next_nest_opt"
+units = "param"
+description = "Parameter after a Nesterov update."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[variables]]
+name = "opt.rmsprop.avg_prev"
+symbol = "v_prev_rms_opt"
+units = "moment"
+description = "Previous RMSProp second-moment accumulator."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tieleman and Hinton, RMSProp, Neural Networks for Machine Learning lecture notes, 2012."
+kind = "memo"
+year = 2012
+
+[[variables]]
+name = "opt.rmsprop.avg"
+symbol = "v_rms_opt"
+units = "moment"
+description = "Current RMSProp second-moment accumulator."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tieleman and Hinton, RMSProp, Neural Networks for Machine Learning lecture notes, 2012."
+kind = "memo"
+year = 2012
+
+[[variables]]
+name = "opt.rmsprop.beta"
+symbol = "beta_rms_opt"
+units = "dimensionless"
+description = "RMSProp averaging coefficient."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tieleman and Hinton, RMSProp, Neural Networks for Machine Learning lecture notes, 2012."
+kind = "memo"
+year = 2012
+
+[[variables]]
+name = "opt.rmsprop.eps"
+symbol = "eps_rms_opt"
+units = "dimensionless"
+description = "RMSProp denominator epsilon."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tieleman and Hinton, RMSProp, Neural Networks for Machine Learning lecture notes, 2012."
+kind = "memo"
+year = 2012
+
+[[variables]]
+name = "opt.rmsprop.theta_next"
+symbol = "theta_next_rms_opt"
+units = "param"
+description = "Parameter after an RMSProp update."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tieleman and Hinton, RMSProp, Neural Networks for Machine Learning lecture notes, 2012."
+kind = "memo"
+year = 2012
+
+[[variables]]
+name = "opt.lamb.weight_norm"
+symbol = "n_w_lamb_opt"
+units = "value"
+description = "Layer weight norm used by LAMB."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "You et al., Large Batch Optimization for Deep Learning: Training BERT in 76 minutes, ICLR 2020."
+kind = "paper"
+year = 2020
+
+[[variables]]
+name = "opt.lamb.update_norm"
+symbol = "n_u_lamb_opt"
+units = "value"
+description = "Norm of the Adam-like update inside LAMB."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "You et al., Large Batch Optimization for Deep Learning: Training BERT in 76 minutes, ICLR 2020."
+kind = "paper"
+year = 2020
+
+[[variables]]
+name = "opt.lamb.trust_ratio"
+symbol = "r_trust_lamb_opt"
+units = "dimensionless"
+description = "LAMB trust ratio."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "You et al., Large Batch Optimization for Deep Learning: Training BERT in 76 minutes, ICLR 2020."
+kind = "paper"
+year = 2020
+
+[[variables]]
+name = "opt.lamb.theta_next"
+symbol = "theta_next_lamb_opt"
+units = "param"
+description = "Parameter after a LAMB update."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "You et al., Large Batch Optimization for Deep Learning: Training BERT in 76 minutes, ICLR 2020."
+kind = "paper"
+year = 2020
+
+[[variables]]
+name = "opt.lion.m_prev"
+symbol = "m_prev_lion_opt"
+units = "moment"
+description = "Previous Lion momentum-like buffer."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "opt.lion.m"
+symbol = "m_lion_opt"
+units = "moment"
+description = "Current Lion momentum-like buffer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "opt.lion.beta1"
+symbol = "beta1_lion_opt"
+units = "dimensionless"
+description = "Lion coefficient for the signed update direction."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "opt.lion.beta2"
+symbol = "beta2_lion_opt"
+units = "dimensionless"
+description = "Lion coefficient for the momentum buffer update."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "opt.lion.direction"
+symbol = "d_lion_opt"
+units = "dimensionless"
+description = "Signed Lion update direction."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "opt.lion.theta_next"
+symbol = "theta_next_lion_opt"
+units = "param"
+description = "Parameter after a Lion update."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "opt.ema.decay"
+symbol = "beta_ema_opt"
+units = "dimensionless"
+description = "Exponential-moving-average decay for deployment weights."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer EMA deployment weights are modeled as a standard exponential moving average over post-update parameters."
+kind = "model"
+
+[[variables]]
+name = "opt.ema.prev"
+symbol = "theta_ema_prev_opt"
+units = "param"
+description = "Previous EMA weights."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer EMA deployment weights are modeled as a standard exponential moving average over post-update parameters."
+kind = "model"
+
+[[variables]]
+name = "opt.ema.theta"
+symbol = "theta_ema_opt"
+units = "param"
+description = "Current EMA weights."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer EMA deployment weights are modeled as a standard exponential moving average over post-update parameters."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.X"
+symbol = "X_muon_opt"
+units = "matrix"
+description = "Orthogonalized Muon update after Newton-Schulz iteration."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_coeffs"
+symbol = "c_ns_opt"
+units = "triple"
+description = "Opaque convenience handle for the Newton-Schulz coefficient triple. Retained for compatibility."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_coeff_a"
+symbol = "a_ns_opt"
+units = "dimensionless"
+description = "Linear coefficient in the Newton-Schulz polynomial map."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_coeff_b"
+symbol = "b_ns_opt"
+units = "dimensionless"
+description = "Cubic coefficient in the Newton-Schulz polynomial map."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_coeff_c"
+symbol = "c_ns_poly_opt"
+units = "dimensionless"
+description = "Quintic coefficient in the Newton-Schulz polynomial map."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_iterations"
+symbol = "N_ns_iter_opt"
+units = "iterations"
+description = "Iteration count used by the Muon Newton-Schulz inner loop."
+kind = "DERIVED"
+sp_units = "1"
+nonnegative = true
+integer = true
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_input"
+symbol = "X_ns_in_opt"
+units = "matrix"
+description = "Input matrix to the Newton-Schulz orthogonalization map."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_residual"
+symbol = "r_ns_opt"
+units = "dimensionless"
+description = "Residual measuring how close X^T X is to identity after orthogonalization."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.ns_tol"
+symbol = "eps_ns_opt"
+units = "dimensionless"
+description = "Tolerance for the Newton-Schulz residual."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[variables.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[variables]]
+name = "opt.muon.beta"
+symbol = "beta_muon_opt"
+units = "dimensionless"
+description = "Muon momentum coefficient."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Jordan et al., Muon, 2024.", kind = "paper", year = 2024 },
+]
+
+[[variables]]
+name = "opt.muon.m_prev"
+symbol = "m_prev_muon_opt"
+units = "moment"
+description = "Previous Muon momentum."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Jordan et al., Muon, 2024.", kind = "paper", year = 2024 },
+]
+
+[[variables]]
+name = "opt.muon.m"
+symbol = "m_muon_opt"
+units = "moment"
+description = "Current Muon momentum."
+kind = "DERIVED"
+sp_units = "1"
+references = [
+    { citation = "Jordan et al., Muon, 2024.", kind = "paper", year = 2024 },
+]
+
+[[variables]]
+name = "opt.muon.update"
+symbol = "u_muon_opt"
+units = "moment"
+description = "Muon update after orthogonalization."
+kind = "DERIVED"
+sp_units = "1"
+references = [
+    { citation = "Jordan et al., Muon, 2024.", kind = "paper", year = 2024 },
+]
+
+[[variables]]
+name = "opt.muonclip.max_logit"
+symbol = "L_max_opt"
+units = "value"
+description = "Maximum observed attention-logit magnitude from the previous step."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[variables]]
+name = "opt.muonclip.threshold"
+symbol = "tau_clip_opt"
+units = "value"
+description = "Target upper bound on attention logits."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[variables]]
+name = "opt.muonclip.factor"
+symbol = "alpha_qk_opt"
+units = "dimensionless"
+description = "Rescaling factor applied to Q and K projections."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[variables]]
+name = "opt.grad_norm"
+symbol = "g_norm_opt"
+units = "grad"
+description = "Global gradient norm."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[variables]]
+name = "opt.clip_norm"
+symbol = "g_clip_opt"
+units = "grad"
+description = "Gradient-clipping threshold."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[variables]]
+name = "opt.grad_clipped"
+symbol = "g_clipped_opt"
+units = "grad"
+description = "Gradient after global-norm clipping."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[variables]]
+name = "opt.shampoo.rows"
+symbol = "N_shampoo_row_opt"
+units = "dim"
+description = "Row dimension of a Shampoo preconditioner block."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Shampoo-style second-order optimizers store per-block row and column preconditioner state, with distributed variants sharding that state."
+kind = "model"
+
+[[variables]]
+name = "opt.shampoo.cols"
+symbol = "N_shampoo_col_opt"
+units = "dim"
+description = "Column dimension of a Shampoo preconditioner block."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Shampoo-style second-order optimizers store per-block row and column preconditioner state, with distributed variants sharding that state."
+kind = "model"
+
+[[variables]]
+name = "opt.shampoo.state_bytes"
+symbol = "M_shampoo_opt"
+units = "byte"
+description = "Memory footprint of one full Shampoo preconditioner pair."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Shampoo-style second-order optimizers store per-block row and column preconditioner state, with distributed variants sharding that state."
+kind = "model"
+
+[[variables]]
+name = "opt.shampoo.shard_degree"
+symbol = "d_shampoo_opt"
+units = "degree"
+description = "Sharding degree for distributed Shampoo state."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer-state memory accounting tracks byte-valued per-rank state after sharding dimensionless parameter counts and shard degrees."
+kind = "model"
+
+[[variables]]
+name = "opt.shampoo.state_bytes_distributed"
+symbol = "M_shampoo_dist_opt"
+units = "byte"
+description = "Per-rank Shampoo state after sharding."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Optimizer-state memory accounting tracks byte-valued per-rank state after sharding dimensionless parameter counts and shard degrees."
+kind = "model"
+
+[[variables]]
+name = "opt.state_mult"
+symbol = "k_opt_state_opt"
+units = "multiplier"
+description = "Optimizer-state tensors per parameter in the selected optimizer."
+kind = "DERIVED"
+sp_units = "1"
+default_variant = "adamw"
+
+[[variables.references]]
+citation = "Optimizer-state memory accounting tracks byte-valued per-rank state after sharding dimensionless parameter counts and shard degrees."
+kind = "model"
+
+[[variables]]
+name = "opt.state.bytes"
+symbol = "M_opt_state_opt"
+units = "byte"
+description = "Total optimizer-state memory footprint."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Optimizer-state memory accounting tracks byte-valued per-rank state after sharding dimensionless parameter counts and shard degrees."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.lr_base"
+symbol = "eta_base_opt"
+units = "dimensionless"
+description = "Base learning rate before schedule multipliers."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.warmup_steps"
+symbol = "N_warm_opt"
+units = "steps"
+description = "Warmup steps."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.total_steps"
+symbol = "N_sched_total_opt"
+units = "steps"
+description = "Total scheduled steps."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+integer = true
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.wsd_stable_steps"
+symbol = "N_wsd_stable_opt"
+units = "steps"
+description = "Stable plateau steps in a warmup-stable-decay schedule."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+integer = true
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.lr_warmup"
+symbol = "eta_warm_opt"
+units = "dimensionless"
+description = "Learning rate under linear warmup."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.lr_cosine"
+symbol = "eta_cos_opt"
+units = "dimensionless"
+description = "Learning rate under warmup followed by cosine decay."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.lr_inv_sqrt"
+symbol = "eta_isqrt_opt"
+units = "dimensionless"
+description = "Learning rate under inverse-square-root decay."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.schedule.lr_wsd"
+symbol = "eta_wsd_opt"
+units = "dimensionless"
+description = "Learning rate under warmup-stable-decay."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.growth_interval"
+symbol = "N_ls_growth_opt"
+units = "steps"
+description = "Stable steps required before increasing the loss scale."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.loss_unscaled"
+symbol = "L_unscaled_opt"
+units = "value"
+description = "Original loss before scaling."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.loss_scaled"
+symbol = "L_scaled_opt"
+units = "value"
+description = "Scaled loss."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.scale"
+symbol = "S_loss_opt"
+units = "dimensionless"
+description = "Current loss scale."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.grad_scaled"
+symbol = "g_scaled_opt"
+units = "grad"
+description = "Gradient observed in the scaled-loss backward pass."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.grad_unscaled"
+symbol = "g_unscaled_opt"
+units = "grad"
+description = "Gradient after dividing by the loss scale."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.overflow_count"
+symbol = "N_overflow_opt"
+units = "events"
+description = "Gradient overflow events seen at the current step."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.stable_steps_since_overflow"
+symbol = "N_stable_ls_opt"
+units = "steps"
+description = "Consecutive stable steps since the last overflow."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.growth_factor"
+symbol = "r_ls_growth_opt"
+units = "dimensionless"
+description = "Multiplicative growth factor for dynamic loss scaling."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[variables]]
+name = "opt.loss_scale.scale_next"
+symbol = "S_loss_next_opt"
+units = "dimensionless"
+description = "Loss scale chosen for the next step."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.adam_m"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_adam_opt"
+rhs = "beta1_adam_opt*m_prev_adam_opt + g_opt*(1 - beta1_adam_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "AdamW first-moment update."
+
+[[equations.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[equations]]
+name = "opt.eq.adam_v"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_adam_opt"
+rhs = "beta2_adam_opt*v_prev_adam_opt + g_opt**2*(1 - beta2_adam_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "AdamW second-moment update."
+
+[[equations.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[equations]]
+name = "opt.eq.adam_m_hat"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "mhat_adam_opt"
+rhs = "m_adam_opt/(1 - beta1_adam_opt**t_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "Bias correction for the first moment."
+
+[[equations.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[equations]]
+name = "opt.eq.adam_v_hat"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "vhat_adam_opt"
+rhs = "v_adam_opt/(1 - beta2_adam_opt**t_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "Bias correction for the second moment."
+
+[[equations.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[equations]]
+name = "opt.eq.adam_step"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "theta_next_opt"
+rhs = "-eta_opt*(lambda_wd_opt*theta_opt + mhat_adam_opt/(eps_adam_opt + sqrt(vhat_adam_opt))) + theta_opt"
+eval_mode = "scalar"
+check_units = true
+description = "AdamW subtracts the adaptive update and decoupled weight decay."
+variant = "adamw"
+
+[[equations.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[equations.references]]
+citation = "Loshchilov and Hutter, Decoupled Weight Decay Regularization, ICLR 2019."
+kind = "paper"
+year = 2019
+
+[[equations]]
+name = "opt.eq.sgd_velocity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_sgd_opt"
+rhs = "g_opt + mu_sgd_opt*v_prev_sgd_opt"
+eval_mode = "scalar"
+check_units = true
+description = "SGD with momentum updates its velocity buffer by adding the new gradient to the decayed previous buffer."
+
+[[equations.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.sgd_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_next_sgd_opt"
+rhs = "-eta_opt*v_sgd_opt + theta_opt"
+eval_mode = "scalar"
+check_units = true
+description = "SGD with momentum subtracts the velocity buffer scaled by the learning rate."
+
+[[equations.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.nesterov_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_next_nest_opt"
+rhs = "-eta_opt*(g_opt + mu_sgd_opt*v_sgd_opt) + theta_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Nesterov evaluates the gradient at a look-ahead point by adding a momentum correction to the immediate gradient."
+
+[[equations.references]]
+citation = "SGD momentum and Nesterov updates are represented as first-moment velocity-buffer recurrences over optimizer steps."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.rmsprop_avg"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_rms_opt"
+rhs = "beta_rms_opt*v_prev_rms_opt + g_opt**2*(1 - beta_rms_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "RMSProp tracks an EMA of squared gradients."
+
+[[equations.references]]
+citation = "Tieleman and Hinton, RMSProp, Neural Networks for Machine Learning lecture notes, 2012."
+kind = "memo"
+year = 2012
+
+[[equations]]
+name = "opt.eq.rmsprop_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_next_rms_opt"
+rhs = "-eta_opt*g_opt/(eps_rms_opt + sqrt(v_rms_opt)) + theta_opt"
+eval_mode = "scalar"
+check_units = true
+description = "RMSProp rescales the gradient by the square root of its running second moment."
+
+[[equations.references]]
+citation = "Tieleman and Hinton, RMSProp, Neural Networks for Machine Learning lecture notes, 2012."
+kind = "memo"
+year = 2012
+
+[[equations]]
+name = "opt.eq.lamb_trust_ratio"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_trust_lamb_opt"
+rhs = "n_w_lamb_opt/n_u_lamb_opt"
+eval_mode = "scalar"
+check_units = true
+description = "LAMB uses the ratio of weight norm to update norm to set a layer-wise trust ratio."
+
+[[equations.references]]
+citation = "You et al., Large Batch Optimization for Deep Learning: Training BERT in 76 minutes, ICLR 2020."
+kind = "paper"
+year = 2020
+
+[[equations]]
+name = "opt.eq.lamb_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_next_lamb_opt"
+rhs = "-eta_opt*r_trust_lamb_opt*(lambda_wd_opt*theta_opt + mhat_adam_opt/(eps_adam_opt + sqrt(vhat_adam_opt))) + theta_opt"
+eval_mode = "scalar"
+check_units = true
+description = "LAMB scales an Adam-like update by the layer-wise trust ratio."
+
+[[equations.references]]
+citation = "Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015."
+kind = "paper"
+year = 2015
+
+[[equations.references]]
+citation = "Loshchilov and Hutter, Decoupled Weight Decay Regularization, ICLR 2019."
+kind = "paper"
+year = 2019
+
+[[equations.references]]
+citation = "You et al., Large Batch Optimization for Deep Learning: Training BERT in 76 minutes, ICLR 2020."
+kind = "paper"
+year = 2020
+
+[[equations]]
+name = "opt.eq.lion_direction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "d_lion_opt"
+rhs = "sign(beta1_lion_opt*m_prev_lion_opt + g_opt*(1 - beta1_lion_opt))"
+eval_mode = "scalar"
+check_units = true
+description = "Lion uses the sign of a momentum-filtered gradient as the update direction."
+
+[[equations.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[equations]]
+name = "opt.eq.lion_m"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_lion_opt"
+rhs = "beta2_lion_opt*m_prev_lion_opt + g_opt*(1 - beta2_lion_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "Lion keeps a low-memory momentum-like buffer."
+
+[[equations.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[equations]]
+name = "opt.eq.lion_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_next_lion_opt"
+rhs = "-eta_opt*(d_lion_opt + lambda_wd_opt*theta_opt) + theta_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Lion subtracts the signed update direction and decoupled weight decay."
+
+[[equations.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms, 2023."
+kind = "paper"
+year = 2023
+
+[[equations.references]]
+citation = "Loshchilov and Hutter, Decoupled Weight Decay Regularization, ICLR 2019."
+kind = "paper"
+year = 2019
+
+[[equations]]
+name = "opt.eq.ema_theta"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "theta_ema_opt"
+rhs = "beta_ema_opt*theta_ema_prev_opt + theta_next_opt*(1 - beta_ema_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "EMA weights blend the previous EMA with the latest parameter value."
+
+[[equations.references]]
+citation = "Optimizer EMA deployment weights are modeled as a standard exponential moving average over post-update parameters."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.muon_momentum"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_muon_opt"
+rhs = "beta_muon_opt*m_prev_muon_opt + g_opt*(1 - beta_muon_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "Muon keeps only a first-moment momentum tensor."
+references = [
+    { citation = "Jordan et al., Muon, 2024.", kind = "paper", year = 2024 },
+]
+
+[[equations]]
+name = "opt.eq.muon_ns_iterations_default"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_ns_iter_opt"
+rhs = "5"
+eval_mode = "scalar"
+check_units = true
+description = "A common Muon configuration uses five Newton-Schulz iterations."
+
+[[equations.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[equations.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.muon_ns_input"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "X_ns_in_opt"
+rhs = "m_muon_opt"
+eval_mode = "scalar"
+check_units = true
+description = "The Newton-Schulz inner loop starts from the current Muon momentum tensor."
+
+[[equations.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[equations.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.muon_ns_iteration"
+kind = "iterative"
+role = "IDENTITY"
+lhs = "X_muon_opt"
+rhs = "_X_iter_ns_opt**3*c_ns_poly_opt*Transpose(_X_iter_ns_opt)**2 + _X_iter_ns_opt**2*b_ns_opt*Transpose(_X_iter_ns_opt) + _X_iter_ns_opt*a_ns_opt"
+eval_mode = "symbolic_only"
+check_units = true
+description = "Muon applies a Newton-Schulz polynomial iteration to approximate the orthogonal factor of the momentum tensor without an explicit SVD."
+iter_var = "_X_iter_ns_opt"
+map_expr = "_X_iter_ns_opt**3*c_ns_poly_opt*Transpose(_X_iter_ns_opt)**2 + _X_iter_ns_opt**2*b_ns_opt*Transpose(_X_iter_ns_opt) + _X_iter_ns_opt*a_ns_opt"
+initial = "X_ns_in_opt"
+n_iter = "N_ns_iter_opt"
+convergence = "_r_ns_opt <= eps_ns_opt"
+
+[[equations.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[equations.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.muon_ns_residual"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_ns_opt"
+rhs = "FroNorm(X_muon_opt*Transpose(X_muon_opt) - IdentityLike(X_muon_opt))"
+eval_mode = "symbolic_only"
+check_units = true
+description = "A standard orthogonalization residual is the Frobenius norm of X^T X minus the identity."
+
+[[equations.references]]
+citation = "Jordan et al., Muon, 2024."
+kind = "paper"
+year = 2024
+
+[[equations.references]]
+citation = "Muon's Newton-Schulz inner loop is represented as a dimensionless matrix polynomial iteration with an orthogonality residual."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.muon_update"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "u_muon_opt"
+rhs = "X_muon_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Muon uses the orthogonalized Newton-Schulz output as the update direction."
+references = [
+    { citation = "Jordan et al., Muon, 2024.", kind = "paper", year = 2024 },
+]
+
+[[equations]]
+name = "opt.eq.muon_step"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "theta_next_opt"
+rhs = "-eta_opt*u_muon_opt + theta_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Muon subtracts the orthogonalized momentum scaled by the learning rate."
+variant = "muon"
+references = [
+    { citation = "Jordan et al., Muon, 2024.", kind = "paper", year = 2024 },
+]
+
+[[equations]]
+name = "opt.eq.muonclip_factor"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "alpha_qk_opt"
+rhs = "Min(1, tau_clip_opt/L_max_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "QK-Clip rescales Q and K by min(1, threshold / observed_max_logit)."
+
+[[equations.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.grad_clip"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "g_clipped_opt"
+rhs = "g_opt*Min(1, g_clip_opt/g_norm_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "Global-norm clipping rescales the gradient when its norm exceeds the threshold."
+
+[[equations.references]]
+citation = "Optimizer clipping rules are modeled as dimensionless rescaling factors applied to gradients or projection tensors."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.shampoo_state_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_shampoo_opt"
+rhs = "2*B_opt_state_opt*(N_shampoo_col_opt**2 + N_shampoo_row_opt**2)"
+eval_mode = "scalar"
+check_units = true
+description = "A Shampoo block stores row and column second-order statistics, typically with both accumulator and inverse-root style state."
+
+[[equations.references]]
+citation = "Shampoo-style second-order optimizers store per-block row and column preconditioner state, with distributed variants sharding that state."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.distributed_shampoo_state_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_shampoo_dist_opt"
+rhs = "M_shampoo_opt/d_shampoo_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Distributed Shampoo amortizes the preconditioner state across the chosen shard degree."
+
+[[equations.references]]
+citation = "Optimizer-state memory accounting tracks byte-valued per-rank state after sharding dimensionless parameter counts and shard degrees."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.state_memory"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_opt_state_opt"
+rhs = "B_opt_state_opt*P_mod*k_opt_state_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Optimizer-state memory equals tensors-per-parameter times bytes-per-state times total parameter count."
+
+[[equations.references]]
+citation = "Optimizer-state memory accounting tracks byte-valued per-rank state after sharding dimensionless parameter counts and shard degrees."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.lr_warmup"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "eta_warm_opt"
+rhs = "eta_base_opt*Min(1, t_opt/N_warm_opt)"
+eval_mode = "scalar"
+check_units = true
+description = "Linear warmup ramps linearly to the base learning rate and then stays there."
+
+[[equations.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.lr_cosine"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "eta_cos_opt"
+rhs = "Piecewise((eta_base_opt*t_opt/N_warm_opt, t_opt <= N_warm_opt), (eta_base_opt*(cos(pi*(-N_warm_opt + t_opt)/(N_sched_total_opt - N_warm_opt)) + 1)/2, True))"
+eval_mode = "scalar"
+check_units = false
+description = "Cosine decay uses linear warmup followed by a half-cosine decay to zero."
+
+[[equations.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[equations.pieces]]
+expr = "eta_base_opt*t_opt/N_warm_opt"
+cond = "t_opt <= N_warm_opt"
+
+[[equations.pieces]]
+expr = "eta_base_opt*(cos(pi*(-N_warm_opt + t_opt)/(N_sched_total_opt - N_warm_opt)) + 1)/2"
+cond = "True"
+
+[[equations]]
+name = "opt.eq.lr_inv_sqrt"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "eta_isqrt_opt"
+rhs = "eta_base_opt*Min(1, t_opt/N_warm_opt)/sqrt(Max(1, t_opt/N_warm_opt))"
+eval_mode = "scalar"
+check_units = true
+description = "Inverse-square-root decay warms up linearly and then falls as 1/sqrt(t)."
+
+[[equations.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.lr_wsd"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "eta_wsd_opt"
+rhs = "Piecewise((eta_base_opt*t_opt/N_warm_opt, t_opt <= N_warm_opt), (eta_base_opt, t_opt <= N_warm_opt + N_wsd_stable_opt), (eta_base_opt*(N_sched_total_opt - t_opt)/(N_sched_total_opt - N_warm_opt - N_wsd_stable_opt), True))"
+eval_mode = "scalar"
+check_units = false
+description = "Warmup-stable-decay uses linear warmup, a flat plateau, and then a linear tail to zero."
+
+[[equations.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[equations.pieces]]
+expr = "eta_base_opt*t_opt/N_warm_opt"
+cond = "t_opt <= N_warm_opt"
+
+[[equations.pieces]]
+expr = "eta_base_opt"
+cond = "t_opt <= N_warm_opt + N_wsd_stable_opt"
+
+[[equations.pieces]]
+expr = "eta_base_opt*(N_sched_total_opt - t_opt)/(N_sched_total_opt - N_warm_opt - N_wsd_stable_opt)"
+cond = "True"
+
+[[equations]]
+name = "opt.ineq.schedule_total_steps_exceeds_warmup_steps"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "N_sched_total_opt"
+rhs = "N_warm_opt"
+eval_mode = "scalar"
+check_units = false
+description = "A scheduled decay interval needs total steps strictly greater than warmup steps."
+op = ">"
+
+[[equations.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[equations]]
+name = "opt.ineq.schedule_total_steps_exceeds_warmup_and_stable_steps"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "N_sched_total_opt"
+rhs = "N_warm_opt + N_wsd_stable_opt"
+eval_mode = "scalar"
+check_units = false
+description = "A WSD tail needs total steps strictly greater than warmup plus stable steps."
+op = ">"
+
+[[equations.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[equations]]
+name = "opt.ineq.schedule_total_steps_reaches_current_step"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "N_sched_total_opt"
+rhs = "t_opt"
+eval_mode = "scalar"
+check_units = false
+description = "A schedule is only valid while the current optimizer step is within its total horizon."
+op = ">="
+
+[[equations.references]]
+citation = "Optimizer learning-rate schedules are dimensionless multipliers over a dimensionless optimizer step index and explicit finite horizons."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.loss_scaled"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "L_scaled_opt"
+rhs = "L_unscaled_opt*S_loss_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Scaling the loss scales every gradient in the backward pass by the same factor."
+
+[[equations.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.grad_unscaled"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "g_unscaled_opt"
+rhs = "g_scaled_opt/S_loss_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Unscaling divides the gradient by the loss scale before the optimizer update."
+
+[[equations.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.loss_scale_next"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "S_loss_next_opt"
+rhs = "Piecewise((S_loss_opt/r_ls_growth_opt, N_overflow_opt > 0), (S_loss_opt*r_ls_growth_opt, N_stable_ls_opt >= N_ls_growth_opt), (S_loss_opt, True))"
+eval_mode = "scalar"
+check_units = false
+description = "Dynamic loss scaling shrinks on overflow, grows after a sufficiently long stable streak, and otherwise holds steady."
+pieces = [
+    { expr = "S_loss_opt/r_ls_growth_opt", cond = "N_overflow_opt > 0" },
+    { expr = "S_loss_opt*r_ls_growth_opt", cond = "N_stable_ls_opt >= N_ls_growth_opt" },
+    { expr = "S_loss_opt", cond = "True" },
+]
+
+[[equations.references]]
+citation = "Dynamic loss scaling is modeled as dimensionless loss and gradient rescaling with integer overflow/stability counters controlling the next scale value."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.state_mult_adamw"
+kind = "algebraic"
+role = "VARIANT"
+variant = "adamw"
+lhs = "k_opt_state_opt"
+rhs = "2"
+eval_mode = "scalar"
+check_units = true
+description = "Standard AdamW keeps 2 optimizer state tensors per parameter (first and second moments m, v)."
+
+[[equations.references]]
+citation = "Loshchilov and Hutter, Decoupled Weight Decay Regularization (AdamW), ICLR 2019."
+kind = "paper"
+year = 2019
+
+[[equations]]
+name = "opt.eq.state_mult_adamw_master"
+kind = "algebraic"
+role = "VARIANT"
+variant = "adamw_master"
+lhs = "k_opt_state_opt"
+rhs = "3"
+eval_mode = "scalar"
+check_units = true
+description = "Mixed-precision AdamW with FP32 master weights keeps 3 state tensors per parameter (m, v, master weights)."
+
+[[equations.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "opt.eq.state_mult_muon"
+kind = "algebraic"
+role = "VARIANT"
+variant = "muon"
+lhs = "k_opt_state_opt"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "Muon maintains 1 momentum buffer tensor per parameter."
+
+[[equations.references]]
+citation = "Jordan et al., Muon: An optimizer for hidden layers in neural networks, 2024."
+kind = "blog"
+year = 2024
+
+[[equations]]
+name = "opt.eq.state_mult_lion"
+kind = "algebraic"
+role = "VARIANT"
+variant = "lion"
+lhs = "k_opt_state_opt"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "Lion maintains 1 momentum state tensor per parameter."
+
+[[equations.references]]
+citation = "Chen et al., Symbolic Discovery of Optimization Algorithms (Lion), NeurIPS 2023."
+kind = "paper"
+year = 2023
+
+[[equations]]
+name = "opt.eq.state_mult_sgd"
+kind = "algebraic"
+role = "VARIANT"
+variant = "sgd"
+lhs = "k_opt_state_opt"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "SGD with momentum maintains 1 momentum buffer tensor per parameter."
+
+[[equations.references]]
+citation = "First-order optimizer bookkeeping."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.bytes_per_param_fp32"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp32"
+lhs = "B_opt_state_opt"
+rhs = "B_FP32_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "FP32 optimizer states store 4 bytes per state element."
+
+[[equations.references]]
+citation = "Optimizer-state memory accounting linked to precision storage widths."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.bytes_per_param_bf16"
+kind = "algebraic"
+role = "VARIANT"
+variant = "bf16"
+lhs = "B_opt_state_opt"
+rhs = "B_BF16_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "BF16 optimizer states store 2 bytes per state element."
+
+[[equations.references]]
+citation = "Optimizer-state memory accounting linked to precision storage widths."
+kind = "model"
+
+[[equations]]
+name = "opt.eq.bytes_per_param_8bit"
+kind = "algebraic"
+role = "VARIANT"
+variant = "int8"
+lhs = "B_opt_state_opt"
+rhs = "B_INT8_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "8-bit quantized optimizer states store 1 byte per state element."
+
+[[equations.references]]
+citation = "Dettmers et al., 8-bit Optimizers via Block-wise Quantization, ICLR 2022."
+kind = "paper"
+year = 2022

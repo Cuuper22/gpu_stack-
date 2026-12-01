@@ -1,0 +1,160 @@
+# Universal physical constants (extracted programmatically from gpu_stack v1 baseline 6520f81)
+
+[[constants]]
+name = "physics.speed_of_light"
+symbol = "c"
+value = 299792458.0
+units = "m/s"
+source = "exact by 2019 SI definition"
+description = "Speed of light in vacuum. Exact by SI definition."
+sp_units = "meter/second"
+
+[[constants]]
+name = "physics.elementary_charge"
+symbol = "e"
+value = 1.602176634e-19
+units = "C"
+source = "exact by 2019 SI definition"
+description = "Absolute value of the charge of a single electron or proton. Exact by SI definition."
+sp_units = "coulomb"
+
+[[constants]]
+name = "physics.vacuum_permittivity"
+symbol = "epsilon_0"
+value = 8.8541878128e-12
+units = "F/m"
+source = "CODATA 2018"
+description = "Electric constant (vacuum permittivity)."
+sp_units = "farad/meter"
+
+[[constants]]
+name = "physics.vacuum_permeability"
+symbol = "mu_0"
+value = 1.25663706212e-06
+units = "H/m"
+source = "CODATA 2018"
+description = "Magnetic constant (vacuum permeability)."
+sp_units = "henry/meter"
+
+[[constants]]
+name = "physics.fine_structure"
+symbol = "alpha_fs"
+value = 0.0072973525693
+units = "dimensionless"
+source = "CODATA 2018"
+description = "Fine-structure constant: alpha = e^2 / (4*pi*epsilon_0*hbar*c) ~ 1/137.036. Governs strength of EM interaction; shows up in quantum transport corrections."
+
+[[constants]]
+name = "physics.conductance_quantum"
+symbol = "G_0"
+value = 7.748091729e-05
+units = "S"
+source = "CODATA 2018"
+description = "Conductance quantum G_0 = 2e^2/h. Conductance of a single ballistic 1D channel (one transverse mode, spin-degenerate). Relevant when transistor channel length approaches the mean free path."
+
+[[constants]]
+name = "physics.magnetic_flux_quantum"
+symbol = "Phi_0"
+value = 2.067833848e-15
+units = "Wb"
+source = "CODATA 2018"
+description = "Flux quantum Phi_0 = h/(2e). Appears in superconducting circuits (Josephson, SQUID)."
+
+[[constants]]
+name = "physics.von_klitzing"
+symbol = "R_K"
+value = 25812.80745
+units = "ohm"
+source = "CODATA 2018"
+description = "Von Klitzing constant R_K = h/e^2 ~ 25812.807 ohm. Resistance quantum."
+sp_units = "ohm"
+
+[[constants]]
+name = "physics.boltzmann"
+symbol = "k_B"
+value = 1.380649e-23
+units = "J/K"
+source = "exact by 2019 SI definition"
+description = "Boltzmann constant. Exact by SI definition."
+sp_units = "joule/kelvin"
+
+[[constants]]
+name = "physics.avogadro"
+symbol = "N_A"
+value = 6.02214076e+23
+units = "1/mol"
+source = "exact by 2019 SI definition"
+description = "Avogadro constant. Exact by SI definition."
+sp_units = "1/mole"
+
+[[constants]]
+name = "physics.gas_constant"
+symbol = "R_gas"
+value = 8.314462618
+units = "J/(mol*K)"
+source = "derived exact from N_A and k_B"
+description = "Universal gas constant R = N_A * k_B."
+sp_units = "joule/(kelvin*mole)"
+
+[[constants]]
+name = "physics.stefan_boltzmann"
+symbol = "sigma_SB"
+value = 5.670374419e-08
+units = "W/(m^2*K^4)"
+source = "CODATA 2018 (derived from k_B, hbar, c)"
+description = "Stefan-Boltzmann constant for blackbody radiation."
+sp_units = "watt/(kelvin**4*meter**2)"
+
+[[constants]]
+name = "physics.planck"
+symbol = "h"
+value = 6.62607015e-34
+units = "J*s"
+source = "exact by 2019 SI definition"
+description = "Planck constant. Exact by SI definition."
+sp_units = "joule*second"
+
+[[constants]]
+name = "physics.hbar"
+symbol = "hbar"
+value = 1.054571817e-34
+units = "J*s"
+source = "derived exact from h"
+description = "Reduced Planck constant h/(2*pi)."
+sp_units = "joule*second"
+
+[[constants]]
+name = "physics.electron_mass"
+symbol = "m_e"
+value = 9.1093837015e-31
+units = "kg"
+source = "CODATA 2018"
+description = "Rest mass of the electron."
+sp_units = "kilogram"
+
+[[constants]]
+name = "physics.standard_gravity"
+symbol = "g_n"
+value = 9.80665
+units = "m/s^2"
+source = "CGPM 1901 definition"
+description = "Standard acceleration due to gravity at Earth's surface. Convention (local g varies ~0.5% over latitude). Used in cooling system design (pump head, fluid potential energy)."
+sp_units = "meter/second**2"
+
+[[constants]]
+name = "physics.standard_atmosphere"
+symbol = "atm"
+value = 101325.0
+units = "Pa"
+source = "CGPM 1954 definition"
+description = "Standard atmospheric pressure. Convention. Relevant in data-center HVAC (pressure drop across filters, fans)."
+sp_units = "pascal"
+
+[[constants]]
+name = "physics.ice_point"
+symbol = "T_0"
+value = 273.15
+units = "K"
+source = "SI convention"
+description = "Ice-point temperature (273.15 K = 0 degC). Useful for converting between Celsius and Kelvin in engineering inputs."
+sp_units = "kelvin"

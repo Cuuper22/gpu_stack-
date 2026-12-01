@@ -62,6 +62,8 @@ def test_verify_fast_prints_compact_gate_summary(monkeypatch):
     ):
         assert cli_test_file in core_command
     assert "tests/test_process_geometry.py" in core_command
+    assert "tests/test_engine_parity.py" in core_command
+    assert "tests/test_heatwave_external_contract.py" in core_command
     assert "Read-only mode: off" in out
 
 
@@ -90,6 +92,9 @@ def test_verify_read_only_uses_no_bytecode_and_no_pytest_cache(monkeypatch):
     assert "no:cacheprovider" in pytest_command
     assert "compileall" not in calls[1][1]
     assert "tokenize.open" in calls[1][1][-1]
+    docs_stats_command = calls[4][1]
+    assert "README.md" in docs_stats_command
+    assert "site/public/data/graph-catalog.json" in docs_stats_command
 
 
 def test_run_verify_gate_merges_gate_env(monkeypatch, tmp_path):

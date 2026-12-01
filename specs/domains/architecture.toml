@@ -1,0 +1,2368 @@
+# Domain specification: architecture (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "architecture"
+scope = "architecture"
+tier = "core"
+description = "Transformer blocks, attention variants, FFN variants, normalization, and MoE."
+
+[[variables]]
+name = "arch.n_layers"
+symbol = "L_model_arch"
+units = "layers"
+description = "Number of transformer layers."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.d_model"
+symbol = "d_model_arch"
+units = "dim"
+description = "Model width."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.d_ffn"
+symbol = "d_ffn_arch"
+units = "dim"
+description = "Inner width of the feed-forward network."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.n_heads"
+symbol = "h_q_arch"
+units = "heads"
+description = "Number of query heads."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "arch.n_kv_heads"
+symbol = "h_kv_arch"
+units = "heads"
+description = "Number of KV heads."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[variables.references]]
+citation = "Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "arch.head_dim"
+symbol = "d_head_arch"
+units = "dim"
+description = "Per-head dimension."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "arch.vocab"
+symbol = "V_vocab_arch"
+units = "tokens"
+description = "Vocabulary size."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.batch_sequences"
+symbol = "B_seq_arch"
+units = "sequences"
+description = "Sequences consumed per optimizer step."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.seq_len"
+symbol = "L_ctx_arch"
+units = "tokens"
+description = "Sequence length seen by the attention layers."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.tokens_per_step"
+symbol = "T_step_tok_arch"
+units = "tokens"
+description = "Tokens consumed per training step."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.gqa_ratio"
+symbol = "r_gqa_arch"
+units = "dimensionless"
+description = "Number of query heads served by one KV head."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "arch.attn.qk_scale"
+symbol = "s_qk_arch"
+units = "dimensionless"
+description = "Scaling factor applied to attention logits before softmax."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "arch.output.untied_factor"
+symbol = "rho_out_arch"
+units = "dimensionless"
+description = "0 if the output projection is tied to the token embedding, 1 if it is a separate matrix."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.embed.params"
+symbol = "P_embed_arch"
+units = "params"
+description = "Token embedding parameters."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.output.params"
+symbol = "P_out_arch"
+units = "params"
+description = "Output projection parameters when not tied to the embedding matrix."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.q_proj_params"
+symbol = "P_q_arch"
+units = "params"
+description = "Query projection parameters per layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.k_proj_params"
+symbol = "P_k_arch"
+units = "params"
+description = "Key projection parameters per layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables.references]]
+citation = "Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "arch.attn.v_proj_params"
+symbol = "P_v_arch"
+units = "params"
+description = "Value projection parameters per layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables.references]]
+citation = "Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "arch.attn.o_proj_params"
+symbol = "P_o_arch"
+units = "params"
+description = "Output projection parameters per layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.params_per_layer"
+symbol = "P_attn_layer_arch"
+units = "params"
+description = "Total self-attention projection parameters per layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.ffn.weight_matrices"
+symbol = "N_ffn_mat_arch"
+units = "matrices"
+description = "Number of learned FFN matrices, 2 for MLP and 3 for GLU or SwiGLU-style blocks."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.ffn.params_mlp_layer"
+symbol = "P_ffn_mlp_arch"
+units = "params"
+description = "FFN parameters per layer for a plain two-matrix MLP."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.ffn.params_glu_layer"
+symbol = "P_ffn_glu_arch"
+units = "params"
+description = "FFN parameters per layer for a gated three-matrix FFN such as GeGLU or SwiGLU."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.ffn.params_per_layer"
+symbol = "P_ffn_layer_arch"
+units = "params"
+description = "Selected FFN parameter count per layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.param_multiplier"
+symbol = "k_norm_arch"
+units = "dimensionless"
+description = "Learned normalization parameters per hidden element per layer. RMSNorm uses 1, LayerNorm with bias uses 2."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.params_per_layer"
+symbol = "P_norm_layer_arch"
+units = "params"
+description = "Normalization parameters per layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.block.params"
+symbol = "P_block_arch"
+units = "params"
+description = "Total parameters in one dense transformer block."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.params_total_dense"
+symbol = "P_dense_arch"
+units = "params"
+description = "Total dense-model parameter count from embeddings, transformer blocks, and optional untied output projection."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[variables.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[variables]]
+name = "arch.pos.index"
+symbol = "p_pos_arch"
+units = "tokens"
+description = "Token position index."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables]]
+name = "arch.pos.head_pair_index"
+symbol = "i_pair_arch"
+units = "dimensionless"
+description = "Pair index inside the rotary or sinusoidal subspace."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables]]
+name = "arch.pos.sinusoid_base"
+symbol = "theta_sin_arch"
+units = "dimensionless"
+description = "Base used by sinusoidal positional encoding."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "arch.pos.sinusoid_inv_freq"
+symbol = "omega_sin_arch"
+units = "dimensionless"
+description = "Inverse-frequency factor for one sinusoidal pair."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "arch.pos.sinusoid_phase"
+symbol = "phi_sin_arch"
+units = "dimensionless"
+description = "Sinusoidal phase for one coordinate pair."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "arch.pos.rope_theta_base"
+symbol = "theta_rope_arch"
+units = "dimensionless"
+description = "RoPE base frequency parameter."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding, 2021."
+kind = "paper"
+year = 2021
+
+[[variables]]
+name = "arch.pos.rope_rotary_dim"
+symbol = "d_rope_arch"
+units = "dim"
+description = "Dimension participating in RoPE."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding, 2021."
+kind = "paper"
+year = 2021
+
+[[variables]]
+name = "arch.pos.rope_inv_freq"
+symbol = "omega_rope_arch"
+units = "dimensionless"
+description = "RoPE inverse-frequency term for one pair."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding, 2021."
+kind = "paper"
+year = 2021
+
+[[variables]]
+name = "arch.pos.rope_angle"
+symbol = "phi_rope_arch"
+units = "dimensionless"
+description = "RoPE rotation angle for one pair."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding, 2021."
+kind = "paper"
+year = 2021
+
+[[variables]]
+name = "arch.pos.relative_distance"
+symbol = "Delta_pos_arch"
+units = "tokens"
+description = "Relative token distance used by ALiBi."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Press et al., Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation."
+kind = "paper"
+
+[[variables]]
+name = "arch.pos.alibi_slope"
+symbol = "m_alibi_arch"
+units = "dimensionless"
+description = "ALiBi slope for one head."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Press et al., Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation."
+kind = "paper"
+
+[[variables]]
+name = "arch.pos.alibi_bias"
+symbol = "b_alibi_arch"
+units = "dimensionless"
+description = "Attention bias contributed by ALiBi."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Press et al., Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation."
+kind = "paper"
+
+[[variables]]
+name = "arch.pos.context_train_len"
+symbol = "L_train_ctx_arch"
+units = "tokens"
+description = "Context length used during base training of the positional scheme."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Peng et al., YaRN: Efficient Context Window Extension of Large Language Models, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "arch.pos.context_target_len"
+symbol = "L_target_ctx_arch"
+units = "tokens"
+description = "Target context length after extension."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Peng et al., YaRN: Efficient Context Window Extension of Large Language Models, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "arch.pos.yarn_scale"
+symbol = "s_yarn_arch"
+units = "dimensionless"
+description = "Context-extension scale factor used by YaRN-style RoPE stretching."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[variables.references]]
+citation = "Peng et al., YaRN: Efficient Context Window Extension of Large Language Models, 2023."
+kind = "paper"
+year = 2023
+
+[[variables]]
+name = "arch.attn.q_tensor"
+symbol = "Q_attn_arch"
+units = "matrix"
+description = "Query tensor entering attention."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.k_tensor"
+symbol = "K_attn_arch"
+units = "matrix"
+description = "Key tensor entering attention."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.v_tensor"
+symbol = "V_attn_arch"
+units = "matrix"
+description = "Value tensor entering attention."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.logits"
+symbol = "A_logits_arch"
+units = "matrix"
+description = "Pre-softmax attention logits."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.output"
+symbol = "A_out_arch"
+units = "matrix"
+description = "Attention output tensor."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.proj_flops_per_layer"
+symbol = "F_proj_L_arch"
+units = "FLOP"
+description = "Projection FLOPs per layer for one full sequence."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.scores_flops_per_layer"
+symbol = "F_scores_L_arch"
+units = "FLOP"
+description = "QK score-matmul FLOPs per layer for one full sequence."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.values_flops_per_layer"
+symbol = "F_values_L_arch"
+units = "FLOP"
+description = "Softmax-times-V FLOPs per layer for one full sequence."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.flops_mha_per_layer"
+symbol = "F_attn_L_arch"
+units = "FLOP"
+description = "Full dense attention FLOPs per layer for one full sequence."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[variables]]
+name = "arch.attn.flops_sparse_per_layer"
+symbol = "F_attn_sparse_L_arch"
+units = "FLOP"
+description = "Sparse-attention FLOPs per layer when each query only visits k_sparse keys."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[variables.references]]
+citation = "Sparse attention FLOP accounting replaces quadratic all-pairs attention terms with a fixed number of visited keys per query."
+kind = "model"
+
+[[variables]]
+name = "arch.mla.d_latent"
+symbol = "d_latent_mla_arch"
+units = "dim"
+description = "Cached MLA elements per token per layer: the shared compressed KV latent d_c plus the decoupled RoPE key d_R (DeepSeek-V2: 512 + 64 = 576). Not the latent alone."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[variables]]
+name = "arch.kv.bytes_per_val"
+symbol = "B_kv_val_arch"
+units = "byte"
+description = "Bytes per KV cache element."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[variables]]
+name = "arch.kv.bytes_per_tok_layer"
+symbol = "B_kv_tok_L_arch"
+units = "byte"
+description = "KV cache bytes per token per layer for MHA or GQA."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[variables]]
+name = "arch.kv.bytes_per_tok_layer_mla"
+symbol = "B_kv_tok_mla_arch"
+units = "byte"
+description = "KV cache bytes per token per layer for MLA-style compressed KV."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[variables]]
+name = "arch.kv.compression_ratio"
+symbol = "r_kv_comp_arch"
+units = "dimensionless"
+description = "KV cache compression ratio of GQA-style cache relative to MLA cache."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[variables]]
+name = "arch.kv.total_bytes"
+symbol = "B_kv_total_arch"
+units = "byte"
+description = "Total KV cache bytes across the full context and all layers."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[variables]]
+name = "arch.sparse.top_k"
+symbol = "k_sparse_arch"
+units = "tokens"
+description = "Keys visited per query under sparse attention."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[variables.references]]
+citation = "Sparse attention FLOP accounting replaces quadratic all-pairs attention terms with a fixed number of visited keys per query."
+kind = "model"
+
+[[variables]]
+name = "arch.act.x"
+symbol = "x_act_arch"
+units = "value"
+description = "Activation input."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[variables]]
+name = "arch.act.sigmoid_x"
+symbol = "sigma_act_arch"
+units = "value"
+description = "Sigmoid applied to the activation input."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[variables]]
+name = "arch.act.gelu"
+symbol = "gelu_act_arch"
+units = "value"
+description = "GeLU output."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[variables]]
+name = "arch.act.silu"
+symbol = "silu_act_arch"
+units = "value"
+description = "SiLU output."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[variables]]
+name = "arch.act.swiglu_gate"
+symbol = "gate_swiglu_arch"
+units = "value"
+description = "Gate input to SwiGLU."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[variables]]
+name = "arch.act.swiglu_value"
+symbol = "value_swiglu_arch"
+units = "value"
+description = "Value branch input to SwiGLU."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[variables]]
+name = "arch.act.swiglu"
+symbol = "swiglu_act_arch"
+units = "value"
+description = "SwiGLU output."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.x"
+symbol = "x_norm_arch"
+units = "value"
+description = "Input to a normalization layer."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.mean"
+symbol = "mu_norm_arch"
+units = "value"
+description = "Mean used by LayerNorm."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.var"
+symbol = "var_norm_arch"
+units = "value^2"
+description = "Variance used by LayerNorm."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.eps"
+symbol = "eps_norm_arch"
+units = "value"
+description = "Normalization epsilon."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.layernorm_output"
+symbol = "y_ln_arch"
+units = "value"
+description = "LayerNorm output."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[variables]]
+name = "arch.norm.rmsnorm_output"
+symbol = "y_rms_arch"
+units = "value"
+description = "RMSNorm output."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[variables]]
+name = "arch.ffn.flops_per_layer"
+symbol = "F_ffn_L_arch"
+units = "FLOP"
+description = "FFN FLOPs per layer for one full sequence."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[variables]]
+name = "arch.misc.flops_per_layer"
+symbol = "F_misc_L_arch"
+units = "FLOP"
+description = "Miscellaneous per-layer FLOPs, such as norm and elementwise work, not captured by the large matrix multiplies."
+kind = "ROOT_INPUT"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[variables]]
+name = "arch.flops.per_token_dense"
+symbol = "F_tok_dense_arch"
+units = "FLOP/token"
+description = "Dense transformer forward FLOPs per token."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[variables]]
+name = "arch.flops.step_dense"
+symbol = "F_step_dense_arch"
+units = "FLOP"
+description = "Dense-model training FLOPs per step, approximated as 6 * total parameters * tokens per step (embeddings included, attention score FLOPs omitted)."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[variables]]
+name = "arch.encdec.n_encoder_layers"
+symbol = "L_enc_arch"
+units = "layers"
+description = "Encoder layers in an encoder-decoder model."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Encoder-decoder parameter accounting adds decoder cross-attention projection blocks to the ordinary transformer block stack."
+kind = "model"
+
+[[variables]]
+name = "arch.encdec.n_decoder_layers"
+symbol = "L_dec_arch"
+units = "layers"
+description = "Decoder layers in an encoder-decoder model."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Encoder-decoder parameter accounting adds decoder cross-attention projection blocks to the ordinary transformer block stack."
+kind = "model"
+
+[[variables]]
+name = "arch.encdec.cross_attn_params_per_layer"
+symbol = "P_xattn_arch"
+units = "params"
+description = "Cross-attention parameters per decoder layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Encoder-decoder parameter accounting adds decoder cross-attention projection blocks to the ordinary transformer block stack."
+kind = "model"
+
+[[variables]]
+name = "arch.encdec.params_total"
+symbol = "P_encdec_arch"
+units = "params"
+description = "Total parameters of an encoder-decoder transformer built from the same block primitives."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Encoder-decoder parameter accounting adds decoder cross-attention projection blocks to the ordinary transformer block stack."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.n_moe_layers"
+symbol = "L_moe_arch"
+units = "layers"
+description = "Number of MoE layers in the model."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.n_experts"
+symbol = "N_exp_arch"
+units = "experts"
+description = "Experts per MoE layer."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.active_experts"
+symbol = "k_exp_arch"
+units = "experts"
+description = "Experts activated per token."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.sparsity"
+symbol = "s_moe_arch"
+units = "dimensionless"
+description = "MoE sparsity ratio, total experts divided by active experts."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.params_expert_each"
+symbol = "P_exp_each_arch"
+units = "params"
+description = "Parameters in one expert."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.params_router"
+symbol = "P_router_arch"
+units = "params"
+description = "Router parameters per MoE layer."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.shared_expert_count"
+symbol = "N_shared_exp_arch"
+units = "experts"
+description = "Shared experts present in every token path."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.shared_expert_params_each"
+symbol = "P_shared_each_arch"
+units = "params"
+description = "Parameters in one shared expert."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.params_shared"
+symbol = "P_shared_arch"
+units = "params"
+description = "Shared-expert parameters per MoE layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.params_layer_total"
+symbol = "P_moe_layer_total_arch"
+units = "params"
+description = "Total parameters instantiated by one MoE layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.params_layer_active"
+symbol = "P_moe_layer_active_arch"
+units = "params"
+description = "Active parameters touched by one token path through one MoE layer."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.params_total"
+symbol = "P_moe_total_arch"
+units = "params"
+description = "Total parameters across all MoE layers."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.params_active"
+symbol = "P_moe_active_arch"
+units = "params"
+description = "Active parameters per token path across all MoE layers."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.tokens_batch"
+symbol = "T_moe_batch_arch"
+units = "tokens"
+description = "Tokens entering one MoE layer in a batch."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.capacity_factor"
+symbol = "rho_cap_arch"
+units = "dimensionless"
+description = "Capacity factor above mean routed load."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.expert_capacity"
+symbol = "C_exp_arch"
+units = "tokens"
+description = "Capacity reserved per expert."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.router_fi_pi_sum"
+symbol = "S_bal_arch"
+units = "dimensionless"
+description = "The sum over experts of token fraction times average router probability."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.load_balance_loss"
+symbol = "L_bal_arch"
+units = "dimensionless"
+description = "Auxiliary MoE load-balance loss."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.router_log_z"
+symbol = "logZ_arch"
+units = "dimensionless"
+description = "Log partition function at the router."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.moe.router_z_loss"
+symbol = "L_z_arch"
+units = "dimensionless"
+description = "Router z-loss."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[variables]]
+name = "arch.flops.step_moe"
+symbol = "F_step_moe_arch"
+units = "FLOP"
+description = "MoE training FLOPs per step."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "MoE training FLOP accounting uses active parameters per token path rather than total instantiated expert parameters."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.head_dim"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "d_head_arch"
+rhs = "d_model_arch/h_q_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Per-head dimension equals model width divided by query head count."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "arch.eq.tokens_per_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_step_tok_arch"
+rhs = "B_seq_arch*L_ctx_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Tokens per step equal sequences per step times context length."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.gqa_ratio"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_gqa_arch"
+rhs = "h_q_arch/h_kv_arch"
+eval_mode = "scalar"
+check_units = true
+description = "GQA ratio is query heads divided by KV heads."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints, 2023."
+kind = "paper"
+year = 2023
+
+[[equations]]
+name = "arch.eq.qk_scale"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "s_qk_arch"
+rhs = "1/sqrt(d_head_arch)"
+eval_mode = "scalar"
+check_units = true
+description = "Scaled dot-product attention divides logits by sqrt(head_dim)."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "arch.eq.params_token_embed"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_embed_arch"
+rhs = "V_vocab_arch*d_model_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Token embedding parameters equal vocabulary size times model width."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_output_proj"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_out_arch"
+rhs = "V_vocab_arch*d_model_arch*rho_out_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Untied output projection parameters equal untied_factor times vocabulary size times model width."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.q_proj_params"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_q_arch"
+rhs = "d_model_arch**2"
+eval_mode = "scalar"
+check_units = true
+description = "Query projection uses a dense d_model by d_model matrix per layer."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.k_proj_params"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_k_arch"
+rhs = "d_head_arch*d_model_arch*h_kv_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Key projection parameters shrink with the number of KV heads in GQA or MQA."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations.references]]
+citation = "Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints, 2023."
+kind = "paper"
+year = 2023
+
+[[equations]]
+name = "arch.eq.v_proj_params"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_v_arch"
+rhs = "d_head_arch*d_model_arch*h_kv_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Value projection parameters follow the same head-count scaling as keys."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations.references]]
+citation = "Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints, 2023."
+kind = "paper"
+year = 2023
+
+[[equations]]
+name = "arch.eq.o_proj_params"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_o_arch"
+rhs = "d_model_arch**2"
+eval_mode = "scalar"
+check_units = true
+description = "Output projection maps concatenated heads back to model width."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_attn_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_attn_layer_arch"
+rhs = "P_k_arch + P_o_arch + P_q_arch + P_v_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Attention projection parameters per layer are the sum of Q, K, V, and O projections."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_ffn_mlp_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_ffn_mlp_arch"
+rhs = "2*d_ffn_arch*d_model_arch"
+eval_mode = "scalar"
+check_units = true
+description = "A plain MLP FFN uses up and down projection matrices."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_ffn_glu_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_ffn_glu_arch"
+rhs = "3*d_ffn_arch*d_model_arch"
+eval_mode = "scalar"
+check_units = true
+description = "A gated FFN such as GeGLU or SwiGLU uses value, gate, and output projections."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_ffn_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_ffn_layer_arch"
+rhs = "N_ffn_mat_arch*d_ffn_arch*d_model_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Selected FFN parameter count is the number of FFN matrices times d_model times d_ffn."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_norm_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_norm_layer_arch"
+rhs = "d_model_arch*k_norm_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Normalization parameters scale with hidden width."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_block_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_block_arch"
+rhs = "P_attn_layer_arch + P_ffn_layer_arch + P_norm_layer_arch"
+eval_mode = "scalar"
+check_units = true
+description = "A dense block contains attention projections, FFN parameters, and normalization parameters."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_dense_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_dense_arch"
+rhs = "L_model_arch*P_block_arch + P_embed_arch + P_out_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Total dense-model parameters equal embeddings plus all dense blocks plus any untied output projection."
+
+[[equations.references]]
+citation = "Architecture quantities such as layers, heads, hidden dimensions, tokens, vocabulary entries, and parameter counts are represented as dimensionless counts for dimensional checking while retaining their domain unit labels."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer parameter accounting decomposes token embeddings, Q/K/V/O projections, FFN matrices, normalization parameters, and optional untied output projection by their matrix shapes."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.sinusoid_inv_freq"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "omega_sin_arch"
+rhs = "theta_sin_arch**(-2*i_pair_arch/d_model_arch)"
+eval_mode = "scalar"
+check_units = true
+description = "Sinusoidal encodings use exponentially spaced inverse frequencies across coordinate pairs."
+
+[[equations.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[equations.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "arch.eq.sinusoid_phase"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_sin_arch"
+rhs = "omega_sin_arch*p_pos_arch"
+eval_mode = "scalar"
+check_units = true
+description = "The sinusoidal phase is position times inverse frequency."
+
+[[equations.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[equations.references]]
+citation = "Vaswani et al., Attention Is All You Need, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "arch.eq.rope_inv_freq"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "omega_rope_arch"
+rhs = "theta_rope_arch**(-2*i_pair_arch/d_rope_arch)"
+eval_mode = "scalar"
+check_units = true
+description = "RoPE uses exponentially spaced inverse frequencies across the rotary subspace."
+
+[[equations.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[equations.references]]
+citation = "Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding, 2021."
+kind = "paper"
+year = 2021
+
+[[equations]]
+name = "arch.eq.rope_angle"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_rope_arch"
+rhs = "omega_rope_arch*p_pos_arch"
+eval_mode = "scalar"
+check_units = true
+description = "RoPE rotates each pair by position times inverse frequency."
+
+[[equations.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[equations.references]]
+citation = "Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding, 2021."
+kind = "paper"
+year = 2021
+
+[[equations]]
+name = "arch.eq.alibi_bias"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_alibi_arch"
+rhs = "-Delta_pos_arch*m_alibi_arch"
+eval_mode = "scalar"
+check_units = true
+description = "ALiBi adds a head-specific linear penalty with distance."
+
+[[equations.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[equations.references]]
+citation = "Press et al., Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation."
+kind = "paper"
+
+[[equations]]
+name = "arch.eq.yarn_scale"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "s_yarn_arch"
+rhs = "L_target_ctx_arch/L_train_ctx_arch"
+eval_mode = "scalar"
+check_units = true
+description = "A simple context-extension scale is target context divided by training context."
+
+[[equations.references]]
+citation = "Positional indices, relative distances, phases, angles, slopes, and context-extension ratios are represented as dimensionless counts or dimensionless angular quantities for unit checking."
+kind = "model"
+
+[[equations.references]]
+citation = "Peng et al., YaRN: Efficient Context Window Extension of Large Language Models, 2023."
+kind = "paper"
+year = 2023
+
+[[equations]]
+name = "arch.eq.attn_logits"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_logits_arch"
+rhs = "K_attn_arch*Q_attn_arch*s_qk_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Scaled dot-product attention forms logits from Q K^T divided by sqrt(head_dim). The transpose is abstracted here into the symbolic tensor product."
+
+[[equations.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.attn_output"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_out_arch"
+rhs = "V_attn_arch*softmax(A_logits_arch)"
+eval_mode = "symbolic_only"
+check_units = true
+description = "Attention output is softmax(logits) times V, represented here as an abstract tensor expression."
+
+[[equations.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.attn_proj_flops_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_proj_L_arch"
+rhs = "2*L_ctx_arch*P_attn_layer_arch"
+eval_mode = "scalar"
+check_units = true
+description = "For one full sequence, each learned projection contributes two FLOPs per parameter application."
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.attn_scores_flops_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_scores_L_arch"
+rhs = "2*L_ctx_arch**2*d_model_arch"
+eval_mode = "scalar"
+check_units = true
+description = "QK score matmuls cost 2 * sequence^2 * model_width FLOPs per layer."
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.attn_values_flops_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_values_L_arch"
+rhs = "2*L_ctx_arch**2*d_model_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Applying attention weights to V costs the same order as the score matmul."
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.attn_flops_mha_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_attn_L_arch"
+rhs = "F_proj_L_arch + F_scores_L_arch + F_values_L_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Dense attention per layer equals projection FLOPs plus score matmul FLOPs plus value-aggregation FLOPs."
+
+[[equations.references]]
+citation = "Scaled dot-product and multi-head attention follow the Transformer attention form introduced by Vaswani et al."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.attn_flops_sparse_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_attn_sparse_L_arch"
+rhs = "F_proj_L_arch + 4*L_ctx_arch*d_model_arch*k_sparse_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Sparse attention replaces the quadratic score and value terms with sequence times sparse_k times model_width."
+
+[[equations.references]]
+citation = "Sparse attention FLOP accounting replaces quadratic all-pairs attention terms with a fixed number of visited keys per query."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense attention FLOP accounting separates learned projections from the QK score matmul and attention-value matmul for one full sequence."
+kind = "model"
+
+[[equations.references]]
+citation = "Sparse attention FLOP accounting replaces quadratic all-pairs attention terms with a fixed number of visited keys per query."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.kv_gqa"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_kv_tok_L_arch"
+rhs = "2*B_kv_val_arch*d_head_arch*h_kv_arch"
+eval_mode = "scalar"
+check_units = true
+description = "MHA or GQA KV cache stores K and V for each KV head."
+
+[[equations.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.kv_mla"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_kv_tok_mla_arch"
+rhs = "B_kv_val_arch*d_latent_mla_arch"
+eval_mode = "scalar"
+check_units = true
+description = "MLA caches one shared compressed KV latent plus a decoupled RoPE key per token per layer, (d_c + d_R) elements, not separate K and V latents (DeepSeek-V2, Table 1)."
+
+[[equations.references]]
+citation = "DeepSeek-AI, DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model, 2024, Sec. 2.1 and Table 1: the MLA KV cache holds (d_c + d_h^R) elements per token per layer."
+kind = "paper"
+year = 2024
+url = "https://arxiv.org/abs/2405.04434"
+
+[[equations.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.kv_compression_ratio"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_kv_comp_arch"
+rhs = "B_kv_tok_L_arch/B_kv_tok_mla_arch"
+eval_mode = "scalar"
+check_units = true
+description = "KV compression ratio is the GQA cache footprint divided by the MLA cache footprint."
+
+[[equations.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.kv_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_kv_total_arch"
+rhs = "B_kv_tok_L_arch*L_ctx_arch*L_model_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Total KV cache equals layers times sequence length times KV bytes per token per layer."
+
+[[equations.references]]
+citation = "KV-cache accounting stores key and value states per generated token, per layer, with grouped-query and compressed-latent variants changing the stored KV width."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.sigmoid_x"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "sigma_act_arch"
+rhs = "1/(1 + exp(-x_act_arch))"
+eval_mode = "scalar"
+check_units = true
+description = "Sigmoid is 1 / (1 + exp(-x))."
+
+[[equations.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.gelu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "gelu_act_arch"
+rhs = "x_act_arch*(erf(sqrt(2)*x_act_arch/2) + 1)/2"
+eval_mode = "scalar"
+check_units = true
+description = "GeLU equals x times the Gaussian CDF of x."
+
+[[equations.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.silu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "silu_act_arch"
+rhs = "x_act_arch/(1 + exp(-x_act_arch))"
+eval_mode = "scalar"
+check_units = true
+description = "SiLU equals x times sigmoid(x)."
+
+[[equations.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.swiglu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "swiglu_act_arch"
+rhs = "value_swiglu_arch/(1 + exp(-gate_swiglu_arch))"
+eval_mode = "scalar"
+check_units = true
+description = "SwiGLU multiplies the value branch by SiLU applied to the gate branch."
+
+[[equations.references]]
+citation = "Activation definitions cover sigmoid, GeLU, SiLU, and SwiGLU pointwise transformations used in transformer blocks."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.layernorm_output"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "y_ln_arch"
+rhs = "(-mu_norm_arch + x_norm_arch)/sqrt(eps_norm_arch + var_norm_arch)"
+eval_mode = "scalar"
+check_units = true
+description = "LayerNorm subtracts the mean and divides by the standard deviation."
+
+[[equations.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.rmsnorm_output"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "y_rms_arch"
+rhs = "x_norm_arch/sqrt(eps_norm_arch + var_norm_arch)"
+eval_mode = "scalar"
+check_units = true
+description = "RMSNorm skips mean subtraction and divides by the root mean square scale."
+
+[[equations.references]]
+citation = "LayerNorm and RMSNorm are represented as dimensionless affine-free normalization transforms over hidden activations."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.flops_ffn_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_ffn_L_arch"
+rhs = "2*L_ctx_arch*P_ffn_layer_arch"
+eval_mode = "scalar"
+check_units = true
+description = "FFN FLOPs per layer for one sequence equal two FLOPs per parameter application times sequence length."
+
+[[equations.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[equations.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.flops_per_token_dense"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_tok_dense_arch"
+rhs = "L_model_arch*(F_attn_L_arch + F_ffn_L_arch + F_misc_L_arch)/L_ctx_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Dense forward FLOPs per token equal the per-layer full-sequence cost divided by sequence length, summed over layers."
+
+[[equations.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.flops_step_dense"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_step_dense_arch"
+rhs = "6*P_dense_arch*T_step_tok_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Common approximation: 6 * N_total * T. N_total includes the embedding table(s), and the attention score and value matmuls (which scale with context length) are left out. Kaplan et al. 2020 write C ~ 6 N B S with N the non-embedding parameters, so this is not their form. The two errors partly cancel: against exact Megatron accounting without recompute (Narayanan et al. 2021 Eq. 4 times 3/4) it is within 3% from about 1B parameters (GPT-3 175B: -2.7%) and 23% high for Pythia-70M, where the embedding table is most of the parameters."
+
+[[equations.references]]
+citation = "Kaplan et al., Scaling Laws for Neural Language Models, 2020, Table 1: C ~ 6 N B S with N the non-embedding parameter count. The graph uses total parameters instead."
+kind = "paper"
+year = 2020
+url = "https://arxiv.org/abs/2001.08361"
+
+[[equations.references]]
+citation = "Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM, SC21, Eq. 4: exact per-iteration FLOPs, 96 B s l h^2 (1 + s/(6h) + V/(16 l h)) with activation recompute."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2104.04473"
+doi = "10.1145/3458817.3476209"
+
+[[equations.references]]
+citation = "Dense transformer FLOP accounting separates FFN, attention, and miscellaneous per-layer work before converting full-sequence work to per-token work."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_cross_attn_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_xattn_arch"
+rhs = "P_attn_layer_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Cross-attention uses the same Q, K, V, O projection structure as self-attention."
+
+[[equations.references]]
+citation = "Encoder-decoder parameter accounting adds decoder cross-attention projection blocks to the ordinary transformer block stack."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_encoder_decoder_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_encdec_arch"
+rhs = "L_dec_arch*(P_block_arch + P_xattn_arch) + L_enc_arch*P_block_arch + P_embed_arch + P_out_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Encoder-decoder models add cross-attention blocks to decoder layers on top of the ordinary dense block structure."
+
+[[equations.references]]
+citation = "Encoder-decoder parameter accounting adds decoder cross-attention projection blocks to the ordinary transformer block stack."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.sparsity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "s_moe_arch"
+rhs = "N_exp_arch/k_exp_arch"
+eval_mode = "scalar"
+check_units = true
+description = "MoE sparsity ratio equals total experts divided by active experts."
+
+[[equations.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_shared_experts"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_shared_arch"
+rhs = "N_shared_exp_arch*P_shared_each_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Shared-expert parameters equal shared expert count times parameters per shared expert."
+
+[[equations.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_moe_layer_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_moe_layer_total_arch"
+rhs = "N_exp_arch*P_exp_each_arch + P_router_arch + P_shared_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Total MoE-layer parameters include all experts, shared experts, and the router."
+
+[[equations.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_moe_layer_active"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_moe_layer_active_arch"
+rhs = "P_exp_each_arch*k_exp_arch + P_router_arch + P_shared_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Active MoE-layer parameters include only the active experts plus shared experts and the router."
+
+[[equations.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_total_moe"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_moe_total_arch"
+rhs = "L_moe_arch*P_moe_layer_total_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Total MoE parameters equal MoE layers times parameters instantiated per MoE layer."
+
+[[equations.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.params_active_moe"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_moe_active_arch"
+rhs = "L_moe_arch*P_moe_layer_active_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Active MoE parameters per token path equal MoE layers times active parameters per MoE layer."
+
+[[equations.references]]
+citation = "MoE parameter accounting distinguishes instantiated expert parameters from active per-token expert parameters and always includes shared experts and router parameters in the layer total."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.expert_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_exp_arch"
+rhs = "T_moe_batch_arch*k_exp_arch*rho_cap_arch/N_exp_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Expert capacity equals mean routed tokens per expert times the capacity factor."
+
+[[equations.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.load_balance_loss"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "L_bal_arch"
+rhs = "N_exp_arch*S_bal_arch"
+eval_mode = "scalar"
+check_units = true
+description = "The common MoE auxiliary balancing loss is number_of_experts times the sum over experts of token fraction times average routing probability."
+
+[[equations.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.router_z_loss"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "L_z_arch"
+rhs = "logZ_arch**2"
+eval_mode = "scalar"
+check_units = true
+description = "Router z-loss penalizes the square of log Z."
+
+[[equations.references]]
+citation = "MoE routing metadata tracks total experts, active experts, routed token capacity, router penalties, and load-balancing terms as dimensionless routing counts or losses."
+kind = "model"
+
+[[equations]]
+name = "arch.eq.flops_step_moe"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_step_moe_arch"
+rhs = "6*P_moe_active_arch*T_step_tok_arch"
+eval_mode = "scalar"
+check_units = true
+description = "MoE training FLOPs depend on active parameters, not total instantiated parameters."
+
+[[equations.references]]
+citation = "MoE training FLOP accounting uses active parameters per token path rather than total instantiated expert parameters."
+kind = "model"

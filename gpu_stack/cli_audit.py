@@ -1,30 +1,32 @@
 """The `stats` and `audit` subcommands of the gpu_stack CLI.
 
-`stats` prints registry counts and metadata coverage. `audit` adds
-graph-integrity signals — cycles, collapsed equations, unresolved raw
-symbols, orphan value equations, oversized files — and can return nonzero
-so CI can gate on a broken graph.
+`stats` prints registry counts, scope tiers, and metadata coverage. `audit` adds
+graph-integrity signals — cycles, collapsed equations, unresolved raw symbols,
+orphan value equations, optional `--check-units` dimensional & 8x bit/byte scale
+verification — and can return nonzero so CI can gate on a broken graph.
 """
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import List, Tuple
-
-import sympy as sp
+from typing import Dict, List, Tuple
 
 import gpu_stack
 from gpu_stack import Registry
 from gpu_stack.core import Approximation
-from gpu_stack.core.units import undecided_unit_checks
 from gpu_stack.cli_common import _repo_root, _require_source_tree
+
 
 def cmd_stats(_args: argparse.Namespace) -> int:
     stats = Registry.stats()
     print("Registry stats:")
     for key in ("systems", "variables", "constants", "equations", "root_inputs", "leaves"):
         print(f"  {key:<14} {stats[key]}")
+    print()
+    print("Scope tiers:")
+    for sys_obj in Registry.systems.values():
+        print(f"  {sys_obj.scope:<18} {sys_obj.tier:<18} ({len(sys_obj.variables)} vars, {len(sys_obj.equations)} eqs)")
     print()
     print("Coverage:")
     for key, value in Registry.coverage().items():
@@ -72,20 +74,38 @@ def cmd_audit(args: argparse.Namespace) -> int:
         topo_len = 0
         topo_error = str(exc)
 
-    collapsed = [
-        e.name for e in Registry.equations.values()
-        if e.as_sympy() in (sp.S.true, sp.S.false)
-    ]
-    collapsed_approximation_validity = [
-        e.name for e in Registry.equations.values()
-        if isinstance(e, Approximation)
-        and getattr(e, "validity", None) in (sp.S.true, sp.S.false, True, False)
-    ]
-    raw_symbols = {
-        e.name: sorted(str(s) for s in e.raw_dependency_symbols())
-        for e in Registry.equations.values()
-        if e.raw_dependency_symbols()
-    }
+    collapsed: List[str] = []
+    collapsed_approximation_validity: List[str] = []
+    raw_symbols: Dict[str, List[str]] = {}
+
+    if Registry._ir_pristine:
+        for e in Registry.equations.values():
+            ir = getattr(e, "_ir", None)
+            if ir is not None:
+                if isinstance(e, Approximation):
+                    vc = ir.get("validity_cond")
+                    if vc is None or vc.get("op") in ("true", "false"):
+                        collapsed_approximation_validity.append(e.name)
+                if ir.get("eval_mode") != "scalar":
+                    try:
+                        rs = e.raw_dependency_symbols()
+                        if rs:
+                            raw_symbols[e.name] = sorted(str(s) for s in rs)
+                    except ImportError:
+                        pass
+    else:
+        import sympy as sp
+        for e in Registry.equations.values():
+            if e.as_sympy() in (sp.S.true, sp.S.false):
+                collapsed.append(e.name)
+            if isinstance(e, Approximation) and getattr(e, "validity", None) in (
+                sp.S.true, sp.S.false, True, False
+            ):
+                collapsed_approximation_validity.append(e.name)
+            rs = e.raw_dependency_symbols()
+            if rs:
+                raw_symbols[e.name] = sorted(str(s) for s in rs)
+
     orphan_value_equations = [
         e.name for e in Registry.equations.values()
         if e.role is not gpu_stack.RelationRole.CONSTRAINT
@@ -95,22 +115,32 @@ def cmd_audit(args: argparse.Namespace) -> int:
         v.name for v in Registry.variables.values()
         if v.has_multiple_definitions()
     ]
-    # Unit checks SymPy could not decide. Reported, never a hard failure.
-    unit_undecided = {
-        name: reason
-        for name, reason in undecided_unit_checks().items()
-        if name in Registry.equations
-    }
-    large_scope_files = _large_scope_files(args.large_file_threshold)
-    large_project_files = _large_project_files(args.large_file_threshold)
+
+    unit_failures: List[str] = []
+    unit_checked = 0
+    unit_undecided: Dict[str, str] = {}
+    if getattr(args, "check_units", False):
+        from gpu_stack.core.symbolic_bridge import check_all_registry_units
+        unit_checked, unit_failures, raw_undecided = check_all_registry_units()
+        unit_undecided = {
+            name: reason
+            for name, reason in raw_undecided.items()
+            if name in Registry.equations
+        }
+
+    large_scope_files = _large_scope_files(getattr(args, "large_file_threshold", 700))
+    large_project_files = _large_project_files(getattr(args, "large_file_threshold", 700))
     positive_symbols = [
         v.name for v in Registry.variables.values()
-        if v.symbol.is_positive is True
+        if v.assumptions.get("positive") is True
     ]
     forced_noninteger = [
         v.name for v in Registry.variables.values()
-        if v.symbol.is_integer is False
+        if v.assumptions.get("integer") is False
     ]
+    circuit_ref_scopes = sorted(
+        s.scope for s in Registry.systems.values() if s.tier == "circuit_reference"
+    )
 
     hard_failures = (
         len(cycles)
@@ -118,11 +148,13 @@ def cmd_audit(args: argparse.Namespace) -> int:
         + len(collapsed_approximation_validity)
         + len(raw_symbols)
         + len(orphan_value_equations)
+        + len(unit_failures)
         + (1 if topo_error or topo_len != len(Registry.variables) else 0)
     )
 
     print("Audit:")
     print(f"  systems                         {stats['systems']}")
+    print(f"  circuit_reference_scopes        {', '.join(circuit_ref_scopes) or 'none'}")
     print(f"  variables                       {stats['variables']}")
     print(f"  constants                       {stats['constants']}")
     print(f"  equations                       {stats['equations']}")
@@ -137,6 +169,9 @@ def cmd_audit(args: argparse.Namespace) -> int:
     print(f"  multi_definition_variables      {len(multi_definition)}")
     print(f"  positive_symbols                {len(positive_symbols)}")
     print(f"  forced_noninteger_symbols       {len(forced_noninteger)}")
+    if getattr(args, "check_units", False):
+        print(f"  unit_checks_verified            {unit_checked}")
+        print(f"  unit_check_failures             {len(unit_failures)}")
     print(f"  unit_checks_undecided           {len(unit_undecided)}")
     print(f"  large_scope_files               {len(large_scope_files)}")
     print(f"  large_project_files             {len(large_project_files)}")
@@ -145,6 +180,12 @@ def cmd_audit(args: argparse.Namespace) -> int:
     print("Metadata:")
     for key, value in coverage.items():
         print(f"  {key:<30} {value}")
+
+    if unit_failures:
+        print()
+        print("Unit check failures:")
+        for msg in unit_failures:
+            print(f"  {msg}")
 
     if args.details:
         print()

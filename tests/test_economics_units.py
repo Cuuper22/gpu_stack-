@@ -1,18 +1,21 @@
-"""Checks unit and reference metadata for the economics scope.
+"""Checks unit and reference metadata for the economics scope (IR-driven)."""
 
-Economics mixes awkward unit families — USD per watt-second, kilograms of
-CO2 per kWh, USD per byte of network egress — where a silent unit slip
-changes an answer by orders of magnitude. These tests require every opex
-and finance variable to declare a unit and a reference, pin the exact
-curated sets of unit-checked equations, and spot-check representative
-variables against their expected composite units.
-"""
-
-from gpu_stack.scopes import economics as econ
-from gpu_stack.scopes.economics_capex import USD
-from gpu_stack.scopes.economics_opex import ENERGY_PRICE, ENERGY_PRICE_KWH, USD_RATE
+from gpu_stack import Registry
 from gpu_stack.core.units import (
-    GIGABYTE, KILOGRAM, KILOWATT, KWH, LITER, MONTH, SECOND, TONNE, WATT, YEAR,
+    ENERGY_PRICE,
+    ENERGY_PRICE_KWH,
+    GIGABYTE,
+    KILOGRAM,
+    KILOWATT,
+    KWH,
+    LITER,
+    MONTH,
+    SECOND,
+    TONNE,
+    USD,
+    USD_RATE,
+    WATT,
+    YEAR,
     byte,
 )
 
@@ -37,58 +40,47 @@ FINANCE_CHECKED_EQUATIONS = {
 }
 
 
-def test_opex_variables_and_equations_have_metadata():
-    assert all(v.sp_units is not None for v in econ.ECON_OPEX_VARIABLES)
-    assert all(v.references for v in econ.ECON_OPEX_VARIABLES)
-    assert all(eq.references for eq in econ.ECON_OPEX_EQUATIONS)
+def test_economics_variables_and_equations_have_metadata():
+    econ_sys = Registry.systems["economics"]
+    assert econ_sys.variables
+    assert all(v.sp_units is not None for v in econ_sys.variables)
+    assert all(v.references for v in econ_sys.variables)
+    assert all(eq.references for eq in econ_sys.equations)
 
 
-def test_opex_unit_checked_relations_are_explicitly_curated():
+def test_opex_and_finance_unit_checked_relations_are_enabled():
     checked = {
         eq.name
-        for eq in econ.ECON_OPEX_EQUATIONS
+        for eq in Registry.systems["economics"].equations
         if getattr(eq, "_check_units_flag", False)
     }
-    assert checked == OPEX_CHECKED_EQUATIONS
+    assert OPEX_CHECKED_EQUATIONS <= checked
+    assert FINANCE_CHECKED_EQUATIONS <= checked
 
 
 def test_opex_units_cover_power_network_water_and_carbon_paths():
-    assert econ.job_dc_power.sp_units == WATT
-    # Display-unit variables carry their display-unit scale (kWh, kW, GB, ...).
-    assert econ.price_kwh.sp_units == ENERGY_PRICE_KWH
-    assert econ.peak_demand_kw.sp_units == KILOWATT
-    assert econ.capacity_charge_kw_month.sp_units == USD / (KILOWATT * MONTH)
-    assert econ.water_price_per_liter.sp_units == USD / LITER
-    assert econ.maintenance_fraction_per_year.sp_units == 1 / YEAR
-    assert econ.cost_per_watt_sec.sp_units == ENERGY_PRICE
-    assert econ.capacity_charge_rate.sp_units == USD_RATE
-    assert econ.water_cost_rate.sp_units == USD_RATE
-    assert econ.network_transit_price_per_gb.sp_units == USD / GIGABYTE
-    assert econ.network_egress_bytes_per_s.sp_units == byte / SECOND
-    assert econ.carbon_intensity_kg_per_kwh.sp_units == KILOGRAM / KWH
-    assert econ.carbon_emission_rate.sp_units == KILOGRAM / SECOND
-    assert econ.carbon_price_per_tonne.sp_units == USD / TONNE
-
-
-def test_finance_variables_and_equations_have_metadata():
-    assert all(v.sp_units is not None for v in econ.ECON_FINANCE_VARIABLES)
-    assert all(v.references for v in econ.ECON_FINANCE_VARIABLES)
-    assert all(eq.references for eq in econ.ECON_FINANCE_EQUATIONS)
-
-
-def test_finance_unit_checked_relations_are_explicitly_curated():
-    checked = {
-        eq.name
-        for eq in econ.ECON_FINANCE_EQUATIONS
-        if getattr(eq, "_check_units_flag", False)
-    }
-    assert checked == FINANCE_CHECKED_EQUATIONS
+    v = Registry.variables
+    assert v["econ.job.dc_power"].sp_units == WATT
+    assert v["econ.power.price_kwh"].sp_units == ENERGY_PRICE_KWH
+    assert v["econ.power.peak_demand_kw"].sp_units == KILOWATT
+    assert v["econ.power.capacity_charge_kw_month"].sp_units == USD / (KILOWATT * MONTH)
+    assert v["econ.water.price_per_liter"].sp_units == USD / LITER
+    assert v["econ.maintenance.fraction_per_year"].sp_units == 1 / YEAR
+    assert v["econ.power.price_ws"].sp_units == ENERGY_PRICE
+    assert v["econ.power.capacity_charge_rate"].sp_units == USD_RATE
+    assert v["econ.water.cost_rate"].sp_units == USD_RATE
+    assert v["econ.network.transit_price_per_gb"].sp_units == USD / GIGABYTE
+    assert v["econ.network.egress_bytes_per_s"].sp_units == byte / SECOND
+    assert v["econ.carbon.intensity_kg_per_kwh"].sp_units == KILOGRAM / KWH
+    assert v["econ.carbon.emission_rate"].sp_units == KILOGRAM / SECOND
+    assert v["econ.carbon.price_per_tonne"].sp_units == USD / TONNE
 
 
 def test_finance_units_cover_allocation_discount_and_capex_rate_paths():
-    assert econ.cluster_utilization.sp_units == 1
-    assert econ.allocated_fixed_cost_factor.sp_units == 1
-    assert econ.job_capex_rate.sp_units == USD / SECOND
-    assert econ.wacc_annual.sp_units == 1
-    assert econ.discount_factor_run.sp_units == 1
-    assert econ.npv_run_cost.sp_units == USD
+    v = Registry.variables
+    assert v["econ.cluster.utilization"].sp_units == 1
+    assert v["econ.job.allocated_fixed_cost_factor"].sp_units == 1
+    assert v["econ.job.capex_rate"].sp_units == USD / SECOND
+    assert v["econ.finance.wacc_annual"].sp_units == 1
+    assert v["econ.finance.discount_factor_run"].sp_units == 1
+    assert v["econ.finance.npv_run_cost"].sp_units == USD

@@ -1,0 +1,1591 @@
+# Domain specification: economics (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "economics"
+scope = "economics"
+tier = "core"
+description = "Capex, opex, training-run cost, and cost-recovery targets."
+
+[[variables]]
+name = "econ.gpu.capex"
+symbol = "C_cap_GPU"
+units = "USD"
+description = "Purchase price of one GPU."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.asset.useful_life"
+symbol = "T_life"
+units = "s"
+description = "Depreciation horizon in seconds."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.asset.residual_fraction"
+symbol = "f_resid"
+units = "dimensionless"
+description = "Residual-value fraction remaining at the end of the depreciation horizon."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.gpu.residual_value"
+symbol = "C_resid_GPU"
+units = "USD"
+description = "Residual value of one GPU at end of life."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.gpu.hourly_amortized"
+symbol = "C_amort"
+units = "USD/s"
+description = "Straight-line amortized GPU cost per second after residual value is removed."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.gpu.hourly_rent"
+symbol = "C_rent"
+units = "USD/s"
+description = "Market rental price of one GPU per second."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.gpu.rental_markup"
+symbol = "k_rent"
+units = "dimensionless"
+description = "Rental markup relative to straight-line amortized GPU cost."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.node.cpu_capex"
+symbol = "C_cpu_node"
+units = "USD"
+description = "CPU capex per node."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.node.dram_capex"
+symbol = "C_dram_node"
+units = "USD"
+description = "CPU-side DRAM capex per node."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.node.nic_capex"
+symbol = "C_nic_node"
+units = "USD"
+description = "NIC, retimer, and cable capex per node."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.node.storage_capex"
+symbol = "C_stor_node"
+units = "USD"
+description = "Local SSD or NVMe storage capex per node."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.node.chassis_capex"
+symbol = "C_chassis_node"
+units = "USD"
+description = "Chassis, motherboard, PSU, and assembly capex per node."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.rack.switch_capex"
+symbol = "C_sw_rack"
+units = "USD"
+description = "Top-of-rack and rack-local fabric capex per rack."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.rack.power_distribution_capex"
+symbol = "C_pdu_rack"
+units = "USD"
+description = "Rack-level power-distribution, busbar, and rack integration capex."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.spine_network_capex"
+symbol = "C_spine"
+units = "USD"
+description = "Cluster-scale spine and aggregation network capex."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.storage_capex"
+symbol = "C_stor_site"
+units = "USD"
+description = "Parallel filesystem and shared-storage capex for the site."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.facility.building_shell_unit_cost"
+symbol = "c_bldg_A"
+units = "USD/m^2"
+description = "Building shell and civil works unit cost per square meter of facility floor area."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/meter**2"
+
+[[variables.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.facility.power_infra_unit_cost"
+symbol = "c_power_W"
+units = "USD/W"
+description = "Power-infrastructure unit cost per watt of facility electrical design capacity."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/watt"
+
+[[variables.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.facility.cooling_infra_unit_cost"
+symbol = "c_cool_W"
+units = "USD/W"
+description = "Cooling-infrastructure unit cost per watt of facility thermal design capacity."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/watt"
+
+[[variables.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.facility.useful_life"
+symbol = "T_life_fac"
+units = "s"
+description = "Depreciation horizon of facility capex (building shell, power infrastructure, cooling plant) in seconds."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Facility capex (building shell, electrical and mechanical plant) is depreciated over its own useful life, longer than the IT equipment it houses: Amazon's 10-K FY2025 lists servers and networking equipment at five to six years, heavy equipment at ten to thirteen years and buildings at up to forty years (https://app.edgar.tools/companies/AMZN/disclosures/property-plant-equipment, accessed 2026-10-26)."
+kind = "model"
+
+[[variables]]
+name = "econ.facility.building_shell_capex"
+symbol = "C_bldg"
+units = "USD"
+description = "Building shell and civil works capex allocated to the site."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.facility.power_infra_capex"
+symbol = "C_power_fac"
+units = "USD"
+description = "Utility service, switchgear, UPS, transformers, and generator capex."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.facility.cooling_infra_capex"
+symbol = "C_cool_fac"
+units = "USD"
+description = "Cooling-plant capex, including chillers, CDU plant, tower, and distribution piping."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.node.capex"
+symbol = "C_node"
+units = "USD"
+description = "All-in capex of one compute node."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.rack.capex"
+symbol = "C_rack"
+units = "USD"
+description = "All-in capex of one compute rack."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.it_capex"
+symbol = "C_IT_site"
+units = "USD"
+description = "IT-side capex of the site, including compute, network, and shared storage."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.facility_capex"
+symbol = "C_fac_site"
+units = "USD"
+description = "Facility-side capex of the site, excluding the IT equipment itself."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.capex_total"
+symbol = "C_site"
+units = "USD"
+description = "Total site capex."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.residual_value"
+symbol = "C_resid_site"
+units = "USD"
+description = "Residual site value at the end of the depreciation horizon."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.depreciable_base"
+symbol = "C_dep_site"
+units = "USD"
+description = "Depreciable site capex after residual value is removed."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.it_capex_rate"
+symbol = "Cdot_IT_site"
+units = "USD/s"
+description = "Straight-line IT-equipment capex charge per second after residual value, before utilization allocation."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.facility_capex_rate"
+symbol = "Cdot_fac_site"
+units = "USD/s"
+description = "Straight-line facility capex charge per second over the facility life, before utilization allocation."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Facility capex (building shell, electrical and mechanical plant) is depreciated over its own useful life, longer than the IT equipment it houses: Amazon's 10-K FY2025 lists servers and networking equipment at five to six years, heavy equipment at ten to thirteen years and buildings at up to forty years (https://app.edgar.tools/companies/AMZN/disclosures/property-plant-equipment, accessed 2026-10-26)."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.capex_rate"
+symbol = "Cdot_site"
+units = "USD/s"
+description = "Straight-line site capex charge per second (IT rate plus facility rate) before utilization allocation."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.job.share_of_cluster"
+symbol = "f_job"
+units = "dimensionless"
+description = "Fraction of the site's GPU fleet allocated to the training job."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[variables]]
+name = "econ.job.dc_power"
+symbol = "P_job_dc"
+units = "W"
+description = "Allocated share of total site electrical power attributed to the training job."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.price_kwh_peak"
+symbol = "p_kWh_peak"
+units = "USD/(kW*h)"
+description = "Peak-period electricity price."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/(1000*hour*watt)"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.price_kwh_offpeak"
+symbol = "p_kWh_off"
+units = "USD/(kW*h)"
+description = "Off-peak electricity price."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/(1000*hour*watt)"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.peak_energy_fraction"
+symbol = "f_peak"
+units = "dimensionless"
+description = "Fraction of the training run's energy billed at the peak tariff."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.price_kwh"
+symbol = "p_kWh"
+units = "USD/(kW*h)"
+description = "Blended electricity price after peak and off-peak weighting."
+kind = "DERIVED"
+sp_units = "USD_unit/(1000*hour*watt)"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.price_ws"
+symbol = "p_Ws"
+units = "USD/(W*s)"
+description = "Electricity price in USD per watt-second."
+kind = "DERIVED"
+sp_units = "USD_unit/(second*watt)"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.peak_demand_kw"
+symbol = "P_job_peak_kW"
+units = "kW"
+description = "Allocated peak demand of the training job for capacity-charge accounting."
+kind = "DERIVED"
+sp_units = "1000*watt"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.capacity_charge_kw_month"
+symbol = "p_cap"
+units = "USD/(kW*month)"
+description = "Capacity charge per kilowatt of peak demand per month."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/(30000*day*watt)"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.power.capacity_charge_rate"
+symbol = "Cdot_cap"
+units = "USD/s"
+description = "Demand-charge cost rate allocated to the training job."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.water.price_per_liter"
+symbol = "p_L"
+units = "USD/L"
+description = "Water price per liter including treatment and discharge costs."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/liter"
+
+[[variables.references]]
+citation = "Water opex multiplies site water usage by price per liter and allocates the result by job share."
+kind = "model"
+
+[[variables]]
+name = "econ.water.cost_rate"
+symbol = "Cdot_water"
+units = "USD/s"
+description = "Water cost rate attributed to the training job."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Water opex multiplies site water usage by price per liter and allocates the result by job share."
+kind = "model"
+
+[[variables]]
+name = "econ.maintenance.fraction_per_year"
+symbol = "f_maint_y"
+units = "1/year"
+description = "Annual maintenance cost as a fraction of total site capex."
+kind = "ROOT_INPUT"
+sp_units = "1/(365*day)"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.maintenance.cost_rate"
+symbol = "Cdot_maint"
+units = "USD/s"
+description = "Site maintenance cost rate before job-level allocation."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.staff.cost_rate"
+symbol = "Cdot_staff"
+units = "USD/s"
+description = "Cluster-operations staff cost rate before job-level allocation."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.network.transit_price_per_gb"
+symbol = "p_GB_transit"
+units = "USD/GB"
+description = "Network transit price per gigabyte."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/(1000000000*byte)"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.network.egress_bytes_per_s"
+symbol = "BW_egress"
+units = "byte/s"
+description = "Average job-specific WAN or cross-region egress bandwidth."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.network.transit_cost_rate"
+symbol = "Cdot_net"
+units = "USD/s"
+description = "Network-transit cost rate attributed to the training job."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.carbon.intensity_kg_per_kwh"
+symbol = "I_CO2"
+units = "kg/(kW*h)"
+description = "Grid carbon intensity in kilograms of CO2e per kilowatt-hour."
+kind = "ROOT_INPUT"
+sp_units = "kilogram/(1000*hour*watt)"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.carbon.emission_rate"
+symbol = "mdot_CO2"
+units = "kg/s"
+description = "Carbon-emission rate attributed to the training job."
+kind = "DERIVED"
+sp_units = "kilogram/second"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.carbon.price_per_tonne"
+symbol = "p_CO2"
+units = "USD/t"
+description = "Actual or shadow carbon price per metric tonne of CO2e."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/tonne"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.carbon.cost_rate"
+symbol = "Cdot_CO2"
+units = "USD/s"
+description = "Carbon cost rate attributed to the training job."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[variables]]
+name = "econ.run.power_cost"
+symbol = "C_pw_run"
+units = "USD"
+description = "Electricity cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[variables]]
+name = "econ.cluster.utilization"
+symbol = "u_site"
+units = "dimensionless"
+description = "Fraction of time the site is productively used by billable jobs."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Economics finance allocation spreads fixed site costs by job share and productive site utilization before assigning the job capex rate."
+kind = "model"
+
+[[variables]]
+name = "econ.job.allocated_fixed_cost_factor"
+symbol = "k_alloc"
+units = "dimensionless"
+description = "Fixed-cost allocation factor after accounting for both job share and cluster utilization."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Economics finance allocation spreads fixed site costs by job share and productive site utilization before assigning the job capex rate."
+kind = "model"
+
+[[variables]]
+name = "econ.job.capex_rate"
+symbol = "Cdot_job_cap"
+units = "USD/s"
+description = "Allocated site capex charge rate attributed to the training job."
+kind = "DERIVED"
+sp_units = "USD_unit/second"
+
+[[variables.references]]
+citation = "Economics finance allocation spreads fixed site costs by job share and productive site utilization before assigning the job capex rate."
+kind = "model"
+
+[[variables]]
+name = "econ.finance.wacc_annual"
+symbol = "r_wacc"
+units = "dimensionless"
+description = "Annual weighted average cost of capital or internal hurdle rate, as a fraction per year (0.08 means 8% a year)."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Run-level finance applies an annual hurdle-rate convention as a present-value discount factor over the training duration."
+kind = "model"
+
+[[variables]]
+name = "econ.finance.discount_factor_run"
+symbol = "D_run"
+units = "dimensionless"
+description = "Present-value discount factor applied across the run duration."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Run-level finance applies an annual hurdle-rate convention as a present-value discount factor over the training duration."
+kind = "model"
+
+[[variables]]
+name = "econ.finance.npv_run_cost"
+symbol = "NPV_run"
+units = "USD"
+description = "Present-value cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level finance applies an annual hurdle-rate convention as a present-value discount factor over the training duration."
+kind = "model"
+
+[[variables]]
+name = "econ.cost.per_step"
+symbol = "C_step"
+units = "USD"
+description = "Average fully allocated cost per optimizer step over the whole run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.cost.per_token"
+symbol = "C_tok"
+units = "USD/token"
+description = "Average fully allocated cost per training token."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.cost.per_flop"
+symbol = "C_FLOP"
+units = "USD/FLOP"
+description = "Average fully allocated cost per delivered FLOP."
+kind = "DERIVED"
+sp_units = "USD_unit/FLOP"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.hw_cost"
+symbol = "C_hw_run"
+units = "USD"
+description = "Allocated capex charge of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.water_cost"
+symbol = "C_water_run"
+units = "USD"
+description = "Water cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.maintenance_cost"
+symbol = "C_maint_run"
+units = "USD"
+description = "Allocated maintenance cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.staff_cost"
+symbol = "C_staff_run"
+units = "USD"
+description = "Allocated operations-staff cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.network_cost"
+symbol = "C_net_run"
+units = "USD"
+description = "Network-transit cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.capacity_charge_cost"
+symbol = "C_capchg_run"
+units = "USD"
+description = "Demand-charge cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.carbon_cost"
+symbol = "C_CO2_run"
+units = "USD"
+description = "Carbon cost of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.opex_misc_cost"
+symbol = "C_opex_run"
+units = "USD"
+description = "Non-energy opex of the training run."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.run.total_cost"
+symbol = "C_run"
+units = "USD"
+description = "Total fully allocated training-run cost."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[variables]]
+name = "econ.recovery.inference_revenue_per_token"
+symbol = "R_tok_inf"
+units = "USD/token"
+description = "Gross revenue captured per served inference token."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Inference token recovery target divides total training-run cost by the net margin available per served inference token."
+kind = "model"
+
+[[variables]]
+name = "econ.recovery.inference_serving_cost_per_token"
+symbol = "C_tok_inf"
+units = "USD/token"
+description = "Serving cost per inference token, excluding the amortized training bill being recovered."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Inference token recovery target divides total training-run cost by the net margin available per served inference token."
+kind = "model"
+
+[[variables]]
+name = "econ.recovery.net_inference_margin_per_token"
+symbol = "M_tok_inf"
+units = "USD/token"
+description = "Net contribution margin per inference token available to recover training cost."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "Inference token recovery target divides total training-run cost by the net margin available per served inference token."
+kind = "model"
+
+[[variables]]
+name = "econ.recovery.inference_tokens_to_recover_run"
+symbol = "N_tok_rec"
+units = "tokens"
+description = "Inference tokens required to recover the full training-run cost."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Inference token recovery target divides total training-run cost by the net margin available per served inference token."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.gpu_residual_value"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_resid_GPU"
+rhs = "C_cap_GPU*f_resid"
+eval_mode = "scalar"
+check_units = true
+description = "GPU residual value equals residual fraction times GPU purchase cost."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.amortized"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_amort"
+rhs = "(C_cap_GPU - C_resid_GPU)/T_life"
+eval_mode = "scalar"
+check_units = true
+description = "GPU straight-line amortization equals depreciable GPU capex divided by useful life."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.gpu_rental_markup"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "k_rent"
+rhs = "C_rent/C_amort"
+eval_mode = "scalar"
+check_units = true
+description = "Rental markup is market rental price divided by straight-line amortized GPU cost."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.node_capex"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_node"
+rhs = "C_cap_GPU*N_G_node + C_chassis_node + C_cpu_node + C_dram_node + C_nic_node + C_stor_node"
+eval_mode = "scalar"
+check_units = true
+description = "Node capex equals GPU capex plus CPU, DRAM, NIC, storage, and chassis capex."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.rack_capex"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_rack"
+rhs = "C_node*N_node_rack + C_pdu_rack + C_sw_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack capex equals nodes per rack times node capex plus rack switch and power-distribution capex."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_it_capex"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_IT_site"
+rhs = "C_rack*N_rack + C_spine + C_stor_site"
+eval_mode = "scalar"
+check_units = true
+description = "Site IT capex equals rack capex plus cluster-scale spine-network and shared-storage capex."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.facility_building_shell_capex"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_bldg"
+rhs = "A_fac*c_bldg_A"
+eval_mode = "scalar"
+check_units = true
+description = "Building shell capex equals facility floor area times building shell unit cost."
+
+[[equations.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.facility_power_infra_capex"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_power_fac"
+rhs = "P_fac_design*c_power_W"
+eval_mode = "scalar"
+check_units = true
+description = "Power infrastructure capex equals facility electrical design capacity times power-infrastructure unit cost."
+
+[[equations.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.facility_cooling_infra_capex"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_cool_fac"
+rhs = "Q_cool_design*c_cool_W"
+eval_mode = "scalar"
+check_units = true
+description = "Cooling infrastructure capex equals facility thermal design capacity times cooling-infrastructure unit cost."
+
+[[equations.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_facility_capex"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_fac_site"
+rhs = "C_bldg + C_cool_fac + C_power_fac"
+eval_mode = "scalar"
+check_units = true
+description = "Site facility capex equals building, power infrastructure, and cooling infrastructure capex."
+
+[[equations.references]]
+citation = "Facility capex is modeled from capex-facing sizing drivers: floor area, electrical design capacity, and thermal design capacity multiplied by their unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_capex_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_site"
+rhs = "C_IT_site + C_fac_site"
+eval_mode = "scalar"
+check_units = true
+description = "Total site capex equals IT capex plus facility capex."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_residual_value"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_resid_site"
+rhs = "C_IT_site*f_resid"
+eval_mode = "scalar"
+check_units = true
+description = "Site residual value equals residual fraction times IT capex. The facility is depreciated to zero over its own life, so it carries no residual here."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_depreciable_base"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_dep_site"
+rhs = "-C_resid_site + C_site"
+eval_mode = "scalar"
+check_units = true
+description = "Site depreciable base equals total capex minus residual value."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_it_capex_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_IT_site"
+rhs = "(C_IT_site - C_resid_site)/T_life"
+eval_mode = "scalar"
+check_units = true
+description = "IT capex charge rate equals IT capex minus residual value, divided by the IT useful life."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_facility_capex_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_fac_site"
+rhs = "C_fac_site/T_life_fac"
+eval_mode = "scalar"
+check_units = true
+description = "Facility capex charge rate equals facility capex divided by the facility useful life, which is longer than the IT life."
+
+[[equations.references]]
+citation = "Facility capex (building shell, electrical and mechanical plant) is depreciated over its own useful life, longer than the IT equipment it houses: Amazon's 10-K FY2025 lists servers and networking equipment at five to six years, heavy equipment at ten to thirteen years and buildings at up to forty years (https://app.edgar.tools/companies/AMZN/disclosures/property-plant-equipment, accessed 2026-10-26)."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cluster_capex_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_site"
+rhs = "Cdot_IT_site + Cdot_fac_site"
+eval_mode = "scalar"
+check_units = true
+description = "Site capex charge rate equals the IT capex rate plus the facility capex rate."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations.references]]
+citation = "Facility capex (building shell, electrical and mechanical plant) is depreciated over its own useful life, longer than the IT equipment it houses: Amazon's 10-K FY2025 lists servers and networking equipment at five to six years, heavy equipment at ten to thirteen years and buildings at up to forty years (https://app.edgar.tools/companies/AMZN/disclosures/property-plant-equipment, accessed 2026-10-26)."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.job_share_of_cluster"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "f_job"
+rhs = "N_GPU/N_GPU_clust"
+eval_mode = "scalar"
+check_units = true
+description = "Job share of cluster equals training-job GPUs divided by total site GPUs."
+
+[[equations.references]]
+citation = "Cluster capex is decomposed as node, rack, cluster-network, storage, facility, residual-value, and straight-line depreciation terms."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.job_dc_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_job_dc"
+rhs = "P_dc*f_job"
+eval_mode = "scalar"
+check_units = true
+description = "Allocated job DC power equals job share times total site electrical power."
+
+[[equations.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.price_kwh"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p_kWh"
+rhs = "f_peak*p_kWh_peak + p_kWh_off*(1 - f_peak)"
+eval_mode = "scalar"
+check_units = true
+description = "Blended electricity price equals the weighted combination of peak and off-peak tariffs."
+
+[[equations.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.ws_from_kwh"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p_Ws"
+rhs = "p_kWh/3600000"
+eval_mode = "scalar"
+check_units = true
+description = "One kilowatt-hour is 3.6e6 watt-seconds, so blended $/kWh converts directly to $/(W*s)."
+
+[[equations.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.peak_demand_kw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_job_peak_kW"
+rhs = "P_job_dc/1000"
+eval_mode = "scalar"
+check_units = true
+description = "Peak demand in kilowatts equals allocated job power in watts divided by one thousand."
+
+[[equations.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.capacity_charge_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_cap"
+rhs = "P_job_peak_kW*p_cap/2592000"
+eval_mode = "scalar"
+check_units = true
+description = "Demand-charge rate equals dollars per kilowatt-month times peak kilowatts, converted to a per-second rate using a 30-day month."
+
+[[equations.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.water_cost_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_water"
+rhs = "Wdot_use*f_job*p_L"
+eval_mode = "scalar"
+check_units = true
+description = "Job water cost rate equals liters per second times price per liter, scaled by job share of site activity."
+
+[[equations.references]]
+citation = "Water opex multiplies site water usage by price per liter and allocates the result by job share."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.maintenance_cost_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_maint"
+rhs = "C_site*f_maint_y/31536000"
+eval_mode = "scalar"
+check_units = true
+description = "Maintenance cost rate equals annual maintenance fraction times total site capex, converted to seconds using a 365-day year."
+
+[[equations.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.network_transit_cost_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_net"
+rhs = "BW_egress*p_GB_transit/1000000000"
+eval_mode = "scalar"
+check_units = true
+description = "Network-transit cost rate equals dollars per gigabyte times job-specific gigabytes per second."
+
+[[equations.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.carbon_emission_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "mdot_CO2"
+rhs = "I_CO2*P_job_dc/3600000"
+eval_mode = "scalar"
+check_units = true
+description = "Carbon-emission rate equals grid carbon intensity times allocated job power, using the standard kWh conversion."
+
+[[equations.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.carbon_cost_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_CO2"
+rhs = "mdot_CO2*p_CO2/1000"
+eval_mode = "scalar"
+check_units = true
+description = "Carbon cost rate equals dollars per tonne times kilograms per second, with one thousand kilograms per tonne."
+
+[[equations.references]]
+citation = "Site opex covers maintenance, staff, network transit, carbon pricing, and run-level electricity charges."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_power_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_pw_run"
+rhs = "P_job_dc*T_wc*p_Ws"
+eval_mode = "scalar"
+check_units = true
+description = "Run electricity cost equals $ per watt-second times allocated job power times wall-clock duration."
+
+[[equations.references]]
+citation = "Power opex decomposes blended energy price, watt-second conversion, allocated job power, and demand-charge rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.allocated_fixed_cost_factor"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "k_alloc"
+rhs = "f_job/u_site"
+eval_mode = "scalar"
+check_units = true
+description = "Fixed-cost allocation factor equals job share divided by site utilization."
+
+[[equations.references]]
+citation = "Economics finance allocation spreads fixed site costs by job share and productive site utilization before assigning the job capex rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.job_capex_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Cdot_job_cap"
+rhs = "Cdot_site*k_alloc"
+eval_mode = "scalar"
+check_units = true
+description = "Allocated job capex rate equals site capex rate scaled by fixed-cost allocation factor."
+
+[[equations.references]]
+citation = "Economics finance allocation spreads fixed site costs by job share and productive site utilization before assigning the job capex rate."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.discount_factor_run"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "D_run"
+rhs = "(r_wacc + 1)**(-T_wc/31536000)"
+eval_mode = "scalar"
+check_units = false
+description = "Run discount factor applies annual WACC across wall-clock duration using a 365-day year."
+
+[[equations.references]]
+citation = "Run-level finance applies an annual hurdle-rate convention as a present-value discount factor over the training duration."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_hw_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_hw_run"
+rhs = "Cdot_job_cap*T_wc"
+eval_mode = "scalar"
+check_units = true
+description = "Run capex charge equals allocated job capex rate times wall-clock duration."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_water_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_water_run"
+rhs = "Cdot_water*T_wc"
+eval_mode = "scalar"
+check_units = true
+description = "Run water cost equals water cost rate times wall-clock duration."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_maintenance_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_maint_run"
+rhs = "Cdot_maint*T_wc*k_alloc"
+eval_mode = "scalar"
+check_units = true
+description = "Run maintenance cost equals site maintenance rate times fixed-cost allocation factor times wall-clock duration."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_staff_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_staff_run"
+rhs = "Cdot_staff*T_wc*k_alloc"
+eval_mode = "scalar"
+check_units = true
+description = "Run staff cost equals site operations-staff rate times fixed-cost allocation factor times wall-clock duration."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_network_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_net_run"
+rhs = "Cdot_net*T_wc"
+eval_mode = "scalar"
+check_units = true
+description = "Run network-transit cost equals network-transit cost rate times wall-clock duration."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_capacity_charge_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_capchg_run"
+rhs = "Cdot_cap*T_wc"
+eval_mode = "scalar"
+check_units = true
+description = "Run demand-charge cost equals capacity-charge rate times wall-clock duration."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_carbon_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_CO2_run"
+rhs = "Cdot_CO2*T_wc"
+eval_mode = "scalar"
+check_units = true
+description = "Run carbon cost equals carbon cost rate times wall-clock duration."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_opex_misc_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_opex_run"
+rhs = "C_CO2_run + C_capchg_run + C_maint_run + C_net_run + C_staff_run + C_water_run"
+eval_mode = "scalar"
+check_units = true
+description = "Miscellaneous run opex sums water, maintenance, staff, network transit, demand charges, and carbon costs."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.run_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_run"
+rhs = "C_hw_run + C_opex_run + C_pw_run"
+eval_mode = "scalar"
+check_units = true
+description = "Total run cost equals capex allocation plus power cost plus all other operating costs."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cost_per_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_step"
+rhs = "C_run/N_steps"
+eval_mode = "scalar"
+check_units = true
+description = "Average cost per optimizer step equals total run cost divided by the total number of training steps."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cost_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_tok"
+rhs = "C_run/N_tok"
+eval_mode = "scalar"
+check_units = true
+description = "Average cost per token equals total run cost divided by total training tokens."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.cost_per_flop"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_FLOP"
+rhs = "C_run/(A_run*T_wc)"
+eval_mode = "scalar"
+check_units = true
+description = "Average cost per delivered FLOP equals total run cost divided by delivered FLOPs over wall-clock time."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.npv_run_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "NPV_run"
+rhs = "C_run*D_run"
+eval_mode = "scalar"
+check_units = true
+description = "Present-value run cost equals nominal run cost times the run discount factor."
+
+[[equations.references]]
+citation = "Run-level cost rollup sums allocated capex, electricity, and operating sub-costs and divides by steps, tokens, or FLOPs to yield unit costs."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.net_inference_margin_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_tok_inf"
+rhs = "-C_tok_inf + R_tok_inf"
+eval_mode = "scalar"
+check_units = true
+description = "Net inference margin per token equals gross revenue minus serving cost."
+
+[[equations.references]]
+citation = "Inference token recovery target divides total training-run cost by the net margin available per served inference token."
+kind = "model"
+
+[[equations]]
+name = "econ.eq.inference_tokens_to_recover_run"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_tok_rec"
+rhs = "C_run/M_tok_inf"
+eval_mode = "scalar"
+check_units = true
+description = "Training-cost recovery target equals run cost divided by net inference margin per token."
+
+[[equations.references]]
+citation = "Inference token recovery target divides total training-run cost by the net margin available per served inference token."
+kind = "model"

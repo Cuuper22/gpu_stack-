@@ -1,0 +1,1870 @@
+# Domain specification: power_forecast (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "power_forecast"
+scope = "power_forecast"
+tier = "core"
+description = "Forecast-quantile power planning, lumped RC thermal, early checkpoints, and time-shifted cost and carbon per token."
+
+[[variables]]
+name = "forecast.plan.quantile_level"
+symbol = "q_plan_fc"
+units = "dimensionless"
+description = "Quantile level q in (0, 1) at which the operator plans site power. A higher q plans closer to the worst case and lowers the chance of exceeding the cap."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.plan.site_power_cap"
+symbol = "P_cap_fc"
+units = "W"
+description = "Site power cap that planned power must stay under (contract limit, transformer or feeder rating). It can equal the facility electrical design capacity in the thermal scope, or sit below it."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+positive = true
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables]]
+name = "forecast.plan.site_power_planned"
+symbol = "P_plan_fc"
+units = "W"
+description = "Planned site power: the forecast q-quantile of site power over the planning horizon, read from the forecaster at the quantile level forecast.plan.quantile_level."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables.references]]
+citation = "Koenker, R. and Bassett, G. (1978). Regression Quantiles. Econometrica 46(1), 33-50. Defines the quantile loss that quantile forecasters minimize."
+kind = "paper"
+year = 1978
+url = "https://doi.org/10.2307/1913643"
+doi = "10.2307/1913643"
+
+[[variables]]
+name = "forecast.plan.site_power_expected"
+symbol = "P_exp_fc"
+units = "W"
+description = "Expected site power over the planning horizon: the forecast mean or the forecast median (state which when supplying it)."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables.references]]
+citation = "Koenker, R. and Bassett, G. (1978). Regression Quantiles. Econometrica 46(1), 33-50. Defines the quantile loss that quantile forecasters minimize."
+kind = "paper"
+year = 1978
+url = "https://doi.org/10.2307/1913643"
+doi = "10.2307/1913643"
+
+[[variables]]
+name = "forecast.plan.gpu_power_planned"
+symbol = "p_gpu_plan_fc"
+units = "W"
+description = "Planned IT power of one added GPU (a forecast quantile of its draw, including its share of the node), before facility overhead."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+positive = true
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables.references]]
+citation = "Koenker, R. and Bassett, G. (1978). Regression Quantiles. Econometrica 46(1), 33-50. Defines the quantile loss that quantile forecasters minimize."
+kind = "paper"
+year = 1978
+url = "https://doi.org/10.2307/1913643"
+doi = "10.2307/1913643"
+
+[[variables]]
+name = "forecast.plan.overshoot_power_mean"
+symbol = "P_over_fc"
+units = "W"
+description = "Mean amount by which site power exceeds the cap, averaged over the time it is above the cap. Read from the forecast's upper tail."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables.references]]
+citation = "Koenker, R. and Bassett, G. (1978). Regression Quantiles. Econometrica 46(1), 33-50. Defines the quantile loss that quantile forecasters minimize."
+kind = "paper"
+year = 1978
+url = "https://doi.org/10.2307/1913643"
+doi = "10.2307/1913643"
+
+[[variables]]
+name = "forecast.plan.horizon"
+symbol = "T_hor_fc"
+units = "s"
+description = "Length of the planning horizon over which the plan applies."
+kind = "ROOT_INPUT"
+sp_units = "second"
+positive = true
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables]]
+name = "forecast.plan.overcap_price"
+symbol = "p_over_kWh_fc"
+units = "USD/(kW*h)"
+description = "Price paid per kilowatt-hour drawn above the cap (contract overage charge, curtailment cost, or shadow price). Supply from the site's tariff or contract; the scope sets no default."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/(1000*hour*watt)"
+nonnegative = true
+
+[[variables.references]]
+citation = "Expected over-cap energy is exceedance probability times mean overshoot power times the planning horizon; its penalty cost is that energy times an over-cap price."
+kind = "model"
+
+[[variables]]
+name = "forecast.plan.headroom"
+symbol = "P_head_fc"
+units = "W"
+description = "Provisioning headroom: site power cap minus planned site power. Negative when the plan already exceeds the cap."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.plan.gpu_site_power_planned"
+symbol = "p_gpu_site_fc"
+units = "W"
+description = "Planned site power of one added GPU: its planned IT power times PUE."
+kind = "DERIVED"
+sp_units = "watt"
+positive = true
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.plan.n_gpus_packable"
+symbol = "N_pack_fc"
+units = "GPUs"
+description = "Number of additional GPUs that fit in the headroom at their planned site power, before rounding down to a whole GPU. Negative when headroom is negative (GPUs to remove)."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.plan.exceedance_probability"
+symbol = "p_exceed_fc"
+units = "dimensionless"
+description = "Expected probability that site power exceeds the plan, for a calibrated forecast: 1 - q. A miscalibrated forecast has a different realized rate; measure it from replays."
+kind = "DERIVED"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.plan.overcap_energy"
+symbol = "E_over_fc"
+units = "kW*h"
+description = "Expected energy drawn above the cap over the planning horizon: exceedance probability times mean overshoot power times horizon length."
+kind = "DERIVED"
+sp_units = "1000*hour*watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Expected over-cap energy is exceedance probability times mean overshoot power times the planning horizon; its penalty cost is that energy times an over-cap price."
+kind = "model"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.plan.overcap_penalty_cost"
+symbol = "C_over_fc"
+units = "USD"
+description = "Expected over-cap penalty over the planning horizon: over-cap energy times the over-cap price."
+kind = "DERIVED"
+sp_units = "USD_unit"
+nonnegative = true
+
+[[variables.references]]
+citation = "Expected over-cap energy is exceedance probability times mean overshoot power times the planning horizon; its penalty cost is that energy times an over-cap price."
+kind = "model"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.plan.stranded_power"
+symbol = "P_strand_fc"
+units = "W"
+description = "Stranded power: site power cap minus expected site power. It is the provisioned capacity that a reactive operator, who plans for the worst case, leaves unused on average."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Stranded power is the provisioned cap minus the expected site power; cap utilization is expected power over the cap."
+kind = "model"
+
+[[variables.references]]
+citation = "Fan, X., Weber, W.-D., and Barroso, L. A. (2007). Power provisioning for a warehouse-sized computer. Proceedings of the 34th Annual International Symposium on Computer Architecture (ISCA), 13-23. Studies the gap between provisioned power capacity and the power a facility draws."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1145/1250662.1250665"
+doi = "10.1145/1250662.1250665"
+
+[[variables]]
+name = "forecast.plan.cap_utilization"
+symbol = "u_cap_fc"
+units = "dimensionless"
+description = "Utilization of the cap: expected site power divided by the cap."
+kind = "DERIVED"
+sp_units = "1"
+nonnegative = true
+
+[[variables.references]]
+citation = "Stranded power is the provisioned cap minus the expected site power; cap utilization is expected power over the cap."
+kind = "model"
+
+[[variables.references]]
+citation = "Fan, X., Weber, W.-D., and Barroso, L. A. (2007). Power provisioning for a warehouse-sized computer. Proceedings of the 34th Annual International Symposium on Computer Architecture (ISCA), 13-23. Studies the gap between provisioned power capacity and the power a facility draws."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1145/1250662.1250665"
+doi = "10.1145/1250662.1250665"
+
+[[variables]]
+name = "forecast.plan.uncertainty_reserve"
+symbol = "P_res_fc"
+units = "W"
+description = "Power held back for forecast uncertainty: planned power minus expected power. It is the part of the cap a quantile plan reserves beyond the expected draw."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[variables.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[variables.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[variables]]
+name = "forecast.rc.resistance"
+symbol = "R_rc_fc"
+units = "K/W"
+description = "Thermal resistance from the lumped node to its coolant supply. For one package it is the thermal scope's junction-to-coolant resistance; for a node or rack loop, fit it from telemetry."
+kind = "ROOT_INPUT"
+sp_units = "kelvin/watt"
+positive = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.capacitance"
+symbol = "C_rc_fc"
+units = "J/K"
+description = "Heat capacity of the lumped node: the energy needed to raise its temperature by one kelvin (mass times specific heat of the hardware and coolant it holds)."
+kind = "ROOT_INPUT"
+sp_units = "joule/kelvin"
+positive = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.heat_power"
+symbol = "Q_rc_fc"
+units = "W"
+description = "Constant heat power dissipated into the lumped node over the interval. Take it from a power forecast quantile."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables]]
+name = "forecast.rc.initial_temperature"
+symbol = "T0_rc_fc"
+units = "K"
+description = "Node temperature at the start of the interval."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+positive = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables]]
+name = "forecast.rc.elapsed_time"
+symbol = "t_rc_fc"
+units = "s"
+description = "Time elapsed since the start of the interval."
+kind = "ROOT_INPUT"
+sp_units = "second"
+nonnegative = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.throttle_temperature"
+symbol = "T_thr_rc_fc"
+units = "K"
+description = "Temperature at which the hardware begins to throttle. Take it from the device datasheet; the scope sets no default."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+positive = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.time_constant"
+symbol = "tau_rc_fc"
+units = "s"
+description = "Thermal time constant: resistance times heat capacity."
+kind = "DERIVED"
+sp_units = "second"
+positive = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.steady_temperature"
+symbol = "T_ss_rc_fc"
+units = "K"
+description = "Steady-state temperature under constant heat power: coolant supply temperature plus heat power times resistance."
+kind = "DERIVED"
+sp_units = "kelvin"
+positive = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.temperature_at_time"
+symbol = "T_t_rc_fc"
+units = "K"
+description = "Node temperature after the elapsed time, starting from the initial temperature under constant heat power."
+kind = "DERIVED"
+sp_units = "kelvin"
+positive = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.time_to_throttle_reachable"
+symbol = "t_thr_reach_rc_fc"
+units = "s"
+description = "Closed-form time to reach the throttle temperature, valid only when the initial temperature is below the threshold and the steady state is above it. Outside that case this expression has no real value; use forecast.rc.time_to_throttle, which handles those cases."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.time_to_throttle"
+symbol = "t_thr_rc_fc"
+units = "s"
+description = "Time until the node reaches the throttle temperature under constant heat power: 0 if it already sits at or above the threshold, infinity if the steady state never reaches it."
+kind = "DERIVED"
+sp_units = "second"
+nonnegative = true
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.sustainable_power"
+symbol = "Q_sus_rc_fc"
+units = "W"
+description = "Largest constant heat power the node can dissipate without ever reaching the throttle temperature: (threshold - supply) / resistance."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.rc.cooling_margin"
+symbol = "Q_mar_rc_fc"
+units = "W"
+description = "Cooling capacity margin: sustainable power minus the heat power being dissipated. Positive means the threshold is never reached; zero or negative means it is reached in finite time."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[variables.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[variables]]
+name = "forecast.ckpt.gpus_affected"
+symbol = "N_aff_fc"
+units = "GPUs"
+description = "GPUs whose job loses progress when one fault occurs (the size of the affected job or domain). It can equal the cluster GPU count."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[variables.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[variables.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[variables]]
+name = "forecast.ckpt.lead_time"
+symbol = "L_warn_fc"
+units = "s"
+description = "Lead time of the forecast warning: how long before the fault the forecast raises the alarm. The model needs it to be at least the checkpoint write time."
+kind = "ROOT_INPUT"
+sp_units = "second"
+positive = true
+
+[[variables.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables]]
+name = "forecast.ckpt.recall"
+symbol = "r_warn_fc"
+units = "dimensionless"
+description = "Forecast recall: the fraction of faults warned about with at least the stated lead time. Measure it from replays; the scope sets no default."
+kind = "ROOT_INPUT"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables]]
+name = "forecast.ckpt.lost_work_unwarned"
+symbol = "W_lost0_fc"
+units = "GPU*h"
+description = "Expected work lost per fault with no warning, in GPU-hours: half a checkpoint interval on every affected GPU."
+kind = "DERIVED"
+sp_units = "hour"
+nonnegative = true
+
+[[variables.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[variables.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[variables.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[variables]]
+name = "forecast.ckpt.lost_work_warned"
+symbol = "W_lostw_fc"
+units = "GPU*h"
+description = "Work lost per fault when the warning lead time covers a checkpoint write, in GPU-hours: one checkpoint write time on every affected GPU."
+kind = "DERIVED"
+sp_units = "hour"
+nonnegative = true
+
+[[variables.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[variables.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[variables.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[variables]]
+name = "forecast.ckpt.lost_work_expected"
+symbol = "W_lostx_fc"
+units = "GPU*h"
+description = "Expected work lost per fault with the forecast in place: the warned loss with probability recall, the unwarned loss otherwise."
+kind = "DERIVED"
+sp_units = "hour"
+nonnegative = true
+
+[[variables.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[variables.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[variables.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[variables]]
+name = "forecast.ckpt.gpu_hours_saved"
+symbol = "S_gpuh_fc"
+units = "GPU*h"
+description = "Expected GPU-hours saved per fault: unwarned loss minus expected loss with the forecast."
+kind = "DERIVED"
+sp_units = "hour"
+
+[[variables.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[variables.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[variables.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[variables]]
+name = "forecast.shift.flexible_fraction"
+symbol = "phi_flex_fc"
+units = "dimensionless"
+description = "Fraction of the job's energy that is moved to the shifted hours (0 keeps the job where it is, 1 moves all of it)."
+kind = "ROOT_INPUT"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.price_shifted"
+symbol = "p_sh_fc"
+units = "USD/(kW*h)"
+description = "Energy-weighted average electricity price of the hours the flexible work moves to, read from the price forecast."
+kind = "ROOT_INPUT"
+sp_units = "USD_unit/(1000*hour*watt)"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables]]
+name = "forecast.shift.carbon_intensity_shifted"
+symbol = "I_sh_fc"
+units = "kg/(kW*h)"
+description = "Energy-weighted average grid carbon intensity of the hours the flexible work moves to, read from the carbon-intensity forecast."
+kind = "ROOT_INPUT"
+sp_units = "kilogram/(1000*hour*watt)"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables.references]]
+citation = "gpu_stack experiments/e003-heatwave: the value of this input is produced by that experiment's quantile forecasts and replays. The scope sets no default; supply the value from the experiment's result file."
+kind = "memo"
+
+[[variables]]
+name = "forecast.shift.price_paid"
+symbol = "p_paid_fc"
+units = "USD/(kW*h)"
+description = "Energy-weighted average electricity price paid after shifting: the economics scope's blended price for the unshifted share and the shifted hours' price for the shifted share."
+kind = "DERIVED"
+sp_units = "USD_unit/(1000*hour*watt)"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.carbon_intensity_paid"
+symbol = "I_paid_fc"
+units = "kg/(kW*h)"
+description = "Energy-weighted average carbon intensity paid after shifting: the economics scope's grid intensity for the unshifted share and the shifted hours' intensity for the shifted share."
+kind = "DERIVED"
+sp_units = "kilogram/(1000*hour*watt)"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.facility_energy_per_token"
+symbol = "e_tok_fac_fc"
+units = "J/token"
+description = "Facility energy per training token: the job's allocated site power divided by tokens per second."
+kind = "DERIVED"
+sp_units = "joule"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.energy_cost_per_token"
+symbol = "c_e_tok_fc"
+units = "USD/token"
+description = "Electricity cost per token after shifting: facility energy per token times the average price paid."
+kind = "DERIVED"
+sp_units = "USD_unit"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.carbon_per_token_unshifted"
+symbol = "m_tok0_fc"
+units = "kg/token"
+description = "Carbon emitted per token with no shifting: facility energy per token times the economics scope's grid carbon intensity."
+kind = "DERIVED"
+sp_units = "kilogram"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.carbon_per_token"
+symbol = "m_tok_fc"
+units = "kg/token"
+description = "Carbon emitted per token after shifting: facility energy per token times the average carbon intensity paid."
+kind = "DERIVED"
+sp_units = "kilogram"
+nonnegative = true
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.cost_per_token"
+symbol = "C_tok_sh_fc"
+units = "USD/token"
+description = "Fully allocated cost per token after shifting: the economics scope's cost per token, with its electricity cost replaced by the shifted electricity cost and its carbon cost replaced by the shifted carbon cost. Non-energy costs are unchanged."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.cost_saving_per_token"
+symbol = "dC_tok_fc"
+units = "USD/token"
+description = "Dollars saved per token by shifting: economics cost per token minus shifted cost per token. Negative when shifting costs more."
+kind = "DERIVED"
+sp_units = "USD_unit"
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[variables]]
+name = "forecast.shift.carbon_saving_per_token"
+symbol = "dm_tok_fc"
+units = "kg/token"
+description = "Carbon avoided per token by shifting: unshifted carbon per token minus shifted carbon per token. Negative when shifting emits more."
+kind = "DERIVED"
+sp_units = "kilogram"
+
+[[variables.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[variables.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[variables.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.plan.headroom"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_head_fc"
+rhs = "P_cap_fc - P_plan_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Headroom equals the site power cap minus planned site power."
+
+[[equations.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[equations.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[equations.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[equations]]
+name = "forecast.eq.plan.gpu_site_power_planned"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p_gpu_site_fc"
+rhs = "PUE*p_gpu_plan_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Planned site power of one added GPU equals its planned IT power times PUE."
+
+[[equations.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[equations.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[equations.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[equations]]
+name = "forecast.eq.plan.n_gpus_packable"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_pack_fc"
+rhs = "P_head_fc/p_gpu_site_fc"
+eval_mode = "scalar"
+check_units = true
+description = "GPUs that fit under the cap equal headroom divided by the planned site power of one GPU."
+
+[[equations.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[equations.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[equations.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[equations]]
+name = "forecast.eq.plan.exceedance_probability"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p_exceed_fc"
+rhs = "1 - q_plan_fc"
+eval_mode = "scalar"
+check_units = true
+description = "For a calibrated quantile forecast, site power exceeds the planned q-quantile with probability 1 - q."
+
+[[equations.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[equations.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[equations.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[equations]]
+name = "forecast.eq.plan.overcap_energy"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_over_fc"
+rhs = "P_over_fc*T_hor_fc*p_exceed_fc/3600000"
+eval_mode = "scalar"
+check_units = true
+description = "Expected over-cap energy equals exceedance probability times mean overshoot power times horizon, converted from joules to kilowatt-hours (3.6e6 J per kWh)."
+
+[[equations.references]]
+citation = "Expected over-cap energy is exceedance probability times mean overshoot power times the planning horizon; its penalty cost is that energy times an over-cap price."
+kind = "model"
+
+[[equations.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[equations]]
+name = "forecast.eq.plan.overcap_penalty_cost"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_over_fc"
+rhs = "E_over_fc*p_over_kWh_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Over-cap penalty equals over-cap energy times the over-cap price."
+
+[[equations.references]]
+citation = "Expected over-cap energy is exceedance probability times mean overshoot power times the planning horizon; its penalty cost is that energy times an over-cap price."
+kind = "model"
+
+[[equations.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[equations]]
+name = "forecast.eq.plan.stranded_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_strand_fc"
+rhs = "P_cap_fc - P_exp_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Stranded power equals the site power cap minus expected site power."
+
+[[equations.references]]
+citation = "Stranded power is the provisioned cap minus the expected site power; cap utilization is expected power over the cap."
+kind = "model"
+
+[[equations.references]]
+citation = "Fan, X., Weber, W.-D., and Barroso, L. A. (2007). Power provisioning for a warehouse-sized computer. Proceedings of the 34th Annual International Symposium on Computer Architecture (ISCA), 13-23. Studies the gap between provisioned power capacity and the power a facility draws."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1145/1250662.1250665"
+doi = "10.1145/1250662.1250665"
+
+[[equations]]
+name = "forecast.eq.plan.cap_utilization"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "u_cap_fc"
+rhs = "P_exp_fc/P_cap_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Cap utilization equals expected site power divided by the cap."
+
+[[equations.references]]
+citation = "Stranded power is the provisioned cap minus the expected site power; cap utilization is expected power over the cap."
+kind = "model"
+
+[[equations.references]]
+citation = "Fan, X., Weber, W.-D., and Barroso, L. A. (2007). Power provisioning for a warehouse-sized computer. Proceedings of the 34th Annual International Symposium on Computer Architecture (ISCA), 13-23. Studies the gap between provisioned power capacity and the power a facility draws."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1145/1250662.1250665"
+doi = "10.1145/1250662.1250665"
+
+[[equations]]
+name = "forecast.eq.plan.uncertainty_reserve"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_res_fc"
+rhs = "-P_exp_fc + P_plan_fc"
+eval_mode = "scalar"
+check_units = true
+description = "The uncertainty reserve equals planned site power minus expected site power."
+
+[[equations.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[equations.references]]
+citation = "Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. Journal of the American Statistical Association 102(477), 359-378. A quantile forecast at level q is calibrated when the observation falls below it with probability q."
+kind = "paper"
+year = 2007
+url = "https://doi.org/10.1198/016214506000001437"
+doi = "10.1198/016214506000001437"
+
+[[equations.references]]
+citation = "Koenker, R. (2005). Quantile Regression. Cambridge University Press. The conditional q-quantile minimizes expected pinball (check) loss, so P(Y > quantile_q) = 1 - q under a correctly specified model."
+kind = "textbook"
+year = 2005
+url = "https://doi.org/10.1017/CBO9780511754098"
+doi = "10.1017/CBO9780511754098"
+
+[[equations]]
+name = "forecast.ineq.plan.quantile_level_below_one"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "q_plan_fc"
+rhs = "1"
+eval_mode = "scalar"
+check_units = false
+description = "The planning quantile level must be strictly below 1 (the domain rule on the variable already requires it to be positive)."
+op = "<"
+
+[[equations.references]]
+citation = "Planning at quantile q sets planned site power to the forecast q-quantile; for a calibrated forecast the chance that power exceeds that plan is 1 - q, and headroom under the cap is the cap minus the plan."
+kind = "model"
+
+[[equations]]
+name = "forecast.eq.rc.time_constant"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "tau_rc_fc"
+rhs = "C_rc_fc*R_rc_fc"
+eval_mode = "scalar"
+check_units = true
+description = "The time constant is thermal resistance times heat capacity."
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.eq.rc.steady_temperature"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_ss_rc_fc"
+rhs = "Q_rc_fc*R_rc_fc + T_c_in"
+eval_mode = "scalar"
+check_units = true
+description = "Steady-state temperature equals the coolant supply temperature plus heat power times resistance."
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.eq.rc.temperature_at_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_t_rc_fc"
+rhs = "T_ss_rc_fc + (T0_rc_fc - T_ss_rc_fc)*exp(-t_rc_fc/tau_rc_fc)"
+eval_mode = "scalar"
+check_units = true
+description = "Temperature relaxes exponentially from its initial value toward the steady state with the thermal time constant."
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.eq.rc.time_to_throttle_reachable"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_thr_reach_rc_fc"
+rhs = "tau_rc_fc*log((-T0_rc_fc + T_ss_rc_fc)/(T_ss_rc_fc - T_thr_rc_fc))"
+eval_mode = "scalar"
+check_units = true
+description = "Solving the exponential approach for the threshold gives time constant times the log of (steady - initial) over (steady - threshold)."
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.eq.rc.time_to_throttle"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "t_thr_rc_fc"
+rhs = "Piecewise((0, T0_rc_fc >= T_thr_rc_fc), (t_thr_reach_rc_fc, T_ss_rc_fc > T_thr_rc_fc), (oo, True))"
+eval_mode = "scalar"
+check_units = false
+description = "Time to throttle is 0 when the node already sits at or above the threshold, the closed-form time when the steady state lies above the threshold, and infinity when the threshold is never reached."
+pieces = [
+    { expr = "0", cond = "T0_rc_fc >= T_thr_rc_fc" },
+    { expr = "t_thr_reach_rc_fc", cond = "T_ss_rc_fc > T_thr_rc_fc" },
+    { expr = "oo", cond = "True" },
+]
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.eq.rc.sustainable_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_sus_rc_fc"
+rhs = "(-T_c_in + T_thr_rc_fc)/R_rc_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Sustainable power equals the temperature room between supply and threshold divided by resistance."
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.eq.rc.cooling_margin"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_mar_rc_fc"
+rhs = "-Q_rc_fc + Q_sus_rc_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Cooling margin equals sustainable power minus the heat power dissipated."
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.ineq.rc.threshold_above_supply"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "T_thr_rc_fc"
+rhs = "T_c_in"
+eval_mode = "scalar"
+check_units = false
+description = "The throttle threshold must lie above the coolant supply temperature, otherwise no heat power is sustainable."
+op = ">"
+
+[[equations.references]]
+citation = "A single thermal node with resistance R to its coolant supply and heat capacity C, driven by constant heat power Q: time constant R*C, steady state at supply + Q*R, exponential approach between them."
+kind = "model"
+
+[[equations.references]]
+citation = "Incropera, F. P., DeWitt, D. P., Bergman, T. L., and Lavine, A. S. Fundamentals of Heat and Mass Transfer (Wiley), chapter on transient conduction, lumped capacitance method: for a body with thermal resistance R and heat capacity C, theta(t) = theta_i * exp(-t / (R*C)), where theta is the temperature difference to the surroundings."
+kind = "textbook"
+
+[[equations]]
+name = "forecast.eq.ckpt.lost_work_unwarned"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "W_lost0_fc"
+rhs = "N_aff_fc*T_ckpt_opt/7200"
+eval_mode = "scalar"
+check_units = true
+description = "Without warning, a fault loses half a checkpoint interval of work on every affected GPU, converted from GPU-seconds to GPU-hours."
+
+[[equations.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[equations.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[equations.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[equations]]
+name = "forecast.eq.ckpt.lost_work_warned"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "W_lostw_fc"
+rhs = "N_aff_fc*T_ckpt/3600"
+eval_mode = "scalar"
+check_units = true
+description = "With a warning at least one write long, a fault loses about one checkpoint write time of work on every affected GPU, converted from GPU-seconds to GPU-hours."
+
+[[equations.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[equations.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[equations.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[equations]]
+name = "forecast.eq.ckpt.lost_work_expected"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "W_lostx_fc"
+rhs = "W_lost0_fc*(1 - r_warn_fc) + W_lostw_fc*r_warn_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Expected loss weights the warned and unwarned losses by forecast recall."
+
+[[equations.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[equations.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[equations.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[equations]]
+name = "forecast.eq.ckpt.gpu_hours_saved"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "S_gpuh_fc"
+rhs = "W_lost0_fc - W_lostx_fc"
+eval_mode = "scalar"
+check_units = true
+description = "GPU-hours saved per fault equal the unwarned loss minus the expected loss with the forecast."
+
+[[equations.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[equations.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[equations.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[equations]]
+name = "forecast.ineq.ckpt.lead_time_covers_checkpoint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "L_warn_fc"
+rhs = "T_ckpt"
+eval_mode = "scalar"
+check_units = false
+description = "The warning lead time must be at least the checkpoint write time, otherwise the job cannot finish a checkpoint before the fault."
+op = ">="
+
+[[equations.references]]
+citation = "A fault with no warning loses about half a checkpoint interval of work on every affected GPU; a warning at least one checkpoint-write long lets the job checkpoint first, so about one write time of work is lost. The expected loss weights the two cases by forecast recall."
+kind = "model"
+
+[[equations.references]]
+citation = "Young, J. W. (1974). A first order approximation to the optimum checkpoint interval. Communications of the ACM 17(9), 530-531. A fault arriving at a uniformly random point of a checkpoint interval loses, on average, half an interval of work."
+kind = "paper"
+year = 1974
+url = "https://doi.org/10.1145/361147.361115"
+doi = "10.1145/361147.361115"
+
+[[equations.references]]
+citation = "Daly, J. T. (2006). A higher order estimate of the optimum checkpoint interval (title shortened). Future Generation Computer Systems 22(3), 303-312. Extends Young's estimate to include checkpoint write time and restart time."
+kind = "paper"
+year = 2006
+url = "https://doi.org/10.1016/j.future.2004.11.016"
+doi = "10.1016/j.future.2004.11.016"
+
+[[equations]]
+name = "forecast.eq.shift.price_paid"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p_paid_fc"
+rhs = "p_kWh*(1 - phi_flex_fc) + p_sh_fc*phi_flex_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Average price paid is the energy-weighted mix of the unshifted blended price and the shifted hours' price."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.carbon_intensity_paid"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "I_paid_fc"
+rhs = "I_CO2*(1 - phi_flex_fc) + I_sh_fc*phi_flex_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Average carbon intensity paid is the energy-weighted mix of the unshifted grid intensity and the shifted hours' intensity."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.facility_energy_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "e_tok_fac_fc"
+rhs = "P_job_dc/TPS"
+eval_mode = "scalar"
+check_units = true
+description = "Facility energy per token equals the job's allocated site power divided by tokens per second."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.energy_cost_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "c_e_tok_fc"
+rhs = "e_tok_fac_fc*p_paid_fc/3600000"
+eval_mode = "scalar"
+check_units = true
+description = "Electricity cost per token equals energy per token times the average price paid, with joules converted to kilowatt-hours (3.6e6 J per kWh)."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.carbon_per_token_unshifted"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_tok0_fc"
+rhs = "I_CO2*e_tok_fac_fc/3600000"
+eval_mode = "scalar"
+check_units = true
+description = "Unshifted carbon per token equals energy per token times grid carbon intensity, with joules converted to kilowatt-hours."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.carbon_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_tok_fc"
+rhs = "I_paid_fc*e_tok_fac_fc/3600000"
+eval_mode = "scalar"
+check_units = true
+description = "Shifted carbon per token equals energy per token times the average carbon intensity paid, with joules converted to kilowatt-hours."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.cost_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_tok_sh_fc"
+rhs = "C_tok + e_tok_fac_fc*(-p_kWh + p_paid_fc)/3600000 + p_CO2*(-m_tok0_fc + m_tok_fc)/1000"
+eval_mode = "scalar"
+check_units = true
+description = "Shifted cost per token equals the economics cost per token plus the change in electricity cost and the change in carbon cost per token."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.cost_saving_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "dC_tok_fc"
+rhs = "C_tok - C_tok_sh_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Cost saving per token equals economics cost per token minus shifted cost per token."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"
+
+[[equations]]
+name = "forecast.eq.shift.carbon_saving_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "dm_tok_fc"
+rhs = "m_tok0_fc - m_tok_fc"
+eval_mode = "scalar"
+check_units = true
+description = "Carbon saving per token equals unshifted carbon per token minus shifted carbon per token."
+
+[[equations.references]]
+citation = "A flexible fraction of the job's energy moves to hours with a different price and carbon intensity; the energy-weighted average paid is the convex combination of the unshifted and shifted values. Shifted work is assumed to use cluster hours that would otherwise sit idle, so non-energy cost per token is unchanged."
+kind = "model"
+
+[[equations.references]]
+citation = "Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K., and Thamsen, L. (2021). Let's wait awhile: how temporal workload shifting can reduce carbon emissions in the cloud. Proceedings of the 22nd International Middleware Conference, 260-272. Shifting delay-tolerant work into lower-carbon hours changes the carbon intensity the work pays."
+kind = "paper"
+year = 2021
+url = "https://doi.org/10.1145/3464298.3493399"
+doi = "10.1145/3464298.3493399"
+
+[[equations.references]]
+citation = "Radovanovic, A. et al. (2021). Carbon-Aware Computing for Datacenters. arXiv:2106.11750. Shapes flexible datacenter load against day-ahead grid carbon-intensity forecasts."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2106.11750"

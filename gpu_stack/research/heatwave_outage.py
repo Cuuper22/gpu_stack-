@@ -85,9 +85,9 @@ import json
 import math
 import re
 import warnings
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
+from typing import Any, Callable, Iterable, Mapping, Optional, Protocol, Sequence
 
 import numpy as np
 
@@ -97,13 +97,11 @@ from .heatwave_events import (
     KIND_GRID_CURTAILMENT,
     KIND_HARDWARE_FAULT,
     KIND_THERMAL_THROTTLE,
-    EventSchedule,
     random_schedule,
 )
 from .heatwave_sim import (
     CheckpointNow,
     MigrateJob,
-    NullController,
     PauseJob,
     ResumeJob,
     SimConfig,
@@ -113,6 +111,28 @@ from .heatwave_sim import (
     build_config,
     load_scenario,
 )
+
+# Must match heatwave.forecast.base.QUANTILE_LEVELS (21-point grid).
+QUANTILE_LEVELS: tuple[float, ...] = (
+    0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5,
+    0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.99,
+)
+
+
+class QuantileForecastLike(Protocol):
+    values: np.ndarray
+    levels: Sequence[float]
+    method: str
+
+
+@dataclass(frozen=True)
+class LocalQuantileForecast:
+    """Minimal quantile forecast container avoiding reverse import of heatwave.forecast.base."""
+
+    values: np.ndarray
+    method: str
+    levels: tuple[float, ...] = QUANTILE_LEVELS
+
 
 SCHEMA = "gpu-stack.e003-heatwave-outage-scenario.v1"
 RESULT_SCHEMA = "gpu-stack.e003-heatwave-outage-result.v1"
@@ -774,9 +794,7 @@ class PersistenceForecaster:
 
     name = "persistence"
 
-    def forecast(self, context, horizon, *, known_covariates=None, past_covariates=None):
-        from heatwave.forecast.base import QUANTILE_LEVELS, QuantileForecast
-
+    def forecast(self, context, horizon, *, known_covariates=None, past_covariates=None) -> QuantileForecastLike:
         x = np.asarray(context, dtype=float)
         if x.ndim == 2:
             x = x[:, None, :]
@@ -788,7 +806,7 @@ class PersistenceForecaster:
                     last[b, v] = x[b, v, ok[-1]]
         vals = np.repeat(last[:, :, None, None], horizon, axis=2)
         vals = np.repeat(vals, len(QUANTILE_LEVELS), axis=3)
-        return QuantileForecast(values=np.nan_to_num(vals, nan=0.0), method=self.name)
+        return LocalQuantileForecast(values=np.nan_to_num(vals, nan=0.0), method=self.name)
 
 
 def window_probabilities(
@@ -805,8 +823,6 @@ def window_probabilities(
     ``MIN_VALID_SAMPLES`` finite samples or whose newest sample is missing get
     probability 0 (a rack that is off is not forecast).
     """
-    from heatwave.forecast.base import QUANTILE_LEVELS
-
     n = windows.shape[0]
     out = np.zeros((n, horizon))
     valid = (np.isfinite(windows).sum(axis=1) >= MIN_VALID_SAMPLES) & np.isfinite(windows[:, -1])
@@ -1060,8 +1076,6 @@ class ChannelBank:
 
     def sample(self, t_s: float, vs: VisibleState) -> np.ndarray:
         now = vs.now
-        R = len(self.index.rack_ids)
-        S = len(self.index.site_ids)
         on = np.asarray(now["rack_on"], dtype=bool)
         gpu_temp_max = np.where(on, np.asarray(now["max_gpu_temp_c"], dtype=float), np.nan)
         sp = self.supply_setpoint_c(vs, t_s)
@@ -2081,8 +2095,6 @@ def openloop_pmax(
         return series_limits(cfg, index, settings, calibration, site_limits[d])
 
     if perfect:
-        from heatwave.forecast.base import QUANTILE_LEVELS
-
         missing = -1.0e18
         for d in decisions:
             fut = np.full((n_series, H), np.nan)

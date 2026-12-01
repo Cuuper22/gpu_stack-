@@ -1,0 +1,1383 @@
+# Domain specification: memory_cell (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "memory_cell"
+scope = "memory_cell"
+tier = "circuit_reference"
+description = "Single-bit storage cells: SRAM variants, DRAM cells, and flip-flops."
+
+[[variables]]
+name = "memcell.sram.transistors"
+symbol = "N_Tx_SRAM"
+units = "dimensionless"
+description = "Transistor count of the selected SRAM cell implementation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.area"
+symbol = "A_SRAM"
+units = "m^2"
+description = "Physical area of the selected SRAM cell implementation."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.access_time"
+symbol = "t_acc_SRAM"
+units = "s"
+description = "Read access latency of the SRAM cell path."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.leakage"
+symbol = "P_leak_SRAM"
+units = "W"
+description = "Per-cell SRAM leakage power."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.read_energy"
+symbol = "E_read_SRAM"
+units = "J"
+description = "Energy to read one bit from one SRAM cell."
+kind = "DERIVED"
+sp_units = "joule"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.write_energy"
+symbol = "E_write_SRAM"
+units = "J"
+description = "Energy to write one bit in one SRAM cell."
+kind = "DERIVED"
+sp_units = "joule"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.c_bitline"
+symbol = "C_bl_SRAM"
+units = "F"
+description = "Bitline capacitance seen during SRAM access."
+kind = "ROOT_INPUT"
+sp_units = "farad"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.v_swing"
+symbol = "V_sw_SRAM"
+units = "V"
+description = "Bitline voltage swing during SRAM read."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.v_supply"
+symbol = "V_SRAM"
+units = "V"
+description = "SRAM supply voltage."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.i_leak"
+symbol = "I_leak_SRAM"
+units = "A"
+description = "Per-cell SRAM leakage current."
+kind = "ROOT_INPUT"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.r_access"
+symbol = "R_acc_SRAM"
+units = "ohm"
+description = "Effective access-transistor resistance into the bitline."
+kind = "ROOT_INPUT"
+sp_units = "ohm"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.t_wordline"
+symbol = "t_wl_SRAM"
+units = "s"
+description = "Wordline assertion and decode delay for a cell access."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.t_sense"
+symbol = "t_sense_SRAM"
+units = "s"
+description = "Sense-amplifier decision time for the SRAM read."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.e_sense"
+symbol = "E_sense_SRAM"
+units = "J"
+description = "Energy burned by the SRAM sense path during one access."
+kind = "ROOT_INPUT"
+sp_units = "joule"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.tx_area"
+symbol = "A_tx_SRAM"
+units = "m^2"
+description = "Effective transistor area unit used for SRAM cell area estimates."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.area_overhead"
+symbol = "k_area_SRAM"
+units = "dimensionless"
+description = "Layout overhead multiplier capturing diffusion sharing and routing overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram6t.transistors"
+symbol = "N_Tx_6T"
+units = "dimensionless"
+description = "Transistor count in a canonical 6T SRAM cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram8t.transistors"
+symbol = "N_Tx_8T"
+units = "dimensionless"
+description = "Transistor count in an 8T SRAM cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram10t.transistors"
+symbol = "N_Tx_10T"
+units = "dimensionless"
+description = "Transistor count in a 10T SRAM cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram6t.read_ports"
+symbol = "N_r_6T"
+units = "dimensionless"
+description = "Independent read ports in a 6T SRAM cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram8t.read_ports"
+symbol = "N_r_8T"
+units = "dimensionless"
+description = "Independent read ports in an 8T SRAM cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram10t.read_ports"
+symbol = "N_r_10T"
+units = "dimensionless"
+description = "Independent read ports in a 10T SRAM cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram6t.area"
+symbol = "A_6T"
+units = "m^2"
+description = "Area of a 6T SRAM cell."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram8t.area"
+symbol = "A_8T"
+units = "m^2"
+description = "Area of an 8T SRAM cell."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram10t.area"
+symbol = "A_10T"
+units = "m^2"
+description = "Area of a 10T SRAM cell."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.g_access"
+symbol = "g_acc"
+units = "S"
+description = "Access-transistor conductance during read or write."
+kind = "ROOT_INPUT"
+sp_units = "1/ohm"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.g_pullup"
+symbol = "g_pu"
+units = "S"
+description = "Pull-up PMOS conductance in the storage inverter."
+kind = "ROOT_INPUT"
+sp_units = "1/ohm"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.g_pulldown"
+symbol = "g_pd"
+units = "S"
+description = "Pull-down NMOS conductance in the storage inverter."
+kind = "ROOT_INPUT"
+sp_units = "1/ohm"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.v_trip"
+symbol = "V_trip_SRAM"
+units = "V"
+description = "Inverter trip point of the SRAM cross-coupled pair."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.v_read_disturb"
+symbol = "V_rd_dist"
+units = "V"
+description = "Internal storage-node rise caused by read disturb through the access path."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.snm_read"
+symbol = "SNM_read"
+units = "V"
+description = "Read static-noise margin. Not declared positive because a failed design can drive this negative, which is exactly the failure mode that the memcell.eq.sram_read_margin_constraint inequality guards against."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.v_write_internal"
+symbol = "V_wr_int"
+units = "V"
+description = "Internal node voltage during a forced write against the pull-up device."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.wnm_write"
+symbol = "WNM_write"
+units = "V"
+description = "Write noise margin. Not declared positive because a failed write design produces a negative margin, which is exactly the failure mode the memcell.eq.sram_write_margin_constraint inequality guards against."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.sram.e_internal_write"
+symbol = "E_int_write"
+units = "J"
+description = "Additional internal node energy during an SRAM write."
+kind = "ROOT_INPUT"
+sp_units = "joule"
+
+[[variables.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.capacitance"
+symbol = "C_DRAM"
+units = "F"
+description = "Storage capacitance of one DRAM cell."
+kind = "ROOT_INPUT"
+sp_units = "farad"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.stored_charge"
+symbol = "Q_DRAM"
+units = "C"
+description = "Stored charge representing the logical state."
+kind = "DERIVED"
+sp_units = "coulomb"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.v_cell"
+symbol = "V_DRAM"
+units = "V"
+description = "Cell voltage prior to charge sharing."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.refresh_period"
+symbol = "t_refresh"
+units = "s"
+description = "Refresh period."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.i_leak"
+symbol = "I_leak_DRAM"
+units = "A"
+description = "Leakage current draining the DRAM storage capacitor."
+kind = "ROOT_INPUT"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.c_bitline"
+symbol = "C_bl_DRAM"
+units = "F"
+description = "Bitline capacitance participating in DRAM charge sharing."
+kind = "ROOT_INPUT"
+sp_units = "farad"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.v_dev"
+symbol = "V_dev_DRAM"
+units = "V"
+description = "Differential voltage developed by charge sharing at the sense input."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.v_offset_sa"
+symbol = "V_os_SA"
+units = "V"
+description = "Input offset voltage of the DRAM sense amplifier."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.v_input_sa"
+symbol = "V_in_SA"
+units = "V"
+description = "Effective differential input seen by the sense amplifier after offset loss."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.sense_gain"
+symbol = "A_SA"
+units = "dimensionless"
+description = "Small-signal gain of the sense amplifier."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.v_sense_out"
+symbol = "V_out_SA"
+units = "V"
+description = "Sense-amplifier output excursion."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.sense_tau"
+symbol = "tau_SA"
+units = "s"
+description = "Regenerative time constant of the sense amplifier."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.v_logic_target"
+symbol = "V_logic_SA"
+units = "V"
+description = "Output swing target treated as a completed sense decision."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.t_resolve_sa"
+symbol = "t_res_SA"
+units = "s"
+description = "Time required for the sense amplifier to resolve the shared charge."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.retention_log_mu"
+symbol = "mu_ret"
+units = "dimensionless"
+description = "Mean of log-retention-time across cells."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.retention_log_sigma"
+symbol = "sigma_ret"
+units = "dimensionless"
+description = "Standard deviation of log-retention-time across cells."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.retention_median"
+symbol = "t_ret_med"
+units = "s"
+description = "Median DRAM retention time across cells."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.retention_mean"
+symbol = "t_ret_mean"
+units = "s"
+description = "Mean DRAM retention time across cells."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.retention_guard_sigma"
+symbol = "z_ret"
+units = "dimensionless"
+description = "Lower-tail sigma multiple used to choose a refresh guardband."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.retention_guardband"
+symbol = "t_ret_guard"
+units = "s"
+description = "Lower-tail retention target used for safe refresh policy."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.dram.retention_cell"
+symbol = "t_ret_cell"
+units = "s"
+description = "Retention time of a particular DRAM cell drawn from the array-wide distribution."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.transistors"
+symbol = "N_Tx_FF"
+units = "dimensionless"
+description = "Transistors per flip-flop implementation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_setup"
+symbol = "t_setup"
+units = "s"
+description = "Setup time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_hold"
+symbol = "t_hold"
+units = "s"
+description = "Hold time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_clk_to_q"
+symbol = "t_cq"
+units = "s"
+description = "Clock-to-Q propagation delay."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_setup_intrinsic"
+symbol = "t_setup_int"
+units = "s"
+description = "Intrinsic setup requirement of the input latch path."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_hold_intrinsic"
+symbol = "t_hold_int"
+units = "s"
+description = "Intrinsic hold requirement of the feedback path."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_aperture"
+symbol = "t_ap"
+units = "s"
+description = "Sampling aperture contribution around the active clock edge."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_latch_regen"
+symbol = "t_regen_FF"
+units = "s"
+description = "Regeneration delay of the latch pair."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.t_output_buffer"
+symbol = "t_buf_FF"
+units = "s"
+description = "Output buffer delay after the internal latch resolves."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[variables]]
+name = "memcell.ff.f_clk"
+symbol = "f_clk_FF"
+units = "Hz"
+description = "Clock frequency applied to the flip-flop."
+kind = "ROOT_INPUT"
+sp_units = "hertz"
+
+[[variables.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[variables]]
+name = "memcell.ff.f_data"
+symbol = "f_data_FF"
+units = "Hz"
+description = "Relevant asynchronous or data-toggle event rate."
+kind = "ROOT_INPUT"
+sp_units = "hertz"
+
+[[variables.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[variables]]
+name = "memcell.ff.t0_meta"
+symbol = "T0_meta"
+units = "s"
+description = "Metastability fitting constant in the standard MTBF model."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[variables]]
+name = "memcell.ff.tau_meta"
+symbol = "tau_meta"
+units = "s"
+description = "Metastability resolution time constant."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[variables]]
+name = "memcell.ff.t_resolve_meta"
+symbol = "t_res_meta"
+units = "s"
+description = "Time available for metastability to resolve before the next observer samples the node."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[variables]]
+name = "memcell.ff.meta_fail_rate"
+symbol = "r_meta"
+units = "1/s"
+description = "Metastability failure rate."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[variables]]
+name = "memcell.ff.mtbf_meta"
+symbol = "MTBF_meta"
+units = "s"
+description = "Mean time between metastability failures."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[equations]]
+name = "memcell.eq.sram6t_transistors"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_Tx_6T"
+rhs = "6"
+eval_mode = "scalar"
+check_units = true
+description = "6T SRAM uses six transistors per bit cell."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram8t_transistors"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_Tx_8T"
+rhs = "8"
+eval_mode = "scalar"
+check_units = true
+description = "8T SRAM adds a decoupled read path."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram10t_transistors"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_Tx_10T"
+rhs = "10"
+eval_mode = "scalar"
+check_units = true
+description = "10T SRAM spends more devices to buy margin or additional ports."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram6t_read_ports"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_r_6T"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "Canonical 6T SRAM has one shared read port."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram8t_read_ports"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_r_8T"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "Canonical 8T SRAM still exposes one logical read port, but isolates it from the storage nodes."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram10t_read_ports"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_r_10T"
+rhs = "2"
+eval_mode = "scalar"
+check_units = true
+description = "10T SRAM commonly supports dual-port or at least more strongly isolated access."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram6t_area"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_6T"
+rhs = "A_tx_SRAM*N_Tx_6T*k_area_SRAM"
+eval_mode = "scalar"
+check_units = true
+description = "6T SRAM area from transistor count times effective transistor area and layout overhead."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram8t_area"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_8T"
+rhs = "A_tx_SRAM*N_Tx_8T*k_area_SRAM"
+eval_mode = "scalar"
+check_units = true
+description = "8T SRAM area estimate."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram10t_area"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_10T"
+rhs = "A_tx_SRAM*N_Tx_10T*k_area_SRAM"
+eval_mode = "scalar"
+check_units = true
+description = "10T SRAM area estimate."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_access_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_acc_SRAM"
+rhs = "C_bl_SRAM*R_acc_SRAM + t_sense_SRAM + t_wl_SRAM"
+eval_mode = "scalar"
+check_units = true
+description = "SRAM access time as wordline delay plus bitline RC plus sense time."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_read_energy"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_read_SRAM"
+rhs = "C_bl_SRAM*V_sw_SRAM**2/2 + E_sense_SRAM"
+eval_mode = "scalar"
+check_units = true
+description = "SRAM read energy dominated by bitline swing plus sense energy."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_write_energy"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_write_SRAM"
+rhs = "C_bl_SRAM*V_SRAM**2/2 + E_int_write"
+eval_mode = "scalar"
+check_units = true
+description = "SRAM write energy from charging the line and forcing the internal node."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_leakage_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_leak_SRAM"
+rhs = "I_leak_SRAM*V_SRAM"
+eval_mode = "scalar"
+check_units = true
+description = "Per-cell SRAM leakage power is leakage current times supply."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_read_disturb"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_rd_dist"
+rhs = "V_SRAM*g_acc/(g_acc + g_pd)"
+eval_mode = "scalar"
+check_units = true
+description = "Read disturb modeled as a divider between access and pull-down strength."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_read_snm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "SNM_read"
+rhs = "-V_rd_dist + V_trip_SRAM"
+eval_mode = "scalar"
+check_units = true
+description = "Read SNM is the inverter trip point minus the read-disturb excursion."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_write_internal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_wr_int"
+rhs = "V_SRAM*g_pu/(g_acc + g_pu)"
+eval_mode = "scalar"
+check_units = true
+description = "Internal node during write is a divider between access strength and pull-up strength."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_write_wnm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "WNM_write"
+rhs = "V_trip_SRAM - V_wr_int"
+eval_mode = "scalar"
+check_units = true
+description = "Write margin is the gap between inverter trip point and the driven internal node."
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_read_margin_constraint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "SNM_read"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Read SNM must stay non-negative if the cell is to survive a read disturb event."
+op = ">="
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.sram_write_margin_constraint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "WNM_write"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Write margin must stay non-negative if a write is to flip the cell reliably."
+op = ">="
+
+[[equations.references]]
+citation = "CMOS memory-cell texts and SRAM bitcell literature describe 6T, 8T, and 10T cell topology, bitline energy, access delay, leakage, and read/write margin models."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_charge"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Q_DRAM"
+rhs = "C_DRAM*V_DRAM"
+eval_mode = "scalar"
+check_units = true
+description = "Stored DRAM charge Q = C V."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_refresh_period"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_refresh"
+rhs = "Q_DRAM/I_leak_DRAM"
+eval_mode = "scalar"
+check_units = true
+description = "Approximate refresh period from stored charge divided by leakage current."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_charge_sharing"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_dev_DRAM"
+rhs = "C_DRAM*V_DRAM/(C_DRAM + C_bl_DRAM)"
+eval_mode = "scalar"
+check_units = true
+description = "DRAM charge-sharing signal at the sense node."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_sense_input"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_in_SA"
+rhs = "V_dev_DRAM - V_os_SA"
+eval_mode = "scalar"
+check_units = true
+description = "Effective sense input after subtracting offset voltage."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_sense_output"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_out_SA"
+rhs = "A_SA*V_in_SA"
+eval_mode = "scalar"
+check_units = true
+description = "Sense-amplifier output from gain times effective differential input."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_sense_resolve"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_res_SA"
+rhs = "tau_SA*log(V_logic_SA/V_in_SA)"
+eval_mode = "scalar"
+check_units = true
+description = "Regenerative sense-amplifier resolve time."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_sense_margin_constraint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "V_dev_DRAM"
+rhs = "V_os_SA"
+eval_mode = "scalar"
+check_units = true
+description = "Charge-sharing differential must exceed sense-amplifier offset to be reliably detectable."
+op = ">="
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_retention_median"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_ret_med"
+rhs = "exp(mu_ret)"
+eval_mode = "scalar"
+check_units = false
+description = "Median of the log-normal retention-time distribution."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_retention_mean"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_ret_mean"
+rhs = "exp(mu_ret + sigma_ret**2/2)"
+eval_mode = "scalar"
+check_units = false
+description = "Mean of the log-normal retention-time distribution."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_retention_guardband"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_ret_guard"
+rhs = "exp(mu_ret - sigma_ret*z_ret)"
+eval_mode = "scalar"
+check_units = false
+description = "Lower-tail guardband for refresh scheduling under a log-normal retention model."
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.dram_retention_distribution"
+kind = "stochastic"
+role = "IDENTITY"
+lhs = "t_ret_cell"
+rhs = "LogNormal(mu_ret, sigma_ret)"
+eval_mode = "symbolic_only"
+check_units = false
+description = "Cell-to-cell DRAM retention-time distribution modeled as log-normal."
+distribution = "LogNormal"
+mean = "t_ret_mean"
+variance = "(exp(sigma_ret**2) - 1)*exp(2*mu_ret + sigma_ret**2)"
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[equations.parameters]
+mu = "mu_ret"
+sigma = "sigma_ret"
+
+[[equations]]
+name = "memcell.eq.dram_refresh_guard_constraint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "t_refresh"
+rhs = "t_ret_guard"
+eval_mode = "scalar"
+check_units = true
+description = "Refresh period must stay below the chosen lower-tail retention guardband."
+op = "<="
+
+[[equations.references]]
+citation = "DRAM device texts and memory-technology literature describe 1T1C storage, charge sharing, sense-amplifier offset/resolve behavior, and retention-time distributions."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.ff_setup"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_setup"
+rhs = "t_ap + t_setup_int"
+eval_mode = "scalar"
+check_units = true
+description = "Setup time from intrinsic input path plus aperture requirement."
+
+[[equations.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.ff_hold"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_hold"
+rhs = "t_ap + t_hold_int"
+eval_mode = "scalar"
+check_units = true
+description = "Hold time from intrinsic feedback settling plus aperture requirement."
+
+[[equations.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.ff_clk_to_q"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_cq"
+rhs = "t_buf_FF + t_regen_FF"
+eval_mode = "scalar"
+check_units = true
+description = "Clock-to-Q delay from latch regeneration plus output buffering."
+
+[[equations.references]]
+citation = "Rabaey, Chandrakasan, and Nikolic, Digital Integrated Circuits: A Design Perspective, flip-flop timing characterization and setup/hold/clock-to-Q."
+kind = "textbook"
+
+[[equations]]
+name = "memcell.eq.ff_meta_fail_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_meta"
+rhs = "T0_meta*f_clk_FF*f_data_FF*exp(-t_res_meta/tau_meta)"
+eval_mode = "scalar"
+check_units = true
+description = "Standard metastability failure-rate model."
+
+[[equations.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973
+
+[[equations]]
+name = "memcell.eq.ff_mtbf"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "MTBF_meta"
+rhs = "1/r_meta"
+eval_mode = "scalar"
+check_units = true
+description = "MTBF is the reciprocal of the metastability failure rate."
+
+[[equations.references]]
+citation = "Chaney and Molnar, Anomalous Behavior of Synchronizer and Arbiter Circuits, IEEE Transactions on Computers, 1973; standard MTBF model for metastability."
+kind = "paper"
+year = 1973

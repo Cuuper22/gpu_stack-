@@ -1,69 +1,51 @@
 """
-Builders for relations that must stay structural.
-
-SymPy likes to evaluate relations eagerly: given a symbol declared
-positive, ``sym >= 0`` collapses to True and the relation object is gone.
-Constraints and validity predicates need to survive as objects so the
-resolver can evaluate them against a specific scenario later. Every helper
-here builds its relation with ``evaluate=False`` for exactly that reason.
-
-The domain helpers translate a Variable's declared metadata (sign
-assumptions, value_range, integrality) into the same kind of structural
-relations, so declared domains can be checked like any other constraint.
+Builders for relations that must stay structural (lazy SymPy).
 """
 
 from __future__ import annotations
 
-from typing import List, Set, Tuple
-
-import sympy as sp
+from typing import Any, List, Set, Tuple
 
 from .registry import Registry
 from .symbolic import ExprLike, to_expr
 from .variable import Variable
 
 
-def gt(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Strict greater-than relation that does not simplify under assumptions."""
+def gt(lhs: ExprLike, rhs: ExprLike) -> Any:
+    import sympy as sp
     return sp.StrictGreaterThan(to_expr(lhs), to_expr(rhs), evaluate=False)
 
 
-def ge(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Greater-than-or-equal relation that does not simplify under assumptions."""
+def ge(lhs: ExprLike, rhs: ExprLike) -> Any:
+    import sympy as sp
     return sp.GreaterThan(to_expr(lhs), to_expr(rhs), evaluate=False)
 
 
-def lt(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Strict less-than relation that does not simplify under assumptions."""
+def lt(lhs: ExprLike, rhs: ExprLike) -> Any:
+    import sympy as sp
     return sp.StrictLessThan(to_expr(lhs), to_expr(rhs), evaluate=False)
 
 
-def le(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Less-than-or-equal relation that does not simplify under assumptions."""
+def le(lhs: ExprLike, rhs: ExprLike) -> Any:
+    import sympy as sp
     return sp.LessThan(to_expr(lhs), to_expr(rhs), evaluate=False)
 
 
-def ne(lhs: ExprLike, rhs: ExprLike) -> sp.Expr:
-    """Not-equal relation that does not simplify under assumptions."""
+def ne(lhs: ExprLike, rhs: ExprLike) -> Any:
+    import sympy as sp
     return sp.Ne(to_expr(lhs), to_expr(rhs), evaluate=False)
 
 
-def valid_all(*conditions: object) -> sp.Expr:
-    """Conjunction that keeps approximation-validity predicates structural."""
+def valid_all(*conditions: object) -> Any:
+    import sympy as sp
     if not conditions:
         return sp.Eq(sp.Integer(0), sp.Integer(0), evaluate=False)
     return sp.And(*(sp.sympify(condition) for condition in conditions), evaluate=False)
 
 
-def domain_relations_for_variable(var: Variable) -> List[Tuple[str, sp.Expr]]:
-    """
-    Turn a variable's declared domain metadata into checkable relations.
-
-    Returns (suffix, relation) pairs: sign assumptions become inequalities
-    against zero, value_range becomes min/max bounds, and integrality
-    becomes a Mod-based equality or non-equality.
-    """
-    relations: List[Tuple[str, sp.Expr]] = []
+def domain_relations_for_variable(var: Variable) -> List[Tuple[str, Any]]:
+    import sympy as sp
+    relations: List[Tuple[str, Any]] = []
     sym = var.symbol
     assumptions = getattr(var, "assumptions", {})
     if assumptions.get("positive") is True:
@@ -105,10 +87,9 @@ def domain_relations_for_variable(var: Variable) -> List[Tuple[str, sp.Expr]]:
     return relations
 
 
-def domain_validity_for_exprs(exprs: List[object]) -> List[sp.Expr]:
-    """Collect domain relations for every registered variable in the given
-    expressions, deduplicated across expressions."""
-    relations: List[sp.Expr] = []
+def domain_validity_for_exprs(exprs: List[object]) -> List[Any]:
+    import sympy as sp
+    relations: List[Any] = []
     seen: Set[Tuple[str, str]] = set()
     for expr in exprs:
         for sym in getattr(sp.sympify(expr), "free_symbols", set()):

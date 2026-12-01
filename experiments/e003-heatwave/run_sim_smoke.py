@@ -39,6 +39,7 @@ from gpu_stack.research.heatwave_thermal import fit  # noqa: E402
 SCENARIO = HERE / "sim-scenario-v1.json"
 OUT = HERE / "results" / "sim-smoke-v1.json"
 E002_RAW = ROOT / "docs" / "data" / "e002-checkpoint-power-raw-v1.json"
+E002_SUMMARY = ROOT / "gpu_stack" / "data" / "e002_power_levels_summary.json"
 
 
 def run_summary(res, wall_s: float) -> dict:
@@ -117,6 +118,18 @@ def laptop_rc_fit() -> dict:
     this checks that the fit machinery runs on a measured trace; the fitted time
     constants are reported next to the update period, not used for racks.
     """
+    if not E002_RAW.exists():
+        summary = json.loads(E002_SUMMARY.read_text()) if E002_SUMMARY.exists() else {}
+        return {
+            "data_kind": "measured",
+            "status": "skipped_raw_trace_archived",
+            "note": (
+                "Raw 8.77 MB E002 telemetry trace is archived at git tag archive/v1-pre-overhaul "
+                "(docs/data/e002-checkpoint-power-raw-v1.json). Check out that file to re-run laptop_rc_fit()."
+            ),
+            "source_sha256": summary.get("source_sha256"),
+            "telemetry_update_period_s": summary.get("telemetry_update_period_s"),
+        }
     data = json.loads(E002_RAW.read_text())
     rows = []
     for run in data["runs"]:
@@ -214,16 +227,17 @@ def main() -> None:
         from heatwave.provenance import write_result
     except ImportError as exc:  # pragma: no cover
         raise SystemExit("heatwave.provenance is needed to write the result file") from exc
+    e002_prov = E002_RAW if E002_RAW.exists() else E002_SUMMARY
     record = write_result(
         OUT, out, script=__file__, data_kind="simulated",
-        inputs=[SCENARIO, E002_RAW],
-        notes="Seven-day default scenario; all outputs simulated. laptop_rc_fit uses measured telemetry.",
+        inputs=[SCENARIO, e002_prov],
+        notes="Seven-day default scenario; all outputs simulated. laptop_rc_fit uses measured telemetry when available.",
     )
     # write_result records the Heatwave repository's git state; point it at this repository.
     record["provenance"]["git"] = git_state()
     record["provenance"]["script"] = str(Path(__file__).resolve().relative_to(ROOT))
-    record["provenance"]["inputs"] = {str(Path(p).resolve().relative_to(ROOT)): h for p, h in zip([SCENARIO, E002_RAW], [
-        hashlib.sha256(SCENARIO.read_bytes()).hexdigest(), hashlib.sha256(E002_RAW.read_bytes()).hexdigest()])}
+    record["provenance"]["inputs"] = {str(Path(p).resolve().relative_to(ROOT)): h for p, h in zip([SCENARIO, e002_prov], [
+        hashlib.sha256(SCENARIO.read_bytes()).hexdigest(), hashlib.sha256(e002_prov.read_bytes()).hexdigest()])}
     OUT.write_text(json.JSONEncoder(indent=1, allow_nan=False).encode(record) + "\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KiB)")
 

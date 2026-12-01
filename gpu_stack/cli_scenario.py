@@ -12,8 +12,6 @@ import argparse
 import json
 from typing import Dict, List, Tuple
 
-import sympy as sp
-
 from gpu_stack import Registry
 from gpu_stack.core import Preset, combine_presets
 from gpu_stack import presets as preset_package
@@ -73,6 +71,19 @@ def _coerce_json_value(value: object) -> object:
     if value is None:
         return None
     if not isinstance(value, str):
+        return value
+    stripped = value.strip()
+    try:
+        return int(stripped)
+    except ValueError:
+        pass
+    try:
+        return float(stripped)
+    except ValueError:
+        pass
+    try:
+        import sympy as sp
+    except ImportError:
         return value
     try:
         expr = sp.sympify(value)

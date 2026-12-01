@@ -1,0 +1,52 @@
+{
+  "schema": "gpu-stack.e002-power-levels-summary.v1",
+  "data_kind": "measured",
+  "source_file": "docs/data/e002-checkpoint-power-raw-v1.json",
+  "source_sha256": "d4095c17409c6cea9de0fa1fe15b85c0957b3619f20c80b6efb508f979a7912e",
+  "boundary": "Raw local RTX GPU-board telemetry. Host, memory-rail, storage, cooling, rack, and facility power were not observed.",
+  "median_power_w_laptop": {
+    "checkpoint-snapshot": 38.546,
+    "canonical-healthy-compute": 38.971,
+    "model-optimizer-merge": 39.1045,
+    "idle-outside-active-window": 29.77,
+    "survivor-redistributed-compute": 39.472,
+    "rejoin-state-transfer": 40.024,
+    "post-rejoin-sync": 39.738,
+    "checkpoint-restore": 39.979,
+    "replay-compute": 42.173
+  },
+  "ratio_to_compute": {
+    "checkpoint-snapshot": 0.9890944548510432,
+    "canonical-healthy-compute": 1.0,
+    "model-optimizer-merge": 1.0034256241820843,
+    "idle-outside-active-window": 0.763901362551641,
+    "survivor-redistributed-compute": 1.0128557132226528,
+    "rejoin-state-transfer": 1.0270200918631804,
+    "post-rejoin-sync": 1.019681301480588,
+    "checkpoint-restore": 1.0258653870827026,
+    "replay-compute": 1.0821636601575533
+  },
+  "sample_counts": {
+    "checkpoint-snapshot": 566,
+    "canonical-healthy-compute": 6933,
+    "model-optimizer-merge": 314,
+    "idle-outside-active-window": 4201,
+    "survivor-redistributed-compute": 336,
+    "rejoin-state-transfer": 11,
+    "post-rejoin-sync": 19,
+    "checkpoint-restore": 31,
+    "replay-compute": 59
+  },
+  "compute_relative_std": 0.07304028454693502,
+  "median_window_duration_s": {
+    "checkpoint-snapshot": 0.017902800005686004,
+    "canonical-healthy-compute": 0.026899100001173792,
+    "model-optimizer-merge": 0.009271449998777825,
+    "survivor-redistributed-compute": 0.02788220000002184,
+    "rejoin-state-transfer": 0.011264450000453508,
+    "post-rejoin-sync": 0.012073050002072705,
+    "checkpoint-restore": 0.03916264999861596,
+    "replay-compute": 0.027881649995833868
+  },
+  "telemetry_update_period_s": 0.4946930000005523
+}

@@ -1,22 +1,10 @@
 """
-Equation selection for the scenario resolver.
-
-A variable can have several defining relations — one exact identity, a few
-approximations, or a family of tagged variants. The resolver must commit to
-exactly one before it can compute a value. The rule, implemented in
-`_select_equation`: a sole identity always wins; a variant family requires
-the caller to name a variant key; a sole approximation is the fallback.
-Any genuine tie raises AmbiguousVariant instead of guessing.
-
-The rest of this module normalizes assignment keys and validates variant
-selectors before resolution starts.
+Equation selection for the scenario resolver (supports `default_variant`, lazy SymPy).
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional
-
-import sympy as sp
+from typing import Any, Dict, List, Mapping, Optional
 
 from .equation import Equation, RelationRole
 from .registry import Registry
@@ -32,9 +20,11 @@ from .variable import Variable
 
 def _normalize_assignments(
     assignments: Mapping[AssignmentKey, AssignmentValue],
-) -> Dict[str, sp.Expr]:
+) -> Dict[str, Any]:
     """Convert {Variable|Symbol|name: number|expr} into {name: sp.Expr}."""
-    out: Dict[str, sp.Expr] = {}
+    import sympy as sp
+
+    out: Dict[str, Any] = {}
     for k, v in assignments.items():
         if isinstance(k, Variable):
             name = k.name
@@ -62,12 +52,7 @@ def _variant_keys(var: Variable) -> List[str]:
 
 
 def _validate_variant_selectors(variants: Mapping[str, str]) -> None:
-    """
-    Fail fast on typoed or nonsensical variant selectors.
-
-    Valid-but-unused selectors are allowed so independently composed presets can
-    carry workload choices that a particular target may not consume.
-    """
+    """Fail fast on typoed or nonsensical variant selectors."""
     for name, key in variants.items():
         var = Registry.variables.get(name)
         if var is None:
@@ -89,15 +74,7 @@ def _select_equation(
     var: Variable,
     variants: Mapping[str, str],
 ) -> Optional[Equation]:
-    """
-    Pick one defining relation for `var`. IDENTITY wins by default. If
-    there is no identity, an APPROXIMATION is used. VARIANT relations are
-    only used when the caller supplied a variant key for this variable's
-    name via `variants={var_name: variant_key}`.
-
-    Returns None when the variable has no usable defining relation, which
-    the caller treats as "must come from scenario assignments".
-    """
+    """Pick one defining relation for `var`, respecting `variants` and `var.default_variant`."""
     identities = [e for e in var.defining_equations if e.role == RelationRole.IDENTITY]
     if len(identities) == 1:
         return identities[0]
@@ -109,7 +86,7 @@ def _select_equation(
 
     variant_eqs = [e for e in var.defining_equations if e.role == RelationRole.VARIANT]
     if variant_eqs:
-        key = variants.get(var.name)
+        key = variants.get(var.name, getattr(var, "default_variant", None))
         if key is None:
             keys = _variant_keys(var)
             raise AmbiguousVariant(

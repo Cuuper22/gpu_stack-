@@ -1,0 +1,1880 @@
+# Domain specification: precision (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "precision"
+scope = "precision"
+tier = "core"
+description = "Floating-point, integer, microscaled, and quantized numeric formats."
+
+[[variables]]
+name = "precision.sign_bits"
+symbol = "b_s"
+units = "bit"
+description = "Sign bits, usually 1 for IEEE-like formats."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.exp_bits"
+symbol = "b_e"
+units = "bit"
+description = "Exponent bits."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.man_bits"
+symbol = "b_m"
+units = "bit"
+description = "Mantissa bits, excluding the implicit leading 1 for normal values."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.total_bits"
+symbol = "b_tot"
+units = "bit"
+description = "Total bits per value: sign + exponent + mantissa."
+kind = "DERIVED"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.bytes_per_value"
+symbol = "B_val"
+units = "byte"
+description = "Bytes per value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.exp_bias"
+symbol = "bias_e"
+units = "dimensionless"
+description = "Exponent bias for an IEEE-like encoding."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.exp_unbiased_min_normal"
+symbol = "e_fmt_min"
+units = "dimensionless"
+description = "Smallest unbiased exponent used by a normal number."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.exp_unbiased_max_normal"
+symbol = "e_fmt_max"
+units = "dimensionless"
+description = "Largest unbiased exponent used by a normal number."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.min_normal"
+symbol = "x_fmt_min_norm"
+units = "value"
+description = "Smallest positive normal value."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.min_subnormal"
+symbol = "x_fmt_min_sub"
+units = "value"
+description = "Smallest positive subnormal value."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.min_nonzero"
+symbol = "x_fmt_min_nz"
+units = "value"
+description = "Smallest positive nonzero representable value."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.max_normal"
+symbol = "x_fmt_max_norm"
+units = "value"
+description = "Largest finite normal value."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.dynamic_range"
+symbol = "R_dyn"
+units = "dimensionless"
+description = "Ratio of largest to smallest positive nonzero representable magnitudes."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.machine_eps"
+symbol = "eps_m"
+units = "dimensionless"
+description = "Machine epsilon near 1.0."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.ulp_at_one"
+symbol = "ulp_1_fmt"
+units = "value"
+description = "Spacing between adjacent representable values around 1.0."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.subnormals.enabled"
+symbol = "I_sub_fmt"
+units = "flag"
+description = "1 if the format preserves subnormals, 0 if it flushes them to zero."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+integer = true
+binary = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.inf_code_count"
+symbol = "N_inf_fmt"
+units = "codes"
+description = "Number of infinity bit patterns."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.nan_code_count"
+symbol = "N_nan_fmt"
+units = "codes"
+description = "Number of NaN bit patterns."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "precision.quant.x_in"
+symbol = "x_q_in"
+units = "value"
+description = "Exact input value before quantization."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.quant.x_lo"
+symbol = "x_q_lo"
+units = "value"
+description = "Nearest representable value below the input."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.quant.x_hi"
+symbol = "x_q_hi"
+units = "value"
+description = "Nearest representable value above the input."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.quant.step"
+symbol = "q_step_fmt"
+units = "value"
+description = "Quantization step for a local uniform grid."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.quant.error_variance"
+symbol = "sigma_q2_fmt"
+units = "value^2"
+description = "Quantization-error variance for a uniform mid-tread quantizer on a uniform residual."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.quant.error_rms"
+symbol = "sigma_q_fmt"
+units = "value"
+description = "RMS quantization error."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.rounding.rn_mean_error"
+symbol = "mu_rn_fmt"
+units = "value"
+description = "Mean error under round-to-nearest-even for a symmetric residual distribution."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.rounding.rn_error_variance"
+symbol = "sigma_rn2_fmt"
+units = "value^2"
+description = "Error variance under round-to-nearest for a uniform residual."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.rounding.rz_abs_bias"
+symbol = "b_rz_abs_fmt"
+units = "value"
+description = "Worst-case absolute bias scale for round-toward-zero on one quantization cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.rounding.rp_bias"
+symbol = "b_rp_fmt"
+units = "value"
+description = "Upper-directed rounding bias on one quantization cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.rounding.rm_bias"
+symbol = "b_rm_fmt"
+units = "value"
+description = "Lower-directed rounding bias on one quantization cell."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[variables]]
+name = "precision.sr.p_up"
+symbol = "p_SR_fmt"
+units = "probability"
+description = "Probability of rounding up under stochastic rounding."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham and Mary, A New Approach to Probabilistic Rounding Error Analysis, 2019."
+kind = "paper"
+year = 2019
+
+[[variables]]
+name = "precision.sr.error_variance"
+symbol = "sigma_sr2_fmt"
+units = "value^2"
+description = "Error variance under stochastic rounding between the local bracketing points."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham and Mary, A New Approach to Probabilistic Rounding Error Analysis, 2019."
+kind = "paper"
+year = 2019
+
+[[variables]]
+name = "precision.sr.x_quantized"
+symbol = "x_SR_fmt"
+units = "value"
+description = "Random quantized value produced by stochastic rounding."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Higham and Mary, A New Approach to Probabilistic Rounding Error Analysis, 2019."
+kind = "paper"
+year = 2019
+
+[[variables]]
+name = "precision.microscale.block_size"
+symbol = "B_blk_ms"
+units = "elements"
+description = "Number of values sharing one microscale factor."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Open Compute Project, Microscaling Formats (MX) Specification, 2023."
+kind = "standard"
+year = 2023
+
+[[variables]]
+name = "precision.microscale.scale_bits"
+symbol = "b_scale_ms"
+units = "bit"
+description = "Bits used for the first-level per-block scale."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "Open Compute Project, Microscaling Formats (MX) Specification, 2023."
+kind = "standard"
+year = 2023
+
+[[variables]]
+name = "precision.microscale.second_scale_bits"
+symbol = "b_scale2_ms"
+units = "bit"
+description = "Bits used for the optional second-level tensor scale."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "Open Compute Project, Microscaling Formats (MX) Specification, 2023."
+kind = "standard"
+year = 2023
+
+[[variables]]
+name = "precision.microscale.second_scale_fanout"
+symbol = "N_scale2_ms"
+units = "elements"
+description = "Number of values amortizing one second-level scale."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Open Compute Project, Microscaling Formats (MX) Specification, 2023."
+kind = "standard"
+year = 2023
+
+[[variables]]
+name = "precision.microscale.effective_bits"
+symbol = "b_eff_ms"
+units = "bit"
+description = "Effective bits per value after amortizing scale metadata."
+kind = "DERIVED"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "Open Compute Project, Microscaling Formats (MX) Specification, 2023."
+kind = "standard"
+year = 2023
+
+[[variables]]
+name = "precision.bfp.block_size"
+symbol = "B_blk_bfp"
+units = "elements"
+description = "Block size for block-floating-point."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Block floating point stores shared exponent metadata amortized across a block."
+kind = "model"
+
+[[variables]]
+name = "precision.bfp.shared_exp_bits"
+symbol = "b_exp_bfp"
+units = "bit"
+description = "Shared exponent bits per BFP block."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "Block floating point stores shared exponent metadata amortized across a block."
+kind = "model"
+
+[[variables]]
+name = "precision.bfp.effective_bits"
+symbol = "b_eff_bfp"
+units = "bit"
+description = "Effective bits per BFP value including amortized shared exponent overhead."
+kind = "DERIVED"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "Block floating point stores shared exponent metadata amortized across a block."
+kind = "model"
+
+[[variables]]
+name = "precision.fixed.frac_bits"
+symbol = "b_frac_fix"
+units = "bit"
+description = "Fractional bits in a dynamic fixed-point format."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "Dynamic fixed-point quantization models use a local scale and fractional-bit step."
+kind = "model"
+
+[[variables]]
+name = "precision.fixed.scale"
+symbol = "s_fix"
+units = "value"
+description = "Dynamic fixed-point scale factor for one least-significant step."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Dynamic fixed-point quantization models use a local scale and fractional-bit step."
+kind = "model"
+
+[[variables]]
+name = "precision.fp32.bytes"
+symbol = "B_FP32_fmt"
+units = "byte"
+description = "Bytes per FP32 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.bf16.bytes"
+symbol = "B_BF16_fmt"
+units = "byte"
+description = "Bytes per BF16 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.fp16.bytes"
+symbol = "B_FP16_fmt"
+units = "byte"
+description = "Bytes per FP16 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.tf32.bytes"
+symbol = "B_TF32_fmt"
+units = "byte"
+description = "Bytes per TF32 value, typically carried in FP32 storage."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.fp8.bytes"
+symbol = "B_FP8_fmt"
+units = "byte"
+description = "Bytes per FP8 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.fp6.bytes"
+symbol = "B_FP6_fmt"
+units = "byte"
+description = "Bytes per packed FP6 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.fp4.bytes"
+symbol = "B_FP4_fmt"
+units = "byte"
+description = "Bytes per packed FP4 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.int8.bytes"
+symbol = "B_INT8_fmt"
+units = "byte"
+description = "Bytes per INT8 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.int4.bytes"
+symbol = "B_INT4_fmt"
+units = "byte"
+description = "Bytes per packed INT4 value."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.tf32.man_bits"
+symbol = "b_m_tf32"
+units = "bit"
+description = "Mantissa bits preserved by TF32 arithmetic."
+kind = "DERIVED"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "NVIDIA TensorFloat-32 uses an FP32-range format with a 10-bit explicit mantissa in Tensor Core arithmetic."
+kind = "datasheet"
+
+[[variables]]
+name = "precision.posit.es"
+symbol = "es_posit"
+units = "bit"
+description = "Exponent-size parameter of a posit format."
+kind = "ROOT_INPUT"
+sp_units = "bit"
+
+[[variables.references]]
+citation = "Gustafson and Yonemoto, Beating Floating Point at its Own Game: Posit Arithmetic, 2017, and logarithmic number-system quantization models."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.posit.useed"
+symbol = "useed_posit"
+units = "dimensionless"
+description = "Posit useed = 2^(2^es)."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Gustafson and Yonemoto, Beating Floating Point at its Own Game: Posit Arithmetic, 2017, and logarithmic number-system quantization models."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.lns.log_step"
+symbol = "Delta_log_lns"
+units = "dimensionless"
+description = "Step size on the logarithmic lattice."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Gustafson and Yonemoto, Beating Floating Point at its Own Game: Posit Arithmetic, 2017, and logarithmic number-system quantization models."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.lns.relative_error"
+symbol = "eps_lns"
+units = "dimensionless"
+description = "Relative error induced by half a log-step in a logarithmic number system."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Gustafson and Yonemoto, Beating Floating Point at its Own Game: Posit Arithmetic, 2017, and logarithmic number-system quantization models."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.throughput_ratio_vs_bf16"
+symbol = "r_prec_BF16"
+units = "dimensionless"
+description = "Hardware throughput multiplier of the selected precision relative to BF16 (applies to BF16-baseline arith.mma.{M,N,K} tiles; explicitly assign precision.throughput_ratio_vs_bf16 = 1 when passing native FP8/FP4 MMA tile dimensions)."
+kind = "DERIVED"
+sp_units = "1"
+default_variant = "bf16"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[variables]]
+name = "precision.loss_scaling.grad_min_magnitude"
+symbol = "g_min_ls"
+units = "value"
+description = "Smallest gradient magnitude worth preserving during low-precision training."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.loss_scaling.scale"
+symbol = "S_loss_ls"
+units = "dimensionless"
+description = "Loss-scaling multiplier."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.loss_scaling.scaled_grad_min"
+symbol = "g_min_scaled_ls"
+units = "value"
+description = "Minimum preserved gradient magnitude after scaling."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.loss_scaling.min_safe_scale"
+symbol = "S_loss_safe_ls"
+units = "dimensionless"
+description = "Minimum loss scale that lifts the target gradient above the normal underflow floor."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.loss_scaling.grad_scaled"
+symbol = "g_scaled_ls"
+units = "value"
+description = "Gradient after multiplying the loss by the current scale."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.loss_scaling.grad_unscaled"
+symbol = "g_unscaled_ls"
+units = "value"
+description = "Gradient after dividing by the loss scale before the optimizer step."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[variables]]
+name = "precision.rht.dim"
+symbol = "m_rht"
+units = "dimensionless"
+description = "Dimension of the Hadamard block."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.hadamard_matrix"
+symbol = "H_rht"
+units = "matrix"
+description = "Hadamard matrix block used in the random rotation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.sign_diag"
+symbol = "D_rht"
+units = "matrix"
+description = "Diagonal matrix of random plus-or-minus one signs."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.input"
+symbol = "x_rht_in"
+units = "vector"
+description = "Input vector before the random Hadamard rotation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.output"
+symbol = "x_rht_out"
+units = "vector"
+description = "Output vector after the random Hadamard rotation."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.scale"
+symbol = "s_rht"
+units = "dimensionless"
+description = "Normalization factor applied to the Hadamard transform."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.input_norm"
+symbol = "n_rht_in"
+units = "value"
+description = "Input norm before rotation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.output_norm"
+symbol = "n_rht_out"
+units = "value"
+description = "Output norm after rotation."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.outlier_in"
+symbol = "o_rht_in"
+units = "value"
+description = "Representative coordinate outlier magnitude before rotation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.rht.outlier_out"
+symbol = "o_rht_out"
+units = "value"
+description = "Representative coordinate outlier magnitude after rotation."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[variables]]
+name = "precision.microscale.effective_bytes"
+symbol = "B_eff_ms"
+units = "byte"
+description = "Effective bytes per microscaled element including amortized shared-exponent overhead (b_eff_ms / 8)."
+kind = "DERIVED"
+sp_units = "byte"
+positive = true
+
+[[variables.references]]
+citation = "OCP Microscaling Formats (MX) Specification v1.0, 2023, and NVIDIA NVFP4 microscaling."
+kind = "standard"
+year = 2023
+
+[[variables]]
+name = "precision.active.bytes_per_value"
+symbol = "B_prec_act"
+units = "byte"
+description = "Active storage bytes per value for the selected numeric precision format (defaults to BF16 = 2 bytes)."
+kind = "DERIVED"
+sp_units = "byte"
+positive = true
+default_variant = "bf16"
+
+[[variables.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, FP8, FP6, FP4, microscaling (MX/NVFP4), and custom IEEE formats."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.total_bits"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_tot"
+rhs = "b_e + b_m + b_s"
+eval_mode = "scalar"
+check_units = true
+description = "Format width is the sum of sign, exponent, and mantissa bits."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.bytes_per_value"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_val"
+rhs = "b_tot/8"
+eval_mode = "scalar"
+check_units = true
+description = "Bytes per value equals bits per value divided by eight."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.exp_bias"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "bias_e"
+rhs = "2**(b_e - 1) - 1"
+eval_mode = "scalar"
+check_units = false
+description = "IEEE-like exponent bias."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.exp_min_normal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "e_fmt_min"
+rhs = "1 - bias_e"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum unbiased normal exponent equals 1 minus the exponent bias."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.exp_max_normal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "e_fmt_max"
+rhs = "bias_e"
+eval_mode = "scalar"
+check_units = true
+description = "Maximum unbiased normal exponent equals the exponent bias when all-ones exponents are reserved."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.machine_eps"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "eps_m"
+rhs = "2**(-b_m)"
+eval_mode = "scalar"
+check_units = false
+description = "Machine epsilon near one is 2^(-mantissa_bits)."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.ulp_at_one"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "ulp_1_fmt"
+rhs = "2**(-b_m)"
+eval_mode = "scalar"
+check_units = false
+description = "ULP spacing around one matches machine epsilon for an IEEE-like normal encoding."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.min_normal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "x_fmt_min_norm"
+rhs = "2**e_fmt_min"
+eval_mode = "scalar"
+check_units = true
+description = "Smallest positive normal value is 2^(minimum normal exponent)."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.min_subnormal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "x_fmt_min_sub"
+rhs = "2**(-b_m + e_fmt_min)"
+eval_mode = "scalar"
+check_units = false
+description = "Smallest positive subnormal extends the exponent ladder downward by mantissa_bits."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.min_nonzero"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "x_fmt_min_nz"
+rhs = "Piecewise((x_fmt_min_sub, Eq(I_sub_fmt, 1)), (x_fmt_min_norm, True))"
+eval_mode = "scalar"
+check_units = false
+description = "Minimum positive nonzero value depends on whether subnormals are preserved or flushed."
+pieces = [
+    { expr = "x_fmt_min_sub", cond = "Eq(I_sub_fmt, 1)" },
+    { expr = "x_fmt_min_norm", cond = "True" },
+]
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.max_normal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "x_fmt_max_norm"
+rhs = "2**e_fmt_max*(2 - 1/2**b_m)"
+eval_mode = "scalar"
+check_units = false
+description = "Largest finite normal value uses the largest non-reserved exponent and an all-ones mantissa."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.dynamic_range"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "R_dyn"
+rhs = "x_fmt_max_norm/x_fmt_min_nz"
+eval_mode = "scalar"
+check_units = true
+description = "Dynamic range is max finite magnitude divided by min positive nonzero magnitude."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.inf_code_count"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_inf_fmt"
+rhs = "2"
+eval_mode = "scalar"
+check_units = true
+description = "IEEE-like formats have two infinity encodings, positive and negative."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.nan_code_count"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_nan_fmt"
+rhs = "2*2**b_m - 2"
+eval_mode = "scalar"
+check_units = false
+description = "NaN codes use all-ones exponents and any nonzero mantissa, with both sign choices."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.quant_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "q_step_fmt"
+rhs = "x_q_hi - x_q_lo"
+eval_mode = "scalar"
+check_units = true
+description = "The local quantization step is the gap between adjacent representable values."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.quant_error_variance"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "sigma_q2_fmt"
+rhs = "q_step_fmt**2/12"
+eval_mode = "scalar"
+check_units = true
+description = "Uniform-quantizer error variance on a uniform residual is q^2 / 12."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.quant_error_rms"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "sigma_q_fmt"
+rhs = "sqrt(sigma_q2_fmt)"
+eval_mode = "scalar"
+check_units = true
+description = "RMS quantization error is the square root of the variance."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.rn_mean_error"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "mu_rn_fmt"
+rhs = "0"
+eval_mode = "scalar"
+check_units = true
+description = "Round-to-nearest-even is unbiased on a symmetric local residual distribution."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.rn_error_variance"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "sigma_rn2_fmt"
+rhs = "q_step_fmt**2/12"
+eval_mode = "scalar"
+check_units = true
+description = "Round-to-nearest has the same local variance as uniform quantization noise under a uniform residual model."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.rz_abs_bias"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_rz_abs_fmt"
+rhs = "q_step_fmt/2"
+eval_mode = "scalar"
+check_units = true
+description = "Round-toward-zero can shift values by up to half a cell in one direction."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.rp_bias"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_rp_fmt"
+rhs = "q_step_fmt/2"
+eval_mode = "scalar"
+check_units = true
+description = "Round-toward-plus-infinity biases upward by half a cell under a uniform local residual model."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.rm_bias"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_rm_fmt"
+rhs = "-q_step_fmt/2"
+eval_mode = "scalar"
+check_units = true
+description = "Round-toward-minus-infinity biases downward by half a cell under a uniform local residual model."
+
+[[equations.references]]
+citation = "Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., for floating-point rounding and local quantization-error models."
+kind = "textbook"
+year = 2002
+
+[[equations]]
+name = "precision.eq.sr_probability"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p_SR_fmt"
+rhs = "(x_q_in - x_q_lo)/(x_q_hi - x_q_lo)"
+eval_mode = "scalar"
+check_units = true
+description = "Stochastic rounding chooses the upper grid point with probability proportional to the distance from the lower grid point."
+
+[[equations.references]]
+citation = "Higham and Mary, A New Approach to Probabilistic Rounding Error Analysis, 2019."
+kind = "paper"
+year = 2019
+
+[[equations]]
+name = "precision.eq.sr_error_variance"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "sigma_sr2_fmt"
+rhs = "(x_q_hi - x_q_in)*(x_q_in - x_q_lo)"
+eval_mode = "scalar"
+check_units = true
+description = "Two-point stochastic rounding has variance (x - x_lo) * (x_hi - x)."
+
+[[equations.references]]
+citation = "Higham and Mary, A New Approach to Probabilistic Rounding Error Analysis, 2019."
+kind = "paper"
+year = 2019
+
+[[equations]]
+name = "precision.eq.sr_distribution"
+kind = "stochastic"
+role = "IDENTITY"
+lhs = "x_SR_fmt"
+rhs = "TwoPoint(x_q_lo, x_q_hi, p_SR_fmt)"
+eval_mode = "symbolic_only"
+check_units = false
+description = "Stochastic rounding emits x_lo or x_hi with probabilities chosen so the expected value equals the exact input."
+distribution = "TwoPoint"
+mean = "x_q_in"
+variance = "sigma_sr2_fmt"
+
+[[equations.references]]
+citation = "Higham and Mary, A New Approach to Probabilistic Rounding Error Analysis, 2019."
+kind = "paper"
+year = 2019
+
+[equations.parameters]
+x_lo = "x_q_lo"
+x_hi = "x_q_hi"
+p_up = "p_SR_fmt"
+
+[[equations]]
+name = "precision.eq.effective_bits"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_eff_ms"
+rhs = "b_tot + b_scale2_ms/N_scale2_ms + b_scale_ms/B_blk_ms"
+eval_mode = "scalar"
+check_units = true
+description = "Effective bits per value equal payload bits plus amortized first-level and second-level scale overheads."
+
+[[equations.references]]
+citation = "Open Compute Project, Microscaling Formats (MX) Specification, 2023."
+kind = "standard"
+year = 2023
+
+[[equations]]
+name = "precision.eq.bfp_effective_bits"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_eff_bfp"
+rhs = "b_tot + b_exp_bfp/B_blk_bfp"
+eval_mode = "scalar"
+check_units = true
+description = "BFP effective bits equal payload bits plus amortized shared exponent metadata."
+
+[[equations.references]]
+citation = "Block floating point stores shared exponent metadata amortized across a block."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.fixed_scale"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "s_fix"
+rhs = "2**(-b_frac_fix)"
+eval_mode = "scalar"
+check_units = false
+description = "A dynamic fixed-point step is 2^(-fractional_bits) in the chosen local scale frame."
+
+[[equations.references]]
+citation = "Dynamic fixed-point quantization models use a local scale and fractional-bit step."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_fp32"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_FP32_fmt"
+rhs = "4"
+eval_mode = "scalar"
+check_units = false
+description = "FP32 stores four bytes per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_bf16"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_BF16_fmt"
+rhs = "2"
+eval_mode = "scalar"
+check_units = false
+description = "BF16 stores two bytes per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_fp16"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_FP16_fmt"
+rhs = "2"
+eval_mode = "scalar"
+check_units = false
+description = "FP16 stores two bytes per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_tf32"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_TF32_fmt"
+rhs = "4"
+eval_mode = "scalar"
+check_units = false
+description = "TF32 is typically carried in FP32 storage."
+
+[[equations.references]]
+citation = "NVIDIA TensorFloat-32 uses an FP32-range format with a 10-bit explicit mantissa in Tensor Core arithmetic."
+kind = "datasheet"
+
+[[equations]]
+name = "precision.eq.bytes_fp8"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_FP8_fmt"
+rhs = "1"
+eval_mode = "scalar"
+check_units = false
+description = "FP8 stores one byte per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_fp6"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_FP6_fmt"
+rhs = "3/4"
+eval_mode = "scalar"
+check_units = false
+description = "Packed FP6 stores three quarters of a byte per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_fp4"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_FP4_fmt"
+rhs = "1/2"
+eval_mode = "scalar"
+check_units = false
+description = "Packed FP4 stores half a byte per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_int8"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_INT8_fmt"
+rhs = "1"
+eval_mode = "scalar"
+check_units = false
+description = "INT8 stores one byte per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.bytes_int4"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_INT4_fmt"
+rhs = "1/2"
+eval_mode = "scalar"
+check_units = false
+description = "Packed INT4 stores half a byte per value."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.tf32_man_bits"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "b_m_tf32"
+rhs = "10"
+eval_mode = "scalar"
+check_units = false
+description = "TF32 preserves 10 explicit mantissa bits in its Tensor Core arithmetic path."
+
+[[equations.references]]
+citation = "NVIDIA TensorFloat-32 uses an FP32-range format with a 10-bit explicit mantissa in Tensor Core arithmetic."
+kind = "datasheet"
+
+[[equations]]
+name = "precision.eq.posit_useed"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "useed_posit"
+rhs = "2**(2**es_posit)"
+eval_mode = "scalar"
+check_units = false
+description = "Posit useed equals 2 raised to 2^es."
+
+[[equations.references]]
+citation = "Gustafson and Yonemoto, Beating Floating Point at its Own Game: Posit Arithmetic, 2017, and logarithmic number-system quantization models."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "precision.eq.lns_relative_error"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "eps_lns"
+rhs = "exp(Delta_log_lns/2) - 1"
+eval_mode = "scalar"
+check_units = true
+description = "A half-step on a logarithmic lattice produces multiplicative relative error exp(Delta/2) - 1."
+
+[[equations.references]]
+citation = "Gustafson and Yonemoto, Beating Floating Point at its Own Game: Posit Arithmetic, 2017, and logarithmic number-system quantization models."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "precision.eq.scaled_grad_min"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "g_min_scaled_ls"
+rhs = "S_loss_ls*g_min_ls"
+eval_mode = "scalar"
+check_units = true
+description = "Scaling the loss scales the backward gradient by the same factor."
+
+[[equations.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "precision.eq.min_loss_scale_safe"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "S_loss_safe_ls"
+rhs = "x_fmt_min_norm/g_min_ls"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum safe loss scale is the normal underflow threshold divided by the smallest gradient magnitude worth retaining."
+
+[[equations.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "precision.eq.grad_unscaled"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "g_unscaled_ls"
+rhs = "g_scaled_ls/S_loss_ls"
+eval_mode = "scalar"
+check_units = true
+description = "Unscaling divides the accumulated low-precision gradient by the loss scale before the optimizer update."
+
+[[equations.references]]
+citation = "Micikevicius et al., Mixed Precision Training, 2017."
+kind = "paper"
+year = 2017
+
+[[equations]]
+name = "precision.eq.rht_scale"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "s_rht"
+rhs = "1/sqrt(m_rht)"
+eval_mode = "scalar"
+check_units = true
+description = "The normalized Hadamard transform uses 1/sqrt(m)."
+
+[[equations.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.rht_output"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "x_rht_out"
+rhs = "D_rht*H_rht*s_rht*x_rht_in"
+eval_mode = "scalar"
+check_units = true
+description = "The random Hadamard transform is H_m D x / sqrt(m), represented here with abstract matrix-valued factors."
+
+[[equations.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.rht_norm_preservation"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "n_rht_out"
+rhs = "n_rht_in"
+eval_mode = "scalar"
+check_units = true
+description = "The normalized Hadamard transform preserves vector norm."
+
+[[equations.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.rht_outlier_spread"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "o_rht_out"
+rhs = "o_rht_in/sqrt(m_rht)"
+eval_mode = "scalar"
+check_units = true
+description = "When an outlier is concentrated in one coordinate, a random Hadamard rotation spreads it across the block by about sqrt(m)."
+validity = "Abs(o_rht_in) > 0"
+
+[[equations.references]]
+citation = "Randomized Hadamard transforms spread coordinate outliers while preserving vector norm."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.microscale_effective_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_eff_ms"
+rhs = "b_eff_ms/8"
+eval_mode = "scalar"
+check_units = true
+description = "Effective bytes per microscaled element equals effective bits (element bits plus amortized shared scale bits) divided by 8."
+
+[[equations.references]]
+citation = "OCP Microscaling Formats (MX) Specification v1.0, 2023, and NVIDIA NVFP4 microscaling."
+kind = "standard"
+year = 2023
+
+[[equations]]
+name = "precision.eq.active_bpv_bf16"
+kind = "algebraic"
+role = "VARIANT"
+variant = "bf16"
+lhs = "B_prec_act"
+rhs = "B_BF16_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "BF16 active storage width (2 bytes per value)."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.active_bpv_fp32"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp32"
+lhs = "B_prec_act"
+rhs = "B_FP32_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "FP32 active storage width (4 bytes per value)."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.active_bpv_fp16"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp16"
+lhs = "B_prec_act"
+rhs = "B_FP16_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "FP16 active storage width (2 bytes per value)."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.active_bpv_fp8"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp8"
+lhs = "B_prec_act"
+rhs = "B_FP8_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "FP8 active storage width (1 byte per value)."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.active_bpv_fp6"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp6"
+lhs = "B_prec_act"
+rhs = "B_FP6_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "FP6 active storage width (0.75 bytes per value)."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.active_bpv_fp4"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp4"
+lhs = "B_prec_act"
+rhs = "B_FP4_fmt"
+eval_mode = "scalar"
+check_units = true
+description = "FP4 active storage width (0.5 bytes per value)."
+
+[[equations.references]]
+citation = "Low-bit precision storage widths for FP32, BF16, FP16, TF32, FP8, FP6, FP4, INT8, and INT4."
+kind = "model"
+
+[[equations]]
+name = "precision.eq.active_bpv_microscale"
+kind = "algebraic"
+role = "VARIANT"
+variant = "microscale"
+lhs = "B_prec_act"
+rhs = "B_eff_ms"
+eval_mode = "scalar"
+check_units = true
+description = "Microscaled (OCP MXFP8 / MXFP4 / NVFP4) active storage width including amortized block-scale overhead."
+
+[[equations.references]]
+citation = "OCP Microscaling Formats (MX) Specification v1.0, 2023, and NVIDIA NVFP4 microscaling."
+kind = "standard"
+year = 2023
+
+[[equations]]
+name = "precision.eq.active_bpv_custom_ieee"
+kind = "algebraic"
+role = "VARIANT"
+variant = "custom_ieee"
+lhs = "B_prec_act"
+rhs = "B_val"
+eval_mode = "scalar"
+check_units = true
+description = "Custom IEEE floating-point active storage width derived from (b_s + b_e + b_m) / 8."
+
+[[equations.references]]
+citation = "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic."
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "precision.eq.throughput_ratio_bf16"
+kind = "algebraic"
+role = "VARIANT"
+variant = "bf16"
+lhs = "r_prec_BF16"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "BF16 baseline Tensor Core throughput ratio (1x)."
+
+[[equations.references]]
+citation = "NVIDIA Hopper/Blackwell Tensor Core dense precision throughput scaling relative to BF16."
+kind = "datasheet"
+
+[[equations]]
+name = "precision.eq.throughput_ratio_fp16"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp16"
+lhs = "r_prec_BF16"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "FP16 Tensor Core throughput ratio relative to BF16 (1x)."
+
+[[equations.references]]
+citation = "NVIDIA Hopper/Blackwell Tensor Core dense precision throughput scaling relative to BF16."
+kind = "datasheet"
+
+[[equations]]
+name = "precision.eq.throughput_ratio_tf32"
+kind = "algebraic"
+role = "VARIANT"
+variant = "tf32"
+lhs = "r_prec_BF16"
+rhs = "1/2"
+eval_mode = "scalar"
+check_units = true
+description = "TF32 Tensor Core throughput ratio relative to BF16 (0.5x)."
+
+[[equations.references]]
+citation = "NVIDIA Hopper/Blackwell Tensor Core dense precision throughput scaling relative to BF16."
+kind = "datasheet"
+
+[[equations]]
+name = "precision.eq.throughput_ratio_fp8"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp8"
+lhs = "r_prec_BF16"
+rhs = "2"
+eval_mode = "scalar"
+check_units = true
+description = "FP8 Tensor Core throughput ratio relative to BF16 (2x)."
+
+[[equations.references]]
+citation = "NVIDIA Hopper/Blackwell Tensor Core dense precision throughput scaling relative to BF16."
+kind = "datasheet"
+
+[[equations]]
+name = "precision.eq.throughput_ratio_fp4"
+kind = "algebraic"
+role = "VARIANT"
+variant = "fp4"
+lhs = "r_prec_BF16"
+rhs = "4"
+eval_mode = "scalar"
+check_units = true
+description = "FP4 Tensor Core throughput ratio relative to BF16 (4x)."
+
+[[equations.references]]
+citation = "NVIDIA Hopper/Blackwell Tensor Core dense precision throughput scaling relative to BF16."
+kind = "datasheet"

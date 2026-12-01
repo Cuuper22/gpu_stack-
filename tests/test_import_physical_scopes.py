@@ -1,39 +1,19 @@
-"""Imports every physical scope module in a clean subprocess.
-
-Each module is imported in a fresh Python process, with no cached modules and
-no import-order luck, so a circular import or a missing name fails loudly
-with the subprocess's own traceback.
-"""
+"""Imports every IR-driven scope module in a clean subprocess with zero SymPy."""
 
 import json
 import subprocess
 import sys
 from pathlib import Path
 
+from gpu_stack.scopes import SCOPE_MODULES
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCOPES_DIR = REPO_ROOT / "gpu_stack" / "scopes"
 SCOPES_PACKAGE = "gpu_stack.scopes"
-
-REQUIRED_ANCHORS = {
-    f"{SCOPES_PACKAGE}.physical_interconnect",
-    f"{SCOPES_PACKAGE}.physical_lithography",
-    f"{SCOPES_PACKAGE}.physical_mosfet",
-    f"{SCOPES_PACKAGE}.physical_process",
-}
-
-
-def physical_scope_modules() -> list[str]:
-    return sorted(
-        f"{SCOPES_PACKAGE}.{path.stem}"
-        for path in SCOPES_DIR.glob("physical_*.py")
-    )
 
 
 def test_physical_scopes_import_in_clean_process():
-    modules = physical_scope_modules()
-    missing_anchors = REQUIRED_ANCHORS - set(modules)
-    assert missing_anchors == set()
+    modules = [f"{SCOPES_PACKAGE}.{name}" for name in SCOPE_MODULES]
+    assert f"{SCOPES_PACKAGE}.physical" in modules
 
     script = """
 import importlib
@@ -41,7 +21,10 @@ import json
 import sys
 
 for module_name in json.loads(sys.argv[1]):
-    importlib.import_module(module_name)
+    mod = importlib.import_module(module_name)
+    assert hasattr(mod, "VARIABLES")
+    assert hasattr(mod, "EQUATIONS")
+assert "sympy" not in sys.modules, "IR-driven scope import must not eagerly import sympy"
 """
     completed = subprocess.run(
         [sys.executable, "-c", script, json.dumps(modules)],
@@ -53,7 +36,7 @@ for module_name in json.loads(sys.argv[1]):
     )
 
     assert completed.returncode == 0, (
-        "Physical scope imports failed.\n"
+        "IR-driven scope imports failed.\n"
         f"Modules: {modules}\n"
         f"stdout:\n{completed.stdout}\n"
         f"stderr:\n{completed.stderr}"

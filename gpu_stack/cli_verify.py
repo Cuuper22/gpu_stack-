@@ -117,6 +117,8 @@ def _verify_gates(profile: str, read_only: bool = False) -> List[VerifyGate]:
                     "tests/test_cli_scenarios.py",
                     "tests/test_cli_verify.py",
                     "tests/test_process_geometry.py",
+                    "tests/test_engine_parity.py",
+                    "tests/test_heatwave_external_contract.py",
                     "-q",
                     read_only=read_only,
                 ),
@@ -157,6 +159,9 @@ def _verify_gates(profile: str, read_only: bool = False) -> List[VerifyGate]:
                 _python_command(
                     "-m",
                     "gpu_stack.docs_stats_check",
+                    "--files",
+                    "README.md",
+                    "site/public/data/graph-catalog.json",
                     read_only=read_only,
                 ),
                 env=env,

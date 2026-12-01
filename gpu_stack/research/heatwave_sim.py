@@ -9,7 +9,7 @@ real cluster.
 Hierarchy and clocks
 --------------------
 Sites contain racks, racks contain GPUs.  Sites reuse
-:class:`gpu_stack.research.multisite.Site` for the site power cap, cooling
+:class:`gpu_stack.research._site.Site` for the site power cap, cooling
 capacity, and grid import limit.  Two clocks run together:
 
 * the base step ``base_dt_s`` (default 1 s) at which power is rendered, and
@@ -27,10 +27,12 @@ for ``checkpoint_duration_s`` every ``checkpoint_every_s`` of running time, and
 holds its GPUs at the checkpoint level meanwhile.  Idle GPUs draw idle power.
 The relative levels checkpoint/compute and idle/compute are the medians of the
 labeled phase windows in the measured e002 laptop telemetry
-(``docs/data/e002-checkpoint-power-raw-v1.json``), computed in code by
-:func:`measure_e002_levels`, then scaled to the H100 SXM TDP from
-``gpu_stack.presets.hardware`` (700 W, NVIDIA product specification cited
-there).  What is measured and what is assumed:
+(packaged in ``gpu_stack/data/e002_power_levels_summary.json`` from
+``docs/data/e002-checkpoint-power-raw-v1.json``), computed in code by
+:func:`measure_e002_levels`, then scaled to the H100 SXM TDP from packaged
+``gpu_stack/data/hardware_specs.json`` (700 W, matching
+``gpu_stack.presets.hardware``, NVIDIA product specification cited there).
+What is measured and what is assumed:
 
 * measured (laptop GPU, ratios only): idle/compute, checkpoint/compute,
   restore/compute, merge/compute, relative standard deviation of compute-phase
@@ -72,6 +74,8 @@ Known simplifications are listed in ``SimResult.meta['simplifications']``.
 
 from __future__ import annotations
 
+import copy
+import functools
 import hashlib
 import heapq
 import json
@@ -84,7 +88,6 @@ from typing import Any, Mapping, Optional, Protocol, Sequence, Tuple, Union, run
 import numpy as np
 
 from .heatwave_events import (
-    BreakerTrip,
     EventSchedule,
     EventSignals,
     InverseTimeBreaker,
@@ -93,7 +96,7 @@ from .heatwave_events import (
     KIND_THERMAL_THROTTLE,
 )
 from .heatwave_thermal import CoolingPowerModel, GPUThrottleModel, rc_step
-from .multisite import Site
+from ._site import Site
 
 KIND_THERMAL_SHUTDOWN = "thermal_shutdown"
 SCENARIO_SCHEMA = "gpu-stack.e003-heatwave-sim-scenario.v1"
@@ -140,8 +143,43 @@ def _num(value: float, name: str, *, minimum: float = 0.0, strict: bool = False,
 
 
 # ---------------------------------------------------------------------------
-# Measured e002 levels
+# Measured e002 levels & hardware spec lookups (packaged, zero-SymPy)
 # ---------------------------------------------------------------------------
+
+
+@functools.lru_cache(maxsize=1)
+def _load_packaged_e002_summary() -> dict[str, Any]:
+    from importlib import resources as _resources
+
+    raw_text = (
+        _resources.files("gpu_stack")
+        .joinpath("data")
+        .joinpath("e002_power_levels_summary.json")
+        .read_text(encoding="utf-8")
+    )
+    payload = json.loads(raw_text)
+    payload.pop("schema", None)
+    return payload
+
+
+@functools.lru_cache(maxsize=1)
+def _load_hardware_specs() -> dict[str, Any]:
+    from importlib import resources as _resources
+
+    raw_text = (
+        _resources.files("gpu_stack")
+        .joinpath("data")
+        .joinpath("hardware_specs.json")
+        .read_text(encoding="utf-8")
+    )
+    return json.loads(raw_text)["gpus"]
+
+
+def _gpu_tdp_w(preset_name: str) -> float:
+    gpus = _load_hardware_specs()
+    if preset_name not in gpus:
+        raise ValueError(f"unknown hardware preset {preset_name!r}; expected one of {sorted(gpus)}")
+    return float(gpus[preset_name]["tdp_w"])
 
 
 def measure_e002_levels(path: Union[str, Path, None] = None) -> dict[str, Any]:
@@ -151,10 +189,22 @@ def measure_e002_levels(path: Union[str, Path, None] = None) -> dict[str, Any]:
     relative standard deviation of compute-phase samples, sample counts, and
     the telemetry update period.  Idle is the board power before and after the
     active window of each run.  ``data_kind`` of this table is measured.
+
+    When ``path`` is omitted or points to the archived raw E002 trace path that
+    is not present locally (wheel install / pruned docs), loads the packaged
+    ``gpu_stack/data/e002_power_levels_summary.json`` generated from that trace.
     """
-    raw_path = Path(path) if path is not None else _REPO_ROOT / E002_RAW_RELATIVE_PATH
-    if not raw_path.exists():
-        raise FileNotFoundError(f"measured e002 telemetry not found at {raw_path}")
+    if path is None:
+        raw_path = _REPO_ROOT / E002_RAW_RELATIVE_PATH
+        if not raw_path.exists():
+            return copy.deepcopy(_load_packaged_e002_summary())
+    else:
+        raw_path = Path(path)
+        if not raw_path.exists():
+            norm = raw_path.as_posix().replace("\\", "/")
+            if norm == E002_RAW_RELATIVE_PATH or norm.endswith("/" + E002_RAW_RELATIVE_PATH):
+                return copy.deepcopy(_load_packaged_e002_summary())
+            raise FileNotFoundError(f"measured e002 telemetry not found at {raw_path}")
     data = json.loads(raw_path.read_text())
     samples: dict[str, list[np.ndarray]] = {}
     rel_std = []
@@ -803,11 +853,10 @@ def build_config(scenario: Mapping[str, Any], seed: int = 0, environment: Option
     preset_name = gcfg["preset"]
     if preset_name != "h100_sxm_80gb_gpu":
         raise ValueError("only the h100_sxm_80gb_gpu preset is wired in")
-    from ..presets.hardware import h100_sxm_80gb_gpu
-
-    tdp_w = float(h100_sxm_80gb_gpu.assignments["gpu.tdp"])
+    tdp_w = _gpu_tdp_w(preset_name)
     pl = scenario["power_levels"]
-    measured = measure_e002_levels(_resolve_path(pl.get("e002_raw_path", E002_RAW_RELATIVE_PATH)))
+    raw_e002 = pl.get("e002_raw_path", E002_RAW_RELATIVE_PATH)
+    measured = measure_e002_levels(None if raw_e002 is None else _resolve_path(raw_e002))
     levels = PowerLevels.from_e002(
         measured,
         tdp_w=tdp_w,
@@ -1787,7 +1836,7 @@ class _Run:
         cfg = self.cfg
         lv = cfg.levels
         th = cfg.thermal
-        R, S, G, K = self.R, self.S, self.G, self.K
+        R, S, _G, K = self.R, self.S, self.G, self.K
         ctrl_every = int(round(cfg.controller_interval_s / self.cdt))
         # Initial thermal state: steady state at idle plus host power, supply at setpoint.
         amb0 = self.outdoor_b[0]

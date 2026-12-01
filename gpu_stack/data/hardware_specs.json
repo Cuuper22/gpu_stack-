@@ -1,0 +1,27 @@
+{
+  "schema": "gpu-stack.hardware-specs.v1",
+  "gpus": {
+    "h100_sxm_80gb_gpu": {
+      "key": "H100-SXM",
+      "label": "NVIDIA H100 SXM 80GB",
+      "tdp_w": 700.0,
+      "peak_flops_bf16_dense": 989400000000000.0,
+      "peak_flops_fp16_sparse": 1979000000000000.0,
+      "hbm_capacity_bytes": 85899345920,
+      "hbm_bw_bytes_per_s": 3350000000000.0,
+      "nvlink_bw_unidir_bytes_per_s": 450000000000.0,
+      "source": "NVIDIA H100 GPU product specifications (https://www.nvidia.com/en-us/data-center/h100/): Max TDP up to 700W, FP16/BF16 Tensor Core 1,979 TFLOPS with sparsity (989.4 TFLOPS dense), 80 GB HBM3, 3.35 TB/s, 900 GB/s NVLink bidirectional."
+    },
+    "a100_sxm_80gb_gpu": {
+      "key": "A100-80GB-SXM",
+      "label": "NVIDIA A100 80GB SXM",
+      "tdp_w": 400.0,
+      "peak_flops_bf16_dense": 312000000000000.0,
+      "peak_flops_fp16_sparse": 624000000000000.0,
+      "hbm_capacity_bytes": 85899345920,
+      "hbm_bw_bytes_per_s": 2039000000000.0,
+      "nvlink_bw_unidir_bytes_per_s": 300000000000.0,
+      "source": "NVIDIA A100 80GB SXM datasheet: Max TDP 400W, BF16 Tensor Core 312 TFLOPS dense (624 TFLOPS with sparsity), 80 GB HBM2e, 2,039 GB/s."
+    }
+  }
+}

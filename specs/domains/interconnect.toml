@@ -1,0 +1,867 @@
+# Domain specification: interconnect (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "interconnect"
+scope = "interconnect"
+tier = "core"
+description = "Packet efficiency, latency decomposition, NVLink, and scale-out fabrics."
+
+[[variables]]
+name = "link.raw_line_rate"
+symbol = "BW_line_raw"
+units = "byte/s"
+description = "Raw physical line rate before protocol overhead."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.packet.payload_bytes"
+symbol = "B_pkt_payload"
+units = "byte"
+description = "Useful payload bytes carried by one link-layer packet."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.packet.header_bytes"
+symbol = "B_pkt_hdr"
+units = "byte"
+description = "Per-packet framing, routing, and protocol overhead bytes."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.packet.efficiency"
+symbol = "eta_pkt"
+units = "dimensionless"
+description = "Fraction of raw line bytes that become payload bytes after headers."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.bw"
+symbol = "BW_L"
+units = "byte/s"
+description = "Nominal payload bandwidth of the path before congestion loss."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.efficiency"
+symbol = "eta_fab"
+units = "dimensionless"
+description = "Fabric efficiency after routing, arbitration, and implementation losses but before explicit oversubscription."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.oversubscription"
+symbol = "rho_oversub"
+units = "dimensionless"
+description = "Oversubscription ratio of the studied path. One is non-oversubscribed; larger values reduce available bandwidth."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.effective_bw"
+symbol = "BW_eff"
+units = "byte/s"
+description = "Effective payload bandwidth after protocol efficiency, congestion loss, and oversubscription."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.path.switch_hops"
+symbol = "H_sw"
+units = "hops"
+description = "Number of switch hops on the message path."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.switch.hop_latency"
+symbol = "t_sw_hop"
+units = "s"
+description = "Per-switch hop latency contribution."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.host_stack_latency"
+symbol = "t_host"
+units = "s"
+description = "Host and endpoint stack latency added before the first byte leaves the endpoint."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.latency"
+symbol = "t_L"
+units = "s"
+description = "Base one-message path latency before payload serialization."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.alpha"
+symbol = "alpha_L"
+units = "s"
+description = "Startup latency term in the alpha-beta model for the studied path."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.beta"
+symbol = "beta_L"
+units = "s/byte"
+description = "Per-byte transfer time for the studied path."
+kind = "DERIVED"
+sp_units = "second/byte"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.utilization"
+symbol = "rho_link"
+units = "dimensionless"
+description = "Average utilization of the studied path under the offered traffic pattern."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.msg_size"
+symbol = "B_msg"
+units = "byte"
+description = "Message size in payload bytes."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.msg_packets"
+symbol = "N_pkt_msg"
+units = "packets"
+description = "Packet count required to carry the message payload."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.queue.per_packet"
+symbol = "t_q_pkt"
+units = "s"
+description = "Average queueing delay per packet on the studied path."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.queue.msg"
+symbol = "t_q_msg"
+units = "s"
+description = "Queueing delay accumulated across all packets of the message."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.msg_time"
+symbol = "t_msg"
+units = "s"
+description = "Message time under an alpha-beta model with an explicit queueing term."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.bandwidth_delay_product"
+symbol = "BDP_L"
+units = "byte"
+description = "Bandwidth-delay product of the studied path."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[variables]]
+name = "link.nvlink.bw_effective"
+symbol = "BW_NVL_eff"
+units = "byte/s"
+description = "Effective NVLink payload bandwidth per GPU on the studied topology tier."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.nvlink.avg_hops"
+symbol = "H_NVL_avg"
+units = "hops"
+description = "Average NVLink hop count along the path under study."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.nvlink.hop_latency"
+symbol = "t_NVL_hop"
+units = "s"
+description = "Per-hop NVLink latency contribution."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.nvlink.latency"
+symbol = "t_NVL"
+units = "s"
+description = "Base NVLink path latency for the studied path."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.nvlink.alpha"
+symbol = "alpha_NVL"
+units = "s"
+description = "Startup latency term for NVLink messages."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.nvlink.beta"
+symbol = "beta_NVL"
+units = "s/byte"
+description = "Per-byte transfer time for effective NVLink payload traffic."
+kind = "DERIVED"
+sp_units = "second/byte"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.rack.n_gpus"
+symbol = "N_GPU_rack"
+units = "GPUs/rack"
+description = "GPUs in the rack-level NVLink domain or superpod unit under study."
+kind = "DERIVED"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.rack.bisection_factor"
+symbol = "phi_bisect_rack"
+units = "dimensionless"
+description = "Factor mapping aggregate per-GPU NVLink injection bandwidth to rack bisection bandwidth."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.rack.aggregate_bw"
+symbol = "BW_NVL_rack"
+units = "byte/s"
+description = "Rack-level NVLink bisection bandwidth."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.rails_per_gpu"
+symbol = "N_SO_rails"
+units = "rails"
+description = "Number of independent scale-out rails or NIC paths attached to one GPU communication group."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.bw_per_gpu"
+symbol = "BW_SO_GPU"
+units = "byte/s"
+description = "Nominal aggregate effective scale-out payload bandwidth per GPU before fabric oversubscription."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.oversubscription"
+symbol = "rho_SO_oversub"
+units = "dimensionless"
+description = "Scale-out oversubscription ratio across the studied tier."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.bw_effective"
+symbol = "BW_SO_eff"
+units = "byte/s"
+description = "Effective scale-out payload bandwidth per GPU after rail aggregation and oversubscription loss."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.avg_hops"
+symbol = "H_SO_avg"
+units = "hops"
+description = "Average switch-hop count on the scale-out path."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.hop_latency"
+symbol = "t_SO_hop"
+units = "s"
+description = "Per-hop latency in the scale-out fabric."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.host_latency"
+symbol = "t_SO_host"
+units = "s"
+description = "Endpoint stack latency for scale-out messages."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.latency"
+symbol = "t_SO"
+units = "s"
+description = "Base scale-out path latency."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.alpha"
+symbol = "alpha_SO"
+units = "s"
+description = "Startup latency term for scale-out messages."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.beta"
+symbol = "beta_SO"
+units = "s/byte"
+description = "Per-byte transfer time for effective scale-out payload traffic."
+kind = "DERIVED"
+sp_units = "second/byte"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.switch.radix"
+symbol = "R_sw"
+units = "ports"
+description = "Per-switch radix or port count."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.switch.capacity"
+symbol = "C_sw"
+units = "byte/s"
+description = "Aggregate payload switching capacity of one switch."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.scaleout.bisection_bw"
+symbol = "BW_SO_bisect"
+units = "byte/s"
+description = "Scale-out bisection bandwidth across the rack or pod under study."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[variables]]
+name = "link.ratio.intra_over_scale_out"
+symbol = "r_intra_SO"
+units = "dimensionless"
+description = "Effective NVLink payload bandwidth per GPU divided by effective scale-out payload bandwidth per GPU."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.packet_efficiency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "eta_pkt"
+rhs = "B_pkt_payload/(B_pkt_hdr + B_pkt_payload)"
+eval_mode = "scalar"
+check_units = true
+description = "Packet efficiency is payload bytes divided by total bytes on the wire."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_L"
+rhs = "BW_line_raw*eta_pkt"
+eval_mode = "scalar"
+check_units = true
+description = "Nominal payload bandwidth equals raw line rate times packet efficiency."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.effective_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_eff"
+rhs = "BW_L*eta_fab/rho_oversub"
+eval_mode = "scalar"
+check_units = true
+description = "Effective payload bandwidth equals nominal payload bandwidth times fabric efficiency and divided by oversubscription."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.path_latency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_L"
+rhs = "H_sw*t_sw_hop + t_host + t_tof"
+eval_mode = "scalar"
+check_units = true
+description = "Base path latency adds endpoint stack latency, switch-hop latency, and physical propagation time of flight."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.alpha"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "alpha_L"
+rhs = "t_L"
+eval_mode = "scalar"
+check_units = true
+description = "The alpha term is the startup latency of the message path."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.beta"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "beta_L"
+rhs = "1/BW_eff"
+eval_mode = "scalar"
+check_units = true
+description = "The beta term is the reciprocal of effective payload bandwidth."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.msg_packets"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_pkt_msg"
+rhs = "ceiling(B_msg/B_pkt_payload)"
+eval_mode = "scalar"
+check_units = false
+description = "Message packet count is the ceiling of message bytes over payload bytes per packet."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.queue_per_packet"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "t_q_pkt"
+rhs = "B_pkt_payload*rho_link/(BW_eff*(1 - rho_link))"
+eval_mode = "scalar"
+check_units = true
+description = "Under an M/M/1-style approximation, queueing delay grows roughly as rho/(1-rho) times the packet serialization time, valid while utilization stays below one."
+validity = "rho_link < 1"
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.queue_msg"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_q_msg"
+rhs = "N_pkt_msg*t_q_pkt"
+eval_mode = "scalar"
+check_units = true
+description = "Message queueing delay is packet count times average per-packet queueing delay."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.alpha_beta"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_msg"
+rhs = "B_msg*beta_L + alpha_L + t_q_msg"
+eval_mode = "scalar"
+check_units = true
+description = "Message time is startup latency plus serialized payload time plus accumulated queueing delay."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations.references]]
+citation = "Hockney, 1994."
+kind = "paper"
+
+[[equations]]
+name = "link.eq.bandwidth_delay_product"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BDP_L"
+rhs = "BW_eff*t_L"
+eval_mode = "scalar"
+check_units = true
+description = "Bandwidth-delay product equals effective payload bandwidth times path latency."
+
+[[equations.references]]
+citation = "Interconnect link model: packet payload efficiency, alpha-beta latency, queueing, and bandwidth-delay product are tracked as metadata-bearing symbolic relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.nvlink_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NVL_eff"
+rhs = "BW_NVL_GPU_eff"
+eval_mode = "scalar"
+check_units = true
+description = "The interconnect-scope effective NVLink bandwidth aliases the GPU-scope effective NVLink bandwidth."
+
+[[equations.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[equations]]
+name = "link.eq.nvlink_latency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_NVL"
+rhs = "H_NVL_avg*t_NVL_hop + t_tof"
+eval_mode = "scalar"
+check_units = true
+description = "NVLink path latency adds NVLink hop latency and physical propagation time of flight."
+
+[[equations.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[equations]]
+name = "link.eq.nvlink_alpha"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "alpha_NVL"
+rhs = "t_NVL"
+eval_mode = "scalar"
+check_units = true
+description = "The NVLink alpha term is its startup latency."
+
+[[equations.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[equations]]
+name = "link.eq.nvlink_beta"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "beta_NVL"
+rhs = "1/BW_NVL_eff"
+eval_mode = "scalar"
+check_units = true
+description = "The NVLink beta term is the reciprocal of effective NVLink payload bandwidth."
+
+[[equations.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[equations]]
+name = "link.eq.rack_aggregate_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_NVL_rack"
+rhs = "BW_NVL_GPU_eff*N_GPU_rack*phi_bisect_rack"
+eval_mode = "scalar"
+check_units = true
+description = "Rack bisection bandwidth is modeled as a topology-specific factor times aggregate per-GPU effective NVLink injection bandwidth."
+
+[[equations.references]]
+citation = "NVLink tier model: effective per-GPU payload bandwidth from the GPU scope is paired with hop latency and rack-domain aggregation."
+kind = "model"
+
+[[equations]]
+name = "link.eq.scaleout_bw_per_gpu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SO_GPU"
+rhs = "BW_NIC_GPU_eff*N_SO_rails"
+eval_mode = "scalar"
+check_units = true
+description = "Nominal scale-out payload bandwidth per GPU equals rail count times effective NIC payload bandwidth."
+
+[[equations.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.scaleout_bw_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SO_eff"
+rhs = "BW_SO_GPU/rho_SO_oversub"
+eval_mode = "scalar"
+check_units = true
+description = "Effective scale-out payload bandwidth divides nominal aggregate rail bandwidth by oversubscription."
+
+[[equations.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.scaleout_latency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_SO"
+rhs = "H_SO_avg*t_SO_hop + t_SO_host + t_tof"
+eval_mode = "scalar"
+check_units = true
+description = "Scale-out path latency adds endpoint stack overhead, switch-hop latency, and physical propagation time of flight."
+
+[[equations.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.scaleout_alpha"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "alpha_SO"
+rhs = "t_SO"
+eval_mode = "scalar"
+check_units = true
+description = "The scale-out alpha term is its startup latency."
+
+[[equations.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.scaleout_beta"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "beta_SO"
+rhs = "1/BW_SO_eff"
+eval_mode = "scalar"
+check_units = true
+description = "The scale-out beta term is the reciprocal of effective scale-out payload bandwidth."
+
+[[equations.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.scaleout_bisection_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_SO_bisect"
+rhs = "BW_SO_eff*N_GPU_rack"
+eval_mode = "scalar"
+check_units = true
+description = "A first-order scale-out bisection estimate multiplies effective per-GPU scale-out bandwidth by GPU count in the domain."
+
+[[equations.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"
+
+[[equations]]
+name = "link.eq.intra_over_scale_out"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_intra_SO"
+rhs = "BW_NVL_eff/BW_SO_eff"
+eval_mode = "scalar"
+check_units = true
+description = "The intra-node to scale-out ratio compares effective NVLink payload bandwidth against effective scale-out payload bandwidth."
+
+[[equations.references]]
+citation = "Scale-out fabric model: per-GPU NIC rails, oversubscription, hop latency, and bisection bandwidth are represented as first-order fabric relations."
+kind = "model"

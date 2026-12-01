@@ -21,6 +21,7 @@ def snapshot_registry_state():
     equations = dict(Registry.equations)
     systems = dict(Registry.systems)
     symbol_cache = dict(Registry._symbol_cache)
+    ir_pristine = Registry._ir_pristine
     backrefs = {
         name: (list(v._defined_by), list(v._used_in))
         for name, v in variables.items()
@@ -37,6 +38,7 @@ def snapshot_registry_state():
         Registry.equations = equations
         Registry.systems = systems
         Registry._symbol_cache = symbol_cache
+        Registry._ir_pristine = ir_pristine
 
 
 @pytest.fixture

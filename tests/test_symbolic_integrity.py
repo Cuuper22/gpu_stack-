@@ -19,6 +19,7 @@ from gpu_stack.core import (
     domain_relations_for_variable,
     ne,
 )
+from tests.helpers.registry import registry_snapshot  # noqa: F401  (pytest fixture)
 
 
 def test_default_variables_are_not_positive_or_noninteger():
@@ -58,7 +59,9 @@ def test_integer_domain_relations_survive_integer_symbol_assumptions():
     assert relation.subs({v.symbol: sp.Rational(5, 2)}) is sp.S.false
 
 
-def test_noninteger_domain_relations_survive_noninteger_symbol_assumptions():
+def test_noninteger_domain_relations_survive_noninteger_symbol_assumptions(
+    registry_snapshot,
+):
     v = Variable(
         "test.domain.noninteger",
         "test_domain_noninteger",
@@ -66,18 +69,15 @@ def test_noninteger_domain_relations_survive_noninteger_symbol_assumptions():
         "Temporary noninteger domain regression variable.",
         noninteger=True,
     )
-    try:
-        relation = next(
-            relation
-            for suffix, relation in domain_relations_for_variable(v)
-            if suffix == "noninteger"
-        )
+    relation = next(
+        relation
+        for suffix, relation in domain_relations_for_variable(v)
+        if suffix == "noninteger"
+    )
 
-        assert relation not in (sp.S.true, sp.S.false)
-        assert relation.subs({v.symbol: sp.Rational(5, 2)}) is sp.S.true
-        assert relation.subs({v.symbol: sp.Integer(2)}) is sp.S.false
-    finally:
-        Registry.variables.pop(v.name, None)
+    assert relation not in (sp.S.true, sp.S.false)
+    assert relation.subs({v.symbol: sp.Rational(5, 2)}) is sp.S.true
+    assert relation.subs({v.symbol: sp.Integer(2)}) is sp.S.false
 
 
 def test_no_equation_renders_as_bare_boolean():

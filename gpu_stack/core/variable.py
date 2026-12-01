@@ -3,35 +3,27 @@ core/variable.py
 ================
 
 A Variable is one named quantity in the model: a clock frequency, a die
-area, a token count. It owns a SymPy symbol, human-readable metadata
-(units, description, scope), and two lists of back-references that wire it
-into the dependency graph: the equations that define it and the equations
-that use it. Everything else in core — graph traversal, resolution, unit
-checks — is built on those back-references.
+area, a token count. It carries human-readable metadata (units, description,
+scope, domain bounds, default_variant) and back-references that wire it into
+the dependency graph.
 
-Beyond the basics, a Variable can carry:
-  * `value_range`: optional (min, max) bounds from physics or engineering.
-  * `kind`: VariableKind (ROOT_INPUT, DERIVED, MEASURED, DEFINITIONAL).
-  * `extensivity`: whether the quantity scales with system size.
-  * `shape`: tensor shape for non-scalar quantities; None for scalars.
-  * `sp_units`: optional SymPy dimensional expression for unit checking.
-  * `references`: structured `Reference` list for provenance.
-
-`Constant` is a Variable for universal physics constants: it refuses any
-defining equation, and its numeric value cannot be changed after creation.
+When loaded from `gpu_stack/data/graph_ir.json`, SymPy `Symbol` and `sp_units`
+objects are materialized strictly lazily on first access so cold load and
+numeric resolution import zero SymPy.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, auto
-from typing import List, Optional, Set, Tuple, TYPE_CHECKING
-import sympy as sp
+from typing import Any, Dict, List, Optional, Set, Tuple, TYPE_CHECKING
 
 from .registry import Registry
 
 if TYPE_CHECKING:
     from .equation import Equation
+
+_UNSET = object()
 
 
 class VariableKind(Enum):
@@ -58,27 +50,7 @@ class Reference:
 
 
 class Variable:
-    """
-    One named quantity in the model.
-
-    Construct it once. The constructor registers it in the global Registry,
-    and it lives for the rest of the program.
-
-    Parameters
-    ----------
-    name, symbol, units, description, scope : core identification
-    positive, real, integer : sympy symbol constraints. By default, Variables
-        are real but unconstrained in sign and integrality.
-    negative, nonnegative, nonpositive, noninteger, binary, signed : explicit
-        domain switches for cases where SymPy assumptions should be stronger
-        than the default.
-    value_range : optional (min, max) bounds
-    kind : VariableKind
-    extensivity : Extensivity
-    shape : tensor shape if non-scalar
-    sp_units : optional sympy dimensional expression
-    references : list of Reference
-    """
+    """One named quantity in the model."""
 
     def __init__(
         self,
@@ -100,8 +72,12 @@ class Variable:
         kind: VariableKind = VariableKind.DERIVED,
         extensivity: Extensivity = Extensivity.NONE,
         shape: Optional[Tuple[int, ...]] = None,
-        sp_units: Optional[sp.Expr] = None,
+        sp_units: Optional[Any] = None,
         references: Optional[List[Reference]] = None,
+        default_variant: Optional[str] = None,
+        *,
+        _lazy_symbol: bool = False,
+        _sp_units_str: Optional[str] = None,
     ):
         self.name = name
         if binary:
@@ -126,7 +102,7 @@ class Variable:
         if integer is True and noninteger:
             raise ValueError(f"{name}: integer and noninteger cannot both be true.")
 
-        assumptions = {}
+        assumptions: Dict[str, Any] = {}
         if real is not None:
             assumptions["real"] = real
         if positive is True:
@@ -143,8 +119,13 @@ class Variable:
         elif noninteger:
             assumptions["integer"] = False
 
-        self.symbol = sp.Symbol(symbol, **assumptions)
-        self.assumptions = dict(assumptions)
+        self.symbol_name: str = str(symbol)
+        self.assumptions: Dict[str, Any] = dict(assumptions)
+        self._symbol: Optional[Any] = None
+        if not _lazy_symbol:
+            import sympy as sp
+            self._symbol = sp.Symbol(self.symbol_name, **assumptions)
+
         self.signed = bool(signed or positive is False)
         self.binary = binary
         self.units = units
@@ -154,11 +135,47 @@ class Variable:
         self.kind = kind
         self.extensivity = extensivity
         self.shape = shape
-        self.sp_units = sp_units
+        self._sp_units_str: Optional[str] = _sp_units_str
+        self._sp_units: Any = _UNSET if (_lazy_symbol and sp_units is None and _sp_units_str is not None) else sp_units
+        self.default_variant: Optional[str] = default_variant
         self.references: List[Reference] = list(references) if references else []
         self._defined_by: List["Equation"] = []
         self._used_in: List["Equation"] = []
         Registry.register_variable(self)
+
+    @property
+    def symbol(self) -> Any:
+        if self._symbol is None:
+            import sympy as sp
+            sym = sp.Symbol(self.symbol_name, **self.assumptions)
+            object.__setattr__(self, "_symbol", sym)
+            if Registry._variables.get(self.name) is self:
+                Registry._symbol_cache[id(sym)] = self
+        return self._symbol
+
+    @symbol.setter
+    def symbol(self, value: Any) -> None:
+        object.__setattr__(self, "_symbol", value)
+        if value is not None and Registry._variables.get(self.name) is self:
+            Registry._symbol_cache[id(value)] = self
+
+    @property
+    def sp_units(self) -> Any:
+        if self._sp_units is _UNSET:
+            from .units import parse_sp_units
+            parsed = parse_sp_units(self._sp_units_str)
+            object.__setattr__(self, "_sp_units", parsed)
+        return self._sp_units
+
+    @sp_units.setter
+    def sp_units(self, value: Any) -> None:
+        object.__setattr__(self, "_sp_units", value)
+
+    @property
+    def has_sp_units(self) -> bool:
+        if self._sp_units is _UNSET:
+            return self._sp_units_str is not None
+        return self._sp_units is not None
 
     # ----- wiring -----
 
@@ -180,40 +197,31 @@ class Variable:
 
     @property
     def is_root_input(self) -> bool:
-        from .equation import RelationRole
+        from .equation_types import RelationRole
         return not any(e.role is not RelationRole.CONSTRAINT for e in self._defined_by)
 
     # ----- role-filtered defining-equation access -----
 
     def identities(self) -> List["Equation"]:
-        """Defining relations tagged as IDENTITY (definitional equalities)."""
-        from .equation import RelationRole
+        from .equation_types import RelationRole
         return [e for e in self._defined_by if e.role == RelationRole.IDENTITY]
 
     def constraints(self) -> List["Equation"]:
-        """Defining relations tagged as CONSTRAINT (bounds that do not define)."""
-        from .equation import RelationRole
+        from .equation_types import RelationRole
         return [e for e in self._defined_by if e.role == RelationRole.CONSTRAINT]
 
     def approximations(self) -> List["Equation"]:
-        """Defining relations tagged as APPROXIMATION (valid under a regime)."""
-        from .equation import RelationRole
+        from .equation_types import RelationRole
         return [e for e in self._defined_by if e.role == RelationRole.APPROXIMATION]
 
     def variants(self, key: Optional[str] = None) -> List["Equation"]:
-        """
-        Defining relations tagged as VARIANT. When `key` is provided, only
-        variants whose `variant` string matches `key` are returned. Otherwise
-        all variants are returned.
-        """
-        from .equation import RelationRole
+        from .equation_types import RelationRole
         vs = [e for e in self._defined_by if e.role == RelationRole.VARIANT]
         if key is not None:
             vs = [e for e in vs if e.variant == key]
         return vs
 
     def has_multiple_definitions(self) -> bool:
-        """True when the variable carries more than one defining relation."""
         return len(self._defined_by) > 1
 
     # ----- dependency traversal -----
@@ -222,14 +230,7 @@ class Variable:
         self,
         include_constraints: bool = False,
     ) -> Set["Variable"]:
-        """
-        Variables directly referenced by value-defining relations.
-
-        Constraints are excluded by default because a bound is not a
-        derivation. Pass `include_constraints=True` for feasibility or audit
-        views that intentionally want constraint RHS variables too.
-        """
-        from .equation import RelationRole
+        from .equation_types import RelationRole
         deps: Set[Variable] = set()
         for eq in self._defined_by:
             if not include_constraints and eq.role == RelationRole.CONSTRAINT:
@@ -248,7 +249,6 @@ class Variable:
         _seen: Optional[Set["Variable"]] = None,
         include_constraints: bool = False,
     ) -> Set["Variable"]:
-        """All Variables this one transitively depends on (cycle-safe)."""
         if _seen is None:
             _seen = set()
         if self in _seen:
@@ -266,7 +266,7 @@ class Variable:
         self,
         include_constraints: bool = False,
     ) -> Set["Variable"]:
-        from .equation import RelationRole
+        from .equation_types import RelationRole
         deps: Set[Variable] = set()
         for eq in self._used_in:
             if not include_constraints and eq.role == RelationRole.CONSTRAINT:
@@ -302,7 +302,6 @@ class Variable:
     # ----- validation -----
 
     def in_range(self, value: float) -> bool:
-        """Check if a value lies in the declared value_range."""
         if self.value_range is None:
             return True
         lo, hi = self.value_range
@@ -311,7 +310,7 @@ class Variable:
     # ----- pretty -----
 
     def __repr__(self) -> str:
-        return f"<Var {self.name} [{self.symbol}] ({self.units})>"
+        return f"<Var {self.name} [{self.symbol_name}] ({self.units})>"
 
     def __str__(self) -> str:
         return self.name
@@ -319,19 +318,12 @@ class Variable:
     def __hash__(self) -> int:
         return hash(self.name)
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         return isinstance(other, Variable) and other.name == self.name
 
 
 class Constant(Variable):
-    """
-    A universal physics constant, such as the speed of light.
-
-    Two guarantees a plain Variable does not make:
-      * No equation may define it: `defined_by` raises.
-      * Its numeric `value` and `source` cannot change after construction
-        (enforced in `__setattr__`).
-    """
+    """A universal physics constant (immutable value & source, cannot be defined by equations)."""
 
     value: float
     source: str
@@ -344,7 +336,10 @@ class Constant(Variable):
         description: str,
         value: float,
         source: str = "",
-        sp_units: Optional[sp.Expr] = None,
+        sp_units: Optional[Any] = None,
+        *,
+        _lazy_symbol: bool = False,
+        _sp_units_str: Optional[str] = None,
     ):
         super().__init__(
             name=name, symbol=symbol, units=units, description=description,
@@ -353,8 +348,9 @@ class Constant(Variable):
             kind=VariableKind.DEFINITIONAL,
             extensivity=Extensivity.NONE,
             sp_units=sp_units,
+            _lazy_symbol=_lazy_symbol,
+            _sp_units_str=_sp_units_str,
         )
-        # Set value through object.__setattr__ to avoid triggering the guard
         object.__setattr__(self, "value", value)
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "_locked", True)
@@ -365,12 +361,13 @@ class Constant(Variable):
             "redefined by an equation."
         )
 
-    def __setattr__(self, key, val):
+    def __setattr__(self, key: str, val: Any) -> None:
         if getattr(self, "_locked", False) and key in ("value", "source"):
             raise AttributeError(f"Constant {self.name} is immutable")
         object.__setattr__(self, key, val)
 
-    def as_sympy_float(self) -> sp.Float:
+    def as_sympy_float(self) -> Any:
+        import sympy as sp
         return sp.Float(self.value)
 
     def __repr__(self) -> str:

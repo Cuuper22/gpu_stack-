@@ -1,0 +1,1478 @@
+# Domain specification: training (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "training"
+scope = "training"
+tier = "core"
+description = "Training-step decomposition, MFU or HFU, throughput, wall clock, and energy metrics."
+
+[[variables]]
+name = "training.t_compute"
+symbol = "T_comp"
+units = "s"
+description = "Time spent on executed chip FLOPs, including recomputation and optimizer work factors."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.t_exposed_comm"
+symbol = "T_ec"
+units = "s"
+description = "Communication time that is not hidden by compute."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.t_mem_bound"
+symbol = "T_mb"
+units = "s"
+description = "Time spent on HBM-traffic-dominated work outside the main matmuls."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.t_step"
+symbol = "T_step"
+units = "s"
+description = "Wall-clock time per training step."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.flops_per_step"
+symbol = "F_step"
+units = "FLOP"
+description = "Model FLOPs per step. Dense and MoE alternatives are both wired in."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.recompute_overhead"
+symbol = "rho_rc"
+units = "dimensionless"
+description = "Multiplicative FLOP overhead from recomputation or checkpointing."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.optimizer_flop_multiplier"
+symbol = "rho_opt_flop"
+units = "dimensionless"
+description = "Extra chip FLOPs per model FLOP from optimizer and update-side work."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.flops_executed_per_step"
+symbol = "F_exec_step"
+units = "FLOP"
+description = "Actual chip FLOPs executed per step after recomputation and optimizer overhead."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.t_compute_ideal"
+symbol = "T_comp_id"
+units = "s"
+description = "Ideal time for model FLOPs at raw peak throughput."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.peak_flops"
+symbol = "P_run"
+units = "FLOP/s"
+description = "Aggregate raw peak FLOPs across all participating GPUs."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.peak_flops_effective"
+symbol = "P_run_eff"
+units = "FLOP/s"
+description = "Aggregate effective peak after issue losses but before package-level power throttling."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.peak_flops_power_limited"
+symbol = "P_run_pwlim"
+units = "FLOP/s"
+description = "Aggregate effective peak after both issue losses and package-level power throttling."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.achieved_flops"
+symbol = "A_run"
+units = "FLOP/s"
+description = "Sustained model FLOPs per second delivered by the run."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.achieved_flops_chip"
+symbol = "A_chip_run"
+units = "FLOP/s"
+description = "Sustained chip FLOPs per second, including recomputation and optimizer overhead."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.mfu"
+symbol = "MFU"
+units = "dimensionless"
+description = "Model FLOPs Utilization, meaning delivered model FLOPs divided by raw peak FLOPs."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.hfu"
+symbol = "HFU"
+units = "dimensionless"
+description = "Hardware FLOPs Utilization, meaning delivered chip FLOPs divided by power-limited effective peak FLOPs."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.flops_per_token"
+symbol = "F_tok_train"
+units = "FLOP/token"
+description = "Model FLOPs per token."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[variables]]
+name = "training.dp.alpha"
+symbol = "alpha_DP_train"
+units = "s"
+description = "Startup latency used for the data-parallel gradient-synchronization path."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.dp.beta"
+symbol = "beta_DP_train"
+units = "s/byte"
+description = "Per-byte transfer time used for the data-parallel gradient-synchronization path."
+kind = "DERIVED"
+sp_units = "second/byte"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.dp.bucket_count"
+symbol = "N_bucket_DP_train"
+units = "buckets"
+description = "Number of gradient buckets participating in data-parallel synchronization."
+kind = "ROOT_INPUT"
+sp_units = "1"
+integer = true
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.dp.grad_sync_fraction"
+symbol = "phi_grad_DP_train"
+units = "dimensionless"
+description = "Fraction of the total gradient footprint that actually participates in the modeled DP synchronization path."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.dp.grad_bytes"
+symbol = "B_grad_DP_train"
+units = "byte"
+description = "Gradient bytes participating in data-parallel synchronization."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.t_comm_dp"
+symbol = "T_DP_train"
+units = "s"
+description = "Data-parallel gradient-synchronization time."
+kind = "DERIVED"
+sp_units = "second"
+default_variant = "ring"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.t_comm_tp_total"
+symbol = "T_TP_train"
+units = "s"
+description = "Total tensor-parallel communication time across all layers."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.t_comm_ep_total"
+symbol = "T_EP_train"
+units = "s"
+description = "Total expert-parallel communication time across all MoE layers."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.cp.group_bw"
+symbol = "BW_CP_train"
+units = "byte/s"
+description = "Bandwidth available to context-parallel exchanges."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.cp.overlap_fraction"
+symbol = "rho_CP_ov_train"
+units = "dimensionless"
+description = "Fraction of context-parallel communication hidden by other work."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.t_comm_cp"
+symbol = "T_CP_train"
+units = "s"
+description = "Total context-parallel communication time across all layers."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.t_offload"
+symbol = "T_off_train"
+units = "s"
+description = "CPU or NVMe offload time exposed on the critical path."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[variables]]
+name = "training.mem.param_io_multiplier"
+symbol = "rho_param_IO_train"
+units = "dimensionless"
+description = "HBM traffic multiplier applied to parameter bytes per step."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.grad_io_multiplier"
+symbol = "rho_grad_IO_train"
+units = "dimensionless"
+description = "HBM traffic multiplier applied to gradient bytes per step."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.opt_io_multiplier"
+symbol = "rho_opt_IO_train"
+units = "dimensionless"
+description = "HBM traffic multiplier applied to optimizer-state bytes per step."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.act_io_multiplier"
+symbol = "rho_act_IO_train"
+units = "dimensionless"
+description = "HBM traffic multiplier applied to activation bytes per step."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.param_bytes_step"
+symbol = "B_param_step_train"
+units = "byte"
+description = "Parameter-related HBM bytes per step."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.grad_bytes_step"
+symbol = "B_grad_step_train"
+units = "byte"
+description = "Gradient-related HBM bytes per step."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.opt_bytes_step"
+symbol = "B_opt_step_train"
+units = "byte"
+description = "Optimizer-state HBM bytes per step."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.act_bytes_step"
+symbol = "B_act_step_train"
+units = "byte"
+description = "Activation HBM bytes per step."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.hbm_bytes_step"
+symbol = "B_HBM_step_train"
+units = "byte"
+description = "Total HBM bytes per step attributed to memory-bound auxiliary work."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.bw_efficiency"
+symbol = "eta_mem_train"
+units = "dimensionless"
+description = "Fraction of aggregate effective HBM bandwidth that the memory-bound auxiliary work can realize."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.mem.hbm_bw_run_effective"
+symbol = "BW_HBM_run_eff_train"
+units = "byte/s"
+description = "Aggregate effective HBM bandwidth across all GPUs after memory-BW efficiency is applied."
+kind = "DERIVED"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[variables]]
+name = "training.t_step_nominal"
+symbol = "T_step_nom"
+units = "s"
+description = "Nominal step time before bubble and availability penalties are applied."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[variables]]
+name = "training.t_bubbles"
+symbol = "T_bub"
+units = "s"
+description = "Time lost to pipeline bubbles, stragglers, retries, and evaluation overhead."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[variables]]
+name = "training.pipeline_bubble_fraction"
+symbol = "phi_pipe_train"
+units = "dimensionless"
+description = "Pipeline bubble time divided by nominal (bubble-free) step time, i.e. an overhead over nominal, equal to (p-1)/m for 1F1B. Not the bubble share of the total step."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[variables.references]]
+citation = "Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM, SC21, Sec. 2.2: the 1F1B pipeline bubble adds (p-1)(t_f+t_b) to an ideal m(t_f+t_b), so the step-time multiplier is 1 + (p-1)/m."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2104.04473"
+doi = "10.1145/3458817.3476209"
+
+[[variables]]
+name = "training.straggler_fraction"
+symbol = "phi_strag_train"
+units = "dimensionless"
+description = "Fractional step-time penalty from stragglers, imbalance, or transient slow nodes."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[variables]]
+name = "training.restart_fraction"
+symbol = "phi_restart_train"
+units = "dimensionless"
+description = "Fractional step-time penalty from retries, restarts, or checkpoint restore overhead."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[variables]]
+name = "training.eval_fraction"
+symbol = "phi_eval_train"
+units = "dimensionless"
+description = "Fractional step-time penalty from evaluation or validation interleaves."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[variables]]
+name = "training.overhead_fraction"
+symbol = "phi_over_train"
+units = "dimensionless"
+description = "Total non-nominal overhead: extra time divided by nominal step time. Every term summed into it (pipeline, straggler, restart, eval) is an overhead over nominal, so step time is nominal * (1 + overhead_fraction)."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[variables]]
+name = "training.tokens_per_sec"
+symbol = "TPS"
+units = "tokens/s"
+description = "Aggregate training throughput in tokens per second."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.run_power_it"
+symbol = "P_run_IT_train"
+units = "W"
+description = "IT power draw of the participating GPUs, excluding datacenter overhead such as PUE."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.energy_per_step"
+symbol = "E_step_train"
+units = "J"
+description = "IT energy consumed by one training step."
+kind = "DERIVED"
+sp_units = "joule"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.energy_per_token"
+symbol = "E_tok_train"
+units = "J/token"
+description = "IT energy consumed per training token."
+kind = "DERIVED"
+sp_units = "joule"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.tokens_per_joule"
+symbol = "TPS_J_train"
+units = "tokens/J"
+description = "Training tokens delivered per joule of IT energy."
+kind = "DERIVED"
+sp_units = "1/joule"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.total_tokens"
+symbol = "N_tok"
+units = "tokens"
+description = "Total training tokens to be consumed by the run."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.n_steps"
+symbol = "N_steps"
+units = "steps"
+description = "Optimizer-step count required to consume the training-token budget."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.wallclock_nominal"
+symbol = "T_wc_nom_train"
+units = "s"
+description = "Total wall clock with modeled per-step time but before cluster-availability penalties."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.cluster_availability"
+symbol = "rho_avail_train"
+units = "dimensionless"
+description = "Fraction of nominal training time during which the cluster actually makes forward progress."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.wallclock"
+symbol = "T_wc"
+units = "s"
+description = "Total wall-clock time of the training run after availability penalties."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.chinchilla_ratio"
+symbol = "r_Ch"
+units = "tokens/param"
+description = "Target tokens-per-parameter ratio used as a scaling-law design variable."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.scaling_params"
+symbol = "P_scale_train"
+units = "params"
+description = "Parameter count used for scaling-law reasoning. Dense and active-MoE alternatives are both wired in."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.chinchilla_ratio_actual"
+symbol = "r_Ch_act_train"
+units = "tokens/param"
+description = "Actual tokens-per-parameter ratio implied by the modeled run."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[variables]]
+name = "training.chinchilla_gap"
+symbol = "rho_Ch_gap_train"
+units = "dimensionless"
+description = "Actual Chinchilla ratio divided by target Chinchilla ratio."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.flops_step_dense"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "F_step"
+rhs = "F_step_dense_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Dense specialization of training FLOPs per step: the dense-model FLOP count."
+variant = "dense"
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.flops_step_moe"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "F_step"
+rhs = "F_step_moe_arch"
+eval_mode = "scalar"
+check_units = true
+description = "MoE specialization of training FLOPs per step: the active-MoE FLOP count."
+variant = "moe"
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.recompute_overhead"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "rho_rc"
+rhs = "m_recomp_par"
+eval_mode = "scalar"
+check_units = true
+description = "Recomputation overhead aliases the lower-scope recompute FLOP multiplier."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.flops_executed_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_exec_step"
+rhs = "F_step*rho_opt_flop*rho_rc"
+eval_mode = "scalar"
+check_units = true
+description = "Executed chip FLOPs per step equal model FLOPs times recomputation overhead times optimizer-side FLOP overhead."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.peak_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_run"
+rhs = "N_GPU*P_GPU"
+eval_mode = "scalar"
+check_units = true
+description = "Aggregate raw peak FLOPs equal GPU count times raw per-GPU peak."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.peak_flops_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_run_eff"
+rhs = "N_GPU*P_GPU_eff"
+eval_mode = "scalar"
+check_units = true
+description = "Aggregate effective peak equals GPU count times issue-efficiency-limited per-GPU peak."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.peak_flops_power_limited"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_run_pwlim"
+rhs = "N_GPU*P_GPU_pwlim"
+eval_mode = "scalar"
+check_units = true
+description = "Aggregate power-limited peak equals GPU count times power-limited effective per-GPU peak."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_compute_ideal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_comp_id"
+rhs = "F_step/P_run"
+eval_mode = "scalar"
+check_units = true
+description = "Ideal compute time for model FLOPs equals model FLOPs divided by aggregate raw peak throughput."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_compute"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_comp"
+rhs = "F_exec_step/P_run_pwlim"
+eval_mode = "scalar"
+check_units = true
+description = "Executed compute time equals executed chip FLOPs divided by aggregate power-limited effective peak throughput."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.achieved_flops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_run"
+rhs = "F_step/T_step"
+eval_mode = "scalar"
+check_units = true
+description = "Sustained model FLOPs per second equal model FLOPs per step divided by wall-clock step time."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.achieved_flops_chip"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_chip_run"
+rhs = "F_exec_step/T_step"
+eval_mode = "scalar"
+check_units = true
+description = "Sustained chip FLOPs per second equal executed chip FLOPs per step divided by wall-clock step time."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.mfu"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "MFU"
+rhs = "A_run/P_run"
+eval_mode = "scalar"
+check_units = true
+description = "MFU equals achieved model FLOPs divided by aggregate raw peak FLOPs."
+variant = "from_flops"
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.mfu_from_time"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "MFU"
+rhs = "T_comp_id/T_step"
+eval_mode = "scalar"
+check_units = true
+description = "MFU also equals ideal raw-peak compute time divided by actual step time."
+variant = "from_time"
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.mfu_from_kernel"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "MFU"
+rhs = "P_ach/(P_GPU*rho_rc)"
+eval_mode = "scalar"
+check_units = true
+description = "Bottom-up MFU from achieved kernel FLOP/s divided by raw chip peak FLOP/s and activation recomputation overhead."
+variant = "from_kernel"
+
+[[equations.references]]
+citation = "Roofline kernel throughput bridged to training MFU accounting for activation recomputation overhead."
+kind = "model"
+
+[[equations]]
+name = "training.eq.hfu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "HFU"
+rhs = "A_chip_run/P_run_pwlim"
+eval_mode = "scalar"
+check_units = true
+description = "HFU equals achieved chip FLOPs divided by aggregate power-limited effective peak FLOPs."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.flops_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_tok_train"
+rhs = "F_step/T_step_tok_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Model FLOPs per token equal model FLOPs per step divided by tokens per step."
+
+[[equations.references]]
+citation = "Training compute accounting tracks model FLOPs, executed chip FLOPs, aggregate peak throughput, step time, MFU, and HFU as algebraic bookkeeping identities."
+kind = "model"
+
+[[equations]]
+name = "training.eq.dp_alpha"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "alpha_DP_train"
+rhs = "alpha_SO"
+eval_mode = "scalar"
+check_units = true
+description = "By default the DP synchronization path uses the scale-out startup latency."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.dp_beta"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "beta_DP_train"
+rhs = "beta_SO"
+eval_mode = "scalar"
+check_units = true
+description = "By default the DP synchronization path uses the scale-out per-byte transfer time."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.dp_grad_bytes"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_grad_DP_train"
+rhs = "M_gr*phi_grad_DP_train"
+eval_mode = "scalar"
+check_units = true
+description = "DP gradient payload equals total gradient bytes times the synchronized fraction."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_comm_dp"
+kind = "algebraic"
+role = "VARIANT"
+variant = "ring"
+lhs = "T_DP_train"
+rhs = "c_AR_lat_col*alpha_DP_train*N_bucket_DP_train + c_AR_bw_col*beta_DP_train*B_grad_DP_train"
+eval_mode = "scalar"
+check_units = true
+description = "Bucketized ring allreduce pays one startup per bucket and a bandwidth term for the synchronized gradient payload, reusing the collective ring alpha-beta coefficients."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_comm_dp_hier"
+kind = "algebraic"
+role = "VARIANT"
+variant = "hierarchical"
+lhs = "T_DP_train"
+rhs = "N_bucket_DP_train*t_AR_hier"
+eval_mode = "scalar"
+check_units = true
+description = "Hierarchical DP allreduce time across N_bucket_DP_train buckets using intra-node NVLink and inter-node scale-out allreduce."
+
+[[equations.references]]
+citation = "Collective algorithm model: ring, tree, and hierarchical variants bridged into bucketized DP training synchronization."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_comm_tp_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_TP_train"
+rhs = "L_model_arch*T_tp_exp_par"
+eval_mode = "scalar"
+check_units = true
+description = "Total TP communication time equals per-layer TP exposed time times layer count."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_comm_ep_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_EP_train"
+rhs = "L_moe_arch*T_ep_exp_par"
+eval_mode = "scalar"
+check_units = true
+description = "Total EP communication time equals per-MoE-layer exposed time times the number of MoE layers."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.cp_group_bw"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_CP_train"
+rhs = "BW_NVL_eff"
+eval_mode = "scalar"
+check_units = true
+description = "By default context-parallel exchanges use the fast intra-node NVLink bandwidth."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_comm_cp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_CP_train"
+rhs = "B_cp_L_par*L_model_arch*(1 - rho_CP_ov_train)/BW_CP_train"
+eval_mode = "scalar"
+check_units = true
+description = "Context-parallel time equals per-layer traffic times unoverlapped fraction divided by CP bandwidth, aggregated across layers."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_offload"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_off_train"
+rhs = "T_cpu_off_par + T_nvme_off_par"
+eval_mode = "scalar"
+check_units = true
+description = "Offload time adds CPU and NVMe offload critical-path time contributions."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_exposed_comm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_ec"
+rhs = "T_CP_train + T_DP_train + T_EP_train + T_TP_train + T_off_train"
+eval_mode = "scalar"
+check_units = true
+description = "Exposed communication time adds DP, TP, EP, CP, and offload terms that remain on the critical path."
+
+[[equations.references]]
+citation = "Training communication accounting aggregates exposed DP, TP, EP, CP, and offload critical-path time using alpha-beta and bandwidth-limited cost terms."
+kind = "model"
+
+[[equations]]
+name = "training.eq.param_bytes_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_param_step_train"
+rhs = "M_pm*rho_param_IO_train"
+eval_mode = "scalar"
+check_units = true
+description = "Parameter-related HBM bytes equal total parameter bytes times the parameter-traffic multiplier."
+
+[[equations.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[equations]]
+name = "training.eq.grad_bytes_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_grad_step_train"
+rhs = "M_gr*rho_grad_IO_train"
+eval_mode = "scalar"
+check_units = true
+description = "Gradient-related HBM bytes equal total gradient bytes times the gradient-traffic multiplier."
+
+[[equations.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[equations]]
+name = "training.eq.opt_bytes_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_opt_step_train"
+rhs = "M_os*rho_opt_IO_train"
+eval_mode = "scalar"
+check_units = true
+description = "Optimizer-state HBM bytes equal total optimizer-state bytes times the optimizer-state traffic multiplier."
+
+[[equations.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[equations]]
+name = "training.eq.act_bytes_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_act_step_train"
+rhs = "M_act*rho_act_IO_train"
+eval_mode = "scalar"
+check_units = true
+description = "Activation HBM bytes equal total activation bytes times the activation-traffic multiplier."
+
+[[equations.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[equations]]
+name = "training.eq.hbm_bytes_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_HBM_step_train"
+rhs = "B_act_step_train + B_grad_step_train + B_opt_step_train + B_param_step_train"
+eval_mode = "scalar"
+check_units = true
+description = "Total HBM auxiliary traffic per step adds parameter, gradient, optimizer-state, and activation bytes."
+
+[[equations.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[equations]]
+name = "training.eq.hbm_bw_run_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "BW_HBM_run_eff_train"
+rhs = "BW_HBM_GPU_eff*N_GPU*eta_mem_train"
+eval_mode = "scalar"
+check_units = true
+description = "Aggregate usable HBM bandwidth equals GPU count times per-GPU effective HBM bandwidth times the realized efficiency of the memory-bound auxiliary work."
+
+[[equations.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_mem_bound"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_mb"
+rhs = "B_HBM_step_train/BW_HBM_run_eff_train"
+eval_mode = "scalar"
+check_units = true
+description = "Memory-bound auxiliary time equals HBM bytes per step divided by aggregate usable HBM bandwidth."
+
+[[equations.references]]
+citation = "Training memory accounting decomposes per-step HBM traffic into parameter, gradient, optimizer-state, and activation traffic before turning aggregate bytes into memory-bound step time."
+kind = "model"
+
+[[equations]]
+name = "training.eq.pipeline_bubble_fraction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_pipe_train"
+rhs = "phi_1f1b_PP/(1 - phi_1f1b_PP)"
+eval_mode = "scalar"
+check_units = true
+description = "The lower-scope 1F1B bubble is a share of the total step, phi = (p-1)/(p+m-1). Converting it to an overhead over nominal time gives phi/(1-phi) = (p-1)/m."
+
+[[equations.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[equations.references]]
+citation = "Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM, SC21, Sec. 2.2: the 1F1B pipeline bubble adds (p-1)(t_f+t_b) to an ideal m(t_f+t_b), so the step-time multiplier is 1 + (p-1)/m."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2104.04473"
+doi = "10.1145/3458817.3476209"
+
+[[equations]]
+name = "training.eq.overhead_fraction"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_over_train"
+rhs = "phi_eval_train + phi_pipe_train + phi_restart_train + phi_strag_train"
+eval_mode = "scalar"
+check_units = true
+description = "Total overhead fraction adds pipeline bubbles, stragglers, restarts, and evaluation overhead."
+
+[[equations.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_step_nominal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_step_nom"
+rhs = "T_comp + T_ec + T_mb"
+eval_mode = "scalar"
+check_units = true
+description = "Nominal step time adds executed compute, exposed communication, and auxiliary memory-bound time."
+
+[[equations.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_bubbles"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_bub"
+rhs = "T_step_nom*phi_over_train"
+eval_mode = "scalar"
+check_units = true
+description = "Bubble and overhead time is modeled as a fractional expansion of the nominal step time."
+
+[[equations.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[equations]]
+name = "training.eq.t_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_step"
+rhs = "T_bub + T_step_nom"
+eval_mode = "scalar"
+check_units = true
+description = "Full step time equals nominal step time plus bubble and overhead penalties."
+
+[[equations.references]]
+citation = "Training overhead accounting expands nominal compute, communication, and memory-bound step time by pipeline bubbles, stragglers, restarts, and evaluation interleaves."
+kind = "model"
+
+[[equations]]
+name = "training.eq.tokens_per_sec"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "TPS"
+rhs = "T_step_tok_arch/T_step"
+eval_mode = "scalar"
+check_units = true
+description = "Tokens per second equal tokens per step divided by step time."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.run_power_it"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_run_IT_train"
+rhs = "N_GPU*P_GPU_tot"
+eval_mode = "scalar"
+check_units = true
+description = "IT run power equals GPU count times per-GPU package power."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.energy_per_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_step_train"
+rhs = "P_run_IT_train*T_step"
+eval_mode = "scalar"
+check_units = true
+description = "Energy per step equals IT power times step time."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.energy_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_tok_train"
+rhs = "E_step_train/T_step_tok_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Energy per token equals step energy divided by tokens per step."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.tokens_per_joule"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "TPS_J_train"
+rhs = "T_step_tok_arch/E_step_train"
+eval_mode = "scalar"
+check_units = true
+description = "Tokens per joule equal tokens per step divided by step energy."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.n_steps"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_steps"
+rhs = "N_tok/T_step_tok_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Optimizer-step count equals total tokens divided by tokens per step."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.wallclock_nominal"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_wc_nom_train"
+rhs = "N_steps*T_step"
+eval_mode = "scalar"
+check_units = true
+description = "Nominal wall clock equals step count times step time."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.wallclock"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_wc"
+rhs = "T_wc_nom_train/rho_avail_train"
+eval_mode = "scalar"
+check_units = true
+description = "Actual wall clock divides nominal wall clock by cluster availability."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.scaling_params_dense"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "P_scale_train"
+rhs = "P_dense_arch"
+eval_mode = "scalar"
+check_units = true
+description = "Dense scaling-parameter specialization: the dense total-parameter count."
+variant = "dense"
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.scaling_params_moe"
+kind = "algebraic"
+role = "VARIANT"
+lhs = "P_scale_train"
+rhs = "P_moe_active_arch"
+eval_mode = "scalar"
+check_units = true
+description = "MoE scaling-parameter specialization: the active-parameter count of an MoE model."
+variant = "moe"
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.chinchilla_ratio_actual"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_Ch_act_train"
+rhs = "N_tok/P_scale_train"
+eval_mode = "scalar"
+check_units = true
+description = "Actual tokens per parameter equal total training tokens divided by the scaling parameter count."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"
+
+[[equations]]
+name = "training.eq.chinchilla_gap"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "rho_Ch_gap_train"
+rhs = "r_Ch_act_train/r_Ch"
+eval_mode = "scalar"
+check_units = true
+description = "Chinchilla gap equals actual tokens per parameter divided by the target ratio."
+
+[[equations.references]]
+citation = "Training scaling accounting connects step throughput, IT energy, token budget, wall clock, availability, and Chinchilla-style tokens-per-parameter ratios."
+kind = "model"

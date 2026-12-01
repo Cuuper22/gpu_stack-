@@ -1,0 +1,1507 @@
+# Scenario & component presets (extracted programmatically from baseline 6520f81)
+
+[[presets]]
+name = "adamw_optimizer_selector"
+module = "workload"
+description = "Pin the optimizer variant at opt.param_next to the AdamW update rule rather than the Muon update."
+source = "Direct from the role tagging in gpu_stack.scopes.optimizer."
+notes = []
+
+[presets.assignments]
+
+[presets.variants]
+"opt.param_next" = "adamw"
+
+[[presets]]
+name = "arf_immersion_exposure"
+module = "lithography"
+description = "ArF immersion exposure optics: 193 nm wavelength, 1.35 numerical aperture, water between lens and wafer."
+source = "ASML product specifications: TWINSCAN NXE:3600D (EUV, 13.5 nm, NA 0.33) and TWINSCAN NXT:2000i (ArF immersion, 193 nm, NA 1.35), https://www.asml.com/en/products; refractive index of water near 193 nm is about 1.44 (Burnett and Kaplan, 2004, measurement of the refractive index of water at 193 nm)."
+notes = [
+    "Numerical aperture cannot exceed the medium index, so 1.35 is close to the limit that water allows.",
+]
+
+[presets.assignments]
+"physical.lithography.wavelength" = 1.93e-07
+"physical.lithography.numerical_aperture" = 1.35
+"physical.lithography.medium_refractive_index" = 1.44
+
+[presets.variants]
+
+[[presets]]
+name = "california_2024_commercial_flat_power_tariff"
+module = "economics"
+description = "Historical California 2024 commercial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual state electricity profile map, with data for 2024, California row: Commercial 25.54 cents/kWh and Industrial 21.53 cents/kWh. URL: https://www.eia.gov/electricity/annual/secrev-map.php Converts 25.54 cents/kWh to 0.2554 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.2554
+"econ.power.price_kwh_offpeak" = 0.2554
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "california_2024_industrial_flat_power_tariff"
+module = "economics"
+description = "Historical California 2024 industrial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual state electricity profile map, with data for 2024, California row: Commercial 25.54 cents/kWh and Industrial 21.53 cents/kWh. URL: https://www.eia.gov/electricity/annual/secrev-map.php Converts 21.53 cents/kWh to 0.2153 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.2153
+"econ.power.price_kwh_offpeak" = 0.2153
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "california_2025_commercial_flat_power_tariff"
+module = "economics"
+description = "California 2025 commercial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.10, 'Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, 2025 and 2024 (Cents per Kilowatthour)', 2025 column: U.S. Total Commercial 13.37 and Industrial 8.51 cents/kWh; California Commercial 26.16 and Industrial 20.96 cents/kWh. URL: https://www.eia.gov/electricity/annual/html/epa_02_10.html (accessed 2026-10-26). Converts 26.16 cents/kWh to 0.2616 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices (revenue divided by sales), so demand charges, transmission and distribution charges and riders are already in them. For a load that runs flat out the demand charge per kWh is lower than the class average; for an energy-only price assign the demand charge separately.",
+    "Final 2025 annual averages; not a live 2026 value.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.2616
+"econ.power.price_kwh_offpeak" = 0.2616
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "california_2025_industrial_flat_power_tariff"
+module = "economics"
+description = "California 2025 industrial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.10, 'Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, 2025 and 2024 (Cents per Kilowatthour)', 2025 column: U.S. Total Commercial 13.37 and Industrial 8.51 cents/kWh; California Commercial 26.16 and Industrial 20.96 cents/kWh. URL: https://www.eia.gov/electricity/annual/html/epa_02_10.html (accessed 2026-10-26). Converts 20.96 cents/kWh to 0.2096 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices (revenue divided by sales), so demand charges, transmission and distribution charges and riders are already in them. For a load that runs flat out the demand charge per kWh is lower than the class average; for an energy-only price assign the demand charge separately.",
+    "Final 2025 annual averages; not a live 2026 value.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.2096
+"econ.power.price_kwh_offpeak" = 0.2096
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "demo_rack"
+module = "hardware"
+description = "Rack-level hardware skeleton used by gpu_stack.demo. 9 nodes per rack, 8 GPUs per node, and 15 PFLOP/s per GPU. The preset is intentionally limited to the three variables exercised in the demo so it stays easy to audit."
+source = "gpu_stack/demo.py: matches the substitution example used for cluster.rack.peak_flops that evaluates to 1.08 EFLOP/s. Not calibrated to any specific shipping platform."
+notes = [
+    "Use this preset as a regression anchor for the resolver rather than as authoritative hardware numbers.",
+]
+
+[presets.assignments]
+"cluster.rack.n_nodes" = 9.0
+"cluster.node.n_gpus" = 8.0
+"gpu.peak_flops" = 1.5e+16
+
+[presets.variants]
+
+[[presets]]
+name = "dense_training_cost_fixture"
+module = "scenarios"
+description = "Synthetic dense-training economics fixture with the dense FLOP variant selected and enough boundary assignments to resolve cost-per-token end to end."
+source = "dense_variant_selector: Direct from the role tagging in gpu_stack.scopes.training. | dense_training_cost_inputs: Synthetic resolver fixture in gpu_stack.presets.scenarios. Values are round-number assumptions chosen for deterministic tests; they are not historical data, vendor specifications, or price recommendations."
+notes = [
+    "Cost per token resolves through training.wallclock, econ.job.dc_power, econ.run.power_cost, econ.run.total_cost, and econ.cost.per_token.",
+    "Override assignments with Preset.with_overrides() for concrete user scenarios or sourced measurements.",
+]
+
+[presets.assignments]
+"arch.flops.step_dense" = 1000000000000000.0
+"arch.tokens_per_step" = 1000000.0
+"training.total_tokens" = 10000000.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.025
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 1000000000000000.0
+"gpu.power.total" = 500.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.cpu_power" = 200.0
+"cluster.node.ram_power" = 100.0
+"cluster.node.nic_power" = 50.0
+"cluster.node.storage_power" = 25.0
+"cluster.node.misc_power" = 25.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.facility.cooling_power" = 600.0
+"thermal.facility.ups_loss" = 100.0
+"thermal.facility.transformer_loss" = 100.0
+"thermal.facility.lighting" = 0.0
+"thermal.facility.misc" = 0.0
+"econ.job.capex_rate" = 20.0
+"econ.power.price_kwh_peak" = 0.36
+"econ.power.price_kwh_offpeak" = 0.36
+"econ.power.peak_energy_fraction" = 1.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "dense_training_cost_inputs"
+module = "scenarios"
+description = "Round-number dense training run inputs that exercise training throughput, cluster power, facility power allocation, electricity pricing, and run-cost rollup."
+source = "Synthetic resolver fixture in gpu_stack.presets.scenarios. Values are round-number assumptions chosen for deterministic tests; they are not historical data, vendor specifications, or price recommendations."
+notes = [
+    "Cost per token resolves through training.wallclock, econ.job.dc_power, econ.run.power_cost, econ.run.total_cost, and econ.cost.per_token.",
+    "Override assignments with Preset.with_overrides() for concrete user scenarios or sourced measurements.",
+]
+
+[presets.assignments]
+"arch.flops.step_dense" = 1000000000000000.0
+"arch.tokens_per_step" = 1000000.0
+"training.total_tokens" = 10000000.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.025
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 1000000000000000.0
+"gpu.power.total" = 500.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.cpu_power" = 200.0
+"cluster.node.ram_power" = 100.0
+"cluster.node.nic_power" = 50.0
+"cluster.node.storage_power" = 25.0
+"cluster.node.misc_power" = 25.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.facility.cooling_power" = 600.0
+"thermal.facility.ups_loss" = 100.0
+"thermal.facility.transformer_loss" = 100.0
+"thermal.facility.lighting" = 0.0
+"thermal.facility.misc" = 0.0
+"econ.job.capex_rate" = 20.0
+"econ.power.price_kwh_peak" = 0.36
+"econ.power.price_kwh_offpeak" = 0.36
+"econ.power.peak_energy_fraction" = 1.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "dense_variant_selector"
+module = "workload"
+description = "Pin every dense-vs-MoE VARIANT family to the dense option. Covers training.flops_per_step and training.scaling_params, which both have VARIANT tags 'dense' and 'moe'."
+source = "Direct from the role tagging in gpu_stack.scopes.training."
+notes = []
+
+[presets.assignments]
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "dgx_h100_8gpu_node"
+module = "hardware"
+description = "Official NVIDIA DGX H100 node-style preset with eight H100 GPUs, total GPU memory, CPU count, host memory, and cluster NIC line-rate topology, plus the H100 SXM per-GPU facts."
+source = "NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+
+[presets.variants]
+
+[[presets]]
+name = "dgx_h100_node_power_bom"
+module = "dgx_h100_tco"
+description = "Sourced power bill-of-materials for the NVIDIA DGX H100 node: Intel Xeon Platinum 8480C CPU socket TDP, NVIDIA ConnectX-7 single-port NIC card typical power, and local U.2 NVMe SSD count and per-drive active power."
+source = "Intel Xeon Platinum 8480C Processor (105M Cache, 2.00 GHz) product specifications, https://www.intel.com/content/www/us/en/products/sku/231730/intel-xeon-platinum-8480c-processor-105m-cache-2-00-ghz/specifications.html (accessed 2026-06-10): TDP = 350 W. | NVIDIA ConnectX-7 adapter card specifications, https://networking-docs.nvidia.com/connectx7hw/specifications (accessed 2026-06-10): MCX75310AAS-NEAT (single-port OSFP) typical power with passive cables in PCIe Gen 5.0 x16 = 24.9 W. This figure covers the card including on-board PHY logic; port-facing optic or retimer power is assigned separately to cluster.node.nic.power_per_port. | NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-06-10): local storage is 8 x 3.84 TB NVMe U.2 SEDs in RAID 0 plus 2 x 1.92 TB NVMe M.2 SSDs in RAID 1 for the OS. The power model assigns the 8 data-cache U.2 drives. Enterprise U.2 NVMe SSD active power reference: Samsung PM9A3 and similar enterprise U.2 NVMe drives are rated 8-11 W active; Samsung PM983/983 DCT datasheet lists 8.7 W active read, 10.6 W active write, 4 W idle. This preset uses 9.0 W per drive as a representative active-operation value within the published 8-11 W range."
+notes = [
+    "cluster.node.cpu.power_per_cpu=350 W is the Intel-published TDP for the Xeon Platinum 8480C. Actual socket power under AI workloads can differ from TDP; TDP is the thermal design boundary used here.",
+    "cluster.node.nic.power_per_nic=24.9 W is specified for passive direct-attach copper cables. InfiniBand active-optical cable transceivers can add 8-9 W per port; that increment should be captured in cluster.node.nic.power_per_port or in a separate assumption layer if active optics are modeled.",
+    "cluster.node.nic.power_per_port=0.0 treats port-facing overhead as already included in the 24.9 W card figure for the passive-cable case. Override for active optic deployments.",
+    "cluster.node.local_ssd.count=8 assigns the eight U.2 cache drives. The two M.2 OS drives are excluded because they run in RAID 1 with minimal AI-workload I/O and their power is subsumed in the misc_fixed_power assumption closure.",
+    "cluster.node.local_ssd.power_per_drive=9.0 W is a sourced estimate for enterprise U.2 NVMe drives at sustained active operation, within the Samsung PM983 DCT published range.",
+]
+
+[presets.assignments]
+"cluster.node.cpu.power_per_cpu" = 350.0
+"cluster.node.nic.power_per_nic" = 24.9
+"cluster.node.nic.power_per_port" = 0.0
+"cluster.node.local_ssd.count" = 8.0
+"cluster.node.local_ssd.power_per_drive" = 9.0
+
+[presets.variants]
+
+[[presets]]
+name = "dgx_h100_site_power_with_pue"
+module = "dgx_h100_tco"
+description = "Site power for a DGX H100 node including facility overhead: the 10.2 kW system maximum times an assumed PUE of 1.2, in place of the system maximum alone."
+source = "DGX H100 system maximum 10.2 kW: NVIDIA DGX H100/H200 User Guide, Table 3, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (as cited in presets/scenarios.py). PUE 1.2 is an assumption between operator-reported fleet values and the industry survey mean (accessed 2026-10-26): Google 1.09 trailing twelve months (https://www.datacenters.google/efficiency), AWS 1.14 for 2025 (https://aws.amazon.com/sustainability/), Microsoft 1.17 for FY25 (https://datacenters.microsoft.com/sustainability/efficiency/), Uptime Institute Global Data Center Survey 2026 capacity-weighted 1.36 and per-facility mean 1.52 (https://intelligence.uptimeinstitute.com/resource/growing-pue-advantage-larger-data-centers)."
+notes = [
+    "thermal.dc.total_power=12240 W is PUE 1.2 times 10200 W. The run closure had used 10200 W alone, so facility overhead never reached the electricity bill (ROADMAP item 4).",
+    "IT power stays the DGX H100 system maximum, a rating; measured training draw is lower (an average of about 7.7 kW per node in arXiv 2506.14551 Table 2), so this is an upper-end IT load.",
+]
+
+[presets.assignments]
+"thermal.dc.total_power" = 12240.0
+
+[presets.variants]
+
+[[presets]]
+name = "euv_exposure"
+module = "lithography"
+description = "EUV exposure optics: 13.5 nm wavelength, 0.33 numerical aperture, vacuum between lens and wafer."
+source = "ASML product specifications: TWINSCAN NXE:3600D (EUV, 13.5 nm, NA 0.33) and TWINSCAN NXT:2000i (ArF immersion, 193 nm, NA 1.35), https://www.asml.com/en/products"
+notes = [
+    "EUV light is absorbed by air and glass, so the optics are mirrors in vacuum and the medium index is 1.",
+    "High-NA EUV tools use NA 0.55; assign that value to physical.lithography.numerical_aperture to model them.",
+]
+
+[presets.assignments]
+"physical.lithography.wavelength" = 1.35e-08
+"physical.lithography.numerical_aperture" = 0.33
+"physical.lithography.medium_refractive_index" = 1.0
+
+[presets.variants]
+
+[[presets]]
+name = "h100_sxm_80gb_gpu"
+module = "hardware"
+description = "Official NVIDIA H100 SXM per-GPU specification bundle for the 80GB part: dense BF16 Tensor Core peak, sparsity-footnoted FP16 Tensor Core peak, TDP, per-direction NVLink bandwidth, and HBM capacity/bandwidth."
+source = "NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "This preset does not assign lower-level HBM stack/channel/pin parameters or protocol efficiencies because those are not present in the cited NVIDIA product-specification string.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+
+[presets.variants]
+
+[[presets]]
+name = "mfu_from_flops_selector"
+module = "workload"
+description = "Select the achieved-FLOPs-over-peak formulation of training.mfu rather than the ideal-time-over-step-time formulation. The two are algebraically equivalent but the resolver needs one picked."
+source = "Direct from the role tagging in gpu_stack.scopes.training."
+notes = []
+
+[presets.assignments]
+
+[presets.variants]
+"training.mfu" = "from_flops"
+
+[[presets]]
+name = "moe_variant_selector"
+module = "workload"
+description = "Pin every dense-vs-MoE VARIANT family to the MoE option. Covers training.flops_per_step and training.scaling_params."
+source = "Direct from the role tagging in gpu_stack.scopes.training."
+notes = []
+
+[presets.assignments]
+
+[presets.variants]
+"training.flops_per_step" = "moe"
+"training.scaling_params" = "moe"
+
+[[presets]]
+name = "muon_optimizer_selector"
+module = "workload"
+description = "Pin the optimizer variant at opt.param_next to the Muon update rule rather than the AdamW update."
+source = "Direct from the role tagging in gpu_stack.scopes.optimizer."
+notes = []
+
+[presets.assignments]
+
+[presets.variants]
+"opt.param_next" = "muon"
+
+[[presets]]
+name = "pythia_160m_dense_training"
+module = "scenarios"
+description = "Sourced EleutherAI Pythia-160M dense GPT-NeoX training workload. Includes only registered workload and architecture fields with a direct public source mapping."
+source = "EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-160M has n_layers=12, d_model=768, n_heads=12, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-160m config.json, https://huggingface.co/EleutherAI/pythia-160m/blob/main/config.json: hidden_size=768, intermediate_size=3072, max_position_embeddings=2048, num_attention_heads=12, num_hidden_layers=12, tie_word_embeddings=false, vocab_size=50304."
+notes = [
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "arch.n_kv_heads is intentionally unassigned here because the cited Pythia configuration does not expose a registered key-value head count; the scenario-layer run-closure preset supplies the graph-closing value.",
+]
+
+[presets.assignments]
+"arch.n_layers" = 12.0
+"arch.d_model" = 768.0
+"arch.d_ffn" = 3072.0
+"arch.n_heads" = 12.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_160m_dgx_h100_energy_floor_cost_closure"
+module = "scenarios"
+description = "Assumption-labeled economics closure that lets the Pythia-160M on DGX H100 industrial-power scenario resolve cost per token as an electricity-only cost floor."
+source = "Scenario-layer energy-floor cost assumption for resolver closure. Sets allocated capex rate and non-energy opex to zero so econ.cost.per_token represents only sourced run electricity cost from the composed power scenario. This is not measured procurement, staffing, water, maintenance, network, carbon, demand-charge, or fully allocated datacenter TCO."
+notes = [
+    "econ.job.capex_rate=0.0 excludes hardware, facility, depreciation, financing, and utilization allocation from this cost floor.",
+    "econ.run.opex_misc_cost=0.0 excludes water, maintenance, staff, network transit, demand charges, and carbon cost from this cost floor.",
+    "The closure intentionally uses two scenario-level economic boundary assignments, matching the existing preset convention, instead of inventing zero-valued procurement, staff, water, carbon, network, maintenance, and demand-charge root measurements.",
+]
+
+[presets.assignments]
+"econ.job.capex_rate" = 0.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "pythia_160m_dgx_h100_single_node_run_closure"
+module = "scenarios"
+description = "Single-node DGX H100 run-closure inputs needed to connect the sourced hardware, Pythia-160M workload, and electricity-price presets through training throughput and run power cost."
+source = "Run closure for a single NVIDIA DGX H100 node. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=12), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements."
+notes = [
+    "arch.n_kv_heads=12 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+]
+
+[presets.assignments]
+"arch.n_kv_heads" = 12.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+
+[presets.variants]
+
+[[presets]]
+name = "pythia_160m_dgx_h100_us_2024_industrial_energy_floor_cost"
+module = "scenarios"
+description = "Assumption-labeled energy cost-floor scenario pack for Pythia-160M on one DGX H100 node using the sourced 2024 U.S. industrial electricity price. Cost per token resolves as an electricity-only lower bound, not fully allocated datacenter TCO."
+source = "pythia_160m_dgx_h100_us_2024_industrial_power: dgx_h100_8gpu_node: NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs. | pythia_160m_dense_training: EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-160M has n_layers=12, d_model=768, n_heads=12, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-160m config.json, https://huggingface.co/EleutherAI/pythia-160m/blob/main/config.json: hidden_size=768, intermediate_size=3072, max_position_embeddings=2048, num_attention_heads=12, num_hidden_layers=12, tie_word_embeddings=false, vocab_size=50304. | us_2024_industrial_flat_power_tariff: U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 8.13 cents/kWh to 0.0813 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules. | pythia_160m_dgx_h100_single_node_run_closure: Run closure for a single NVIDIA DGX H100 node. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=12), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements. | pythia_160m_dgx_h100_energy_floor_cost_closure: Scenario-layer energy-floor cost assumption for resolver closure. Sets allocated capex rate and non-energy opex to zero so econ.cost.per_token represents only sourced run electricity cost from the composed power scenario. This is not measured procurement, staffing, water, maintenance, network, carbon, demand-charge, or fully allocated datacenter TCO."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "arch.n_kv_heads is intentionally unassigned here because the cited Pythia configuration does not expose a registered key-value head count; the scenario-layer run-closure preset supplies the graph-closing value.",
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+    "arch.n_kv_heads=12 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+    "econ.job.capex_rate=0.0 excludes hardware, facility, depreciation, financing, and utilization allocation from this cost floor.",
+    "econ.run.opex_misc_cost=0.0 excludes water, maintenance, staff, network transit, demand charges, and carbon cost from this cost floor.",
+    "The closure intentionally uses two scenario-level economic boundary assignments, matching the existing preset convention, instead of inventing zero-valued procurement, staff, water, carbon, network, maintenance, and demand-charge root measurements.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+"arch.n_layers" = 12.0
+"arch.d_model" = 768.0
+"arch.d_ffn" = 3072.0
+"arch.n_heads" = 12.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+"econ.power.price_kwh_peak" = 0.0813
+"econ.power.price_kwh_offpeak" = 0.0813
+"econ.power.peak_energy_fraction" = 0.0
+"arch.n_kv_heads" = 12.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+"econ.job.capex_rate" = 0.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_160m_dgx_h100_us_2024_industrial_power"
+module = "scenarios"
+description = "Sourced scenario pack combining NVIDIA DGX H100 hardware facts, EleutherAI Pythia-160M workload facts, EIA 2024 U.S. industrial average electricity price, and explicit one-node run closures."
+source = "dgx_h100_8gpu_node: NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs. | pythia_160m_dense_training: EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-160M has n_layers=12, d_model=768, n_heads=12, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-160m config.json, https://huggingface.co/EleutherAI/pythia-160m/blob/main/config.json: hidden_size=768, intermediate_size=3072, max_position_embeddings=2048, num_attention_heads=12, num_hidden_layers=12, tie_word_embeddings=false, vocab_size=50304. | us_2024_industrial_flat_power_tariff: U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 8.13 cents/kWh to 0.0813 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules. | pythia_160m_dgx_h100_single_node_run_closure: Run closure for a single NVIDIA DGX H100 node. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=12), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "arch.n_kv_heads is intentionally unassigned here because the cited Pythia configuration does not expose a registered key-value head count; the scenario-layer run-closure preset supplies the graph-closing value.",
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+    "arch.n_kv_heads=12 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+"arch.n_layers" = 12.0
+"arch.d_model" = 768.0
+"arch.d_ffn" = 3072.0
+"arch.n_heads" = 12.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+"econ.power.price_kwh_peak" = 0.0813
+"econ.power.price_kwh_offpeak" = 0.0813
+"econ.power.peak_energy_fraction" = 0.0
+"arch.n_kv_heads" = 12.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_70m_dense_training"
+module = "workload"
+description = "Sourced EleutherAI Pythia-70M dense GPT-NeoX training workload. Includes only registered workload and architecture fields with a direct public source mapping."
+source = "EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-70M has n_layers=6, d_model=512, n_heads=8, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-70m config.json, https://huggingface.co/EleutherAI/pythia-70m/blob/main/config.json: hidden_size=512, intermediate_size=2048, max_position_embeddings=2048, num_attention_heads=8, num_hidden_layers=6, tie_word_embeddings=false, vocab_size=50304."
+notes = [
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "The Pythia model card reports exact non-embedding parameter counts, but this graph currently has no registered non-embedding parameter variable. This preset therefore does not assign arch.params_total_dense.",
+    "arch.n_kv_heads is intentionally unassigned because the cited Pythia configuration does not expose a registered key-value head count.",
+]
+
+[presets.assignments]
+"arch.n_layers" = 6.0
+"arch.d_model" = 512.0
+"arch.d_ffn" = 2048.0
+"arch.n_heads" = 8.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_70m_dgx_h100_energy_floor_cost_closure"
+module = "scenarios"
+description = "Assumption-labeled economics closure that lets the Pythia-70M on DGX H100 industrial-power scenario resolve cost per token as an electricity-only cost floor."
+source = "Scenario-layer energy-floor cost assumption for resolver closure. Sets allocated capex rate and non-energy opex to zero so econ.cost.per_token represents only sourced run electricity cost from the composed power scenario. This is not measured procurement, staffing, water, maintenance, network, carbon, demand-charge, or fully allocated datacenter TCO."
+notes = [
+    "econ.job.capex_rate=0.0 excludes hardware, facility, depreciation, financing, and utilization allocation from this cost floor.",
+    "econ.run.opex_misc_cost=0.0 excludes water, maintenance, staff, network transit, demand charges, and carbon cost from this cost floor.",
+    "The closure intentionally uses two scenario-level economic boundary assignments, matching the existing preset convention, instead of inventing zero-valued procurement, staff, water, carbon, network, maintenance, and demand-charge root measurements.",
+]
+
+[presets.assignments]
+"econ.job.capex_rate" = 0.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "pythia_70m_dgx_h100_run_closure_assumption"
+module = "dgx_h100_tco"
+description = "Assumption-labeled TCO and thermal closure pack for the Pythia-70M on a single DGX H100 node. Supplies all remaining root inputs needed to resolve econ.cost.per_token beyond the sourced hardware, workload, electricity-price, and DGX H100 power-BOM presets. All values are explicitly scenario-layer assumptions, not measured procurement or site-specific data."
+source = "Scenario-layer assumption closure for pythia_70m_dgx_h100 single-node TCO. RAM power: DDR5 10 W per 64 GB RDIMM assumption consistent with 20 % reduction vs DDR4 rule-of-thumb (0.375 W/GB -> 0.3125 W/GB). Misc node power: industry-typical 150-250 W chassis overhead and 25 W per GPU slot assumption for DGX-class systems. GPU capex: 2024 channel market range $27,000-$40,000 per H100 SXM card (IntuitionLabs NVIDIA AI GPU Pricing Guide, https://intuitionlabs.ai/articles/nvidia-ai-gpu-pricing-guide, accessed 2026-06-10); $30,000 per GPU used as mid-range scenario boundary. Asset lifecycle: 4-year IT depreciation, 5 % residual value: standard enterprise IT accounting assumption. Sub-component capex (CPU, DRAM, NIC, storage, chassis, rack, cluster): 2024 OEM channel price estimates within published market ranges; individual entries labeled in notes. Facility capex inputs: Cushman and Wakefield US Data Center Development Cost Guide 2024 ranges for shell and infrastructure unit costs; single-node facility footprint. Carbon intensity: EPA eGRID2023 national average approximately 386 g CO2/kWh, https://www.epa.gov/egrid (EPA eGRID2023, released January 2025). Carbon price: zero (no carbon tax modeled in this baseline scenario). Cooling-tower water properties: NIST Chemistry WebBook SRD 69 (https://webbook.nist.gov/chemistry/fluid/, accessed 2026-06-10) for latent heat and density. Tower drift and cycles of concentration: DOE FEMP Best Management Practice 10, https://www.energy.gov/cmei/femp/best-management-practice-10-cooling-tower-management (accessed 2026-06-10). Utilization: 0.90 high-utilization research-node assumption. Staff: 0.25 FTE at $120,000/yr fully-loaded cost assumption."
+notes = [
+    "cluster.node.ram.power_per_byte=1.5625e-10 W/byte represents 10 W per 64 GB RDIMM. DDR5 typical power varies 8-15 W per module depending on speed and load. Override for measured DRAM power data.",
+    "cluster.node.misc.fixed_power=200 W covers BMC, VRMs, motherboard, and fan power. DGX H100 system-level overhead beyond named components is estimated; actual fan power varies with workload and ambient.",
+    "cluster.node.misc.power_per_gpu=25 W per GPU slot covers PCIe riser, cabling, and power-rail overhead. Override with measured slot-level power draw.",
+    "econ.gpu.capex=30000 USD is a 2024 channel-market mid-range scenario boundary, not a listed price. H100 SXM channel prices ranged $27,000-$40,000 depending on vendor and timing.",
+    "econ.asset.useful_life=126230400 s encodes a 4-year depreciation horizon (4 * 365.25 * 86400 s). Standard IT lifecycle assumption.",
+    "econ.asset.residual_fraction=0.05 sets a 5 % terminal residual value. Actual GPU secondary-market values vary widely.",
+    "econ.node.cpu_capex=10000 USD covers two Intel Xeon Platinum 8480C CPUs at $5,000 each (2024 OEM tray channel estimate).",
+    "econ.node.dram_capex=8000 USD covers 32 x 64 GB DDR5 RDIMMs at $250 each (2024 OEM channel estimate).",
+    "econ.node.nic_capex=5600 USD covers 8 x ConnectX-7 cards with cables at $700 each (2024 OEM channel estimate).",
+    "econ.node.storage_capex=4800 USD covers 8 x 3.84 TB U.2 NVMe SEDs at $600 each (2024 OEM channel estimate).",
+    "econ.node.chassis_capex=15000 USD covers DGX H100 chassis, motherboard, six 3.3 kW PSUs, and assembly. Estimate only.",
+    "econ.cluster.utilization=0.90 assumes the node runs productive workloads 90 % of the time. Adjust for shared or idle-heavy nodes.",
+    "econ.carbon.intensity_kg_per_kwh=0.386 uses the EPA eGRID2023 national average output rate (approximately 386 g CO2/kWh). Regional intensity can differ substantially.",
+    "econ.carbon.price_per_tonne=0.0 disables carbon cost. Override with a voluntary or compliance carbon price (e.g. $50-$200/tonne for US scenarios).",
+    "thermal.water.latent_heat=2454000 J/kg and thermal.water.density=0.998 kg/L are physical properties of water at 20 degC from NIST.",
+    "thermal.water.cycles_of_concentration=4.5 and thermal.water.drift_fraction=0.002 are middle-of-range values for well-managed cooling towers.",
+    "thermal.facility.heat_reuse_fraction=0.0 models no waste-heat recovery. Override for district heating scenarios.",
+    "Facility capex inputs represent single-node colocation-class infrastructure at a 15 kW electrical design capacity.",
+    "Staff cost assignment: 0.25 FTE * $120,000/yr / 31,557,600 s/yr = $9.506e-4 USD/s.",
+    "econ.network.transit_price_per_gb=0.08 USD/GB and econ.network.egress_bytes_per_s=1e6 byte/s give a minimal transit cost boundary for a single-node on-premises system.",
+    "econ.power.capacity_charge_kw_month=0.0 because the EIA average retail price already contains demand charges; the earlier 8.00 USD/(kW*month) counted them twice (ROADMAP item 4). Assign a tariff's demand charge here only together with an energy-only price.",
+    "econ.facility.useful_life=410248800 s is 13 years, the upper end of Amazon's FY2025 heavy-equipment life; the facility was on the 4-year IT life before (ROADMAP item 4).",
+    "econ.water.price_per_liter=0.005 USD/L ($5/m^3) represents US industrial water cost including treatment and discharge.",
+    "This pack is an explicit assumption closure, not measured procurement, staffing, or site-specific data.",
+]
+
+[presets.assignments]
+"cluster.node.ram.power_per_byte" = 1.5625e-10
+"cluster.node.misc.fixed_power" = 200.0
+"cluster.node.misc.power_per_gpu" = 25.0
+"econ.gpu.capex" = 30000.0
+"econ.asset.useful_life" = 126230400.0
+"econ.asset.residual_fraction" = 0.05
+"econ.node.cpu_capex" = 10000.0
+"econ.node.dram_capex" = 8000.0
+"econ.node.nic_capex" = 5600.0
+"econ.node.storage_capex" = 4800.0
+"econ.node.chassis_capex" = 15000.0
+"econ.rack.switch_capex" = 10000.0
+"econ.rack.power_distribution_capex" = 3000.0
+"econ.cluster.spine_network_capex" = 5000.0
+"econ.cluster.storage_capex" = 20000.0
+"econ.cluster.utilization" = 0.9
+"econ.facility.building_shell_unit_cost" = 800.0
+"econ.facility.power_infra_unit_cost" = 1.5
+"econ.facility.cooling_infra_unit_cost" = 1.0
+"thermal.facility.floor_area" = 10.0
+"thermal.facility.power_design_capacity" = 15000.0
+"thermal.facility.cooling_design_capacity" = 15000.0
+"econ.facility.useful_life" = 410248800.0
+"econ.maintenance.fraction_per_year" = 0.02
+"econ.staff.cost_rate" = 0.0009506
+"econ.network.transit_price_per_gb" = 0.08
+"econ.network.egress_bytes_per_s" = 1000000.0
+"econ.power.capacity_charge_kw_month" = 0.0
+"econ.water.price_per_liter" = 0.005
+"econ.carbon.intensity_kg_per_kwh" = 0.386
+"econ.carbon.price_per_tonne" = 0.0
+"thermal.water.latent_heat" = 2454000.0
+"thermal.water.density" = 0.998
+"thermal.water.cycles_of_concentration" = 4.5
+"thermal.water.drift_fraction" = 0.002
+"thermal.facility.heat_reuse_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "pythia_70m_dgx_h100_single_node_run_closure"
+module = "scenarios"
+description = "Single-node DGX H100 run-closure inputs needed to connect the sourced hardware, workload, and electricity-price presets through training throughput and run power cost."
+source = "Run closure for a single NVIDIA DGX H100 node. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=8), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements."
+notes = [
+    "arch.n_kv_heads=8 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+]
+
+[presets.assignments]
+"arch.n_kv_heads" = 8.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+
+[presets.variants]
+
+[[presets]]
+name = "pythia_70m_dgx_h100_us_2024_commercial_energy_floor_cost"
+module = "scenarios"
+description = "Assumption-labeled energy cost-floor scenario pack for Pythia-70M on one DGX H100 node using the sourced 2024 U.S. commercial electricity price. Cost per token resolves as an electricity-only lower bound, not fully allocated datacenter TCO. The commercial rate (12.75 cents/kWh) is approximately 57% higher than the industrial rate (8.13 cents/kWh), showing tariff sensitivity."
+source = "pythia_70m_dgx_h100_us_2024_commercial_power: dgx_h100_8gpu_node: NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs. | pythia_70m_dense_training: EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-70M has n_layers=6, d_model=512, n_heads=8, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-70m config.json, https://huggingface.co/EleutherAI/pythia-70m/blob/main/config.json: hidden_size=512, intermediate_size=2048, max_position_embeddings=2048, num_attention_heads=8, num_hidden_layers=6, tie_word_embeddings=false, vocab_size=50304. | us_2024_commercial_flat_power_tariff: U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 12.75 cents/kWh to 0.1275 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules. | pythia_70m_dgx_h100_us_2024_commercial_run_closure: Run closure for a single NVIDIA DGX H100 node with the U.S. 2024 commercial electricity price tariff. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=8), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements. | pythia_70m_dgx_h100_us_2024_commercial_energy_floor_cost_closure: Scenario-layer energy-floor cost assumption for resolver closure. Sets allocated capex rate and non-energy opex to zero so econ.cost.per_token represents only sourced run electricity cost from the composed power scenario. This is not measured procurement, staffing, water, maintenance, network, carbon, demand-charge, or fully allocated datacenter TCO."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "The Pythia model card reports exact non-embedding parameter counts, but this graph currently has no registered non-embedding parameter variable. This preset therefore does not assign arch.params_total_dense.",
+    "arch.n_kv_heads is intentionally unassigned because the cited Pythia configuration does not expose a registered key-value head count.",
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+    "arch.n_kv_heads=8 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+    "econ.job.capex_rate=0.0 excludes hardware, facility, depreciation, financing, and utilization allocation from this cost floor.",
+    "econ.run.opex_misc_cost=0.0 excludes water, maintenance, staff, network transit, demand charges, and carbon cost from this cost floor.",
+    "The closure intentionally uses two scenario-level economic boundary assignments, matching the existing preset convention, instead of inventing zero-valued procurement, staff, water, carbon, network, maintenance, and demand-charge root measurements.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+"arch.n_layers" = 6.0
+"arch.d_model" = 512.0
+"arch.d_ffn" = 2048.0
+"arch.n_heads" = 8.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+"econ.power.price_kwh_peak" = 0.1275
+"econ.power.price_kwh_offpeak" = 0.1275
+"econ.power.peak_energy_fraction" = 0.0
+"arch.n_kv_heads" = 8.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+"econ.job.capex_rate" = 0.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_70m_dgx_h100_us_2024_commercial_energy_floor_cost_closure"
+module = "scenarios"
+description = "Assumption-labeled economics closure that lets the Pythia-70M on DGX H100 commercial-power scenario resolve cost per token as an electricity-only cost floor."
+source = "Scenario-layer energy-floor cost assumption for resolver closure. Sets allocated capex rate and non-energy opex to zero so econ.cost.per_token represents only sourced run electricity cost from the composed power scenario. This is not measured procurement, staffing, water, maintenance, network, carbon, demand-charge, or fully allocated datacenter TCO."
+notes = [
+    "econ.job.capex_rate=0.0 excludes hardware, facility, depreciation, financing, and utilization allocation from this cost floor.",
+    "econ.run.opex_misc_cost=0.0 excludes water, maintenance, staff, network transit, demand charges, and carbon cost from this cost floor.",
+    "The closure intentionally uses two scenario-level economic boundary assignments, matching the existing preset convention, instead of inventing zero-valued procurement, staff, water, carbon, network, maintenance, and demand-charge root measurements.",
+]
+
+[presets.assignments]
+"econ.job.capex_rate" = 0.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "pythia_70m_dgx_h100_us_2024_commercial_power"
+module = "scenarios"
+description = "Sourced scenario pack combining NVIDIA DGX H100 hardware facts, EleutherAI Pythia-70M workload facts, EIA 2024 U.S. commercial average electricity price, and explicit one-node run closures. Companion to the industrial-tariff pack in gpu_stack.presets.scenarios; highlights the commercial/industrial electricity-price differential."
+source = "dgx_h100_8gpu_node: NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs. | pythia_70m_dense_training: EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-70M has n_layers=6, d_model=512, n_heads=8, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-70m config.json, https://huggingface.co/EleutherAI/pythia-70m/blob/main/config.json: hidden_size=512, intermediate_size=2048, max_position_embeddings=2048, num_attention_heads=8, num_hidden_layers=6, tie_word_embeddings=false, vocab_size=50304. | us_2024_commercial_flat_power_tariff: U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 12.75 cents/kWh to 0.1275 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules. | pythia_70m_dgx_h100_us_2024_commercial_run_closure: Run closure for a single NVIDIA DGX H100 node with the U.S. 2024 commercial electricity price tariff. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=8), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "The Pythia model card reports exact non-embedding parameter counts, but this graph currently has no registered non-embedding parameter variable. This preset therefore does not assign arch.params_total_dense.",
+    "arch.n_kv_heads is intentionally unassigned because the cited Pythia configuration does not expose a registered key-value head count.",
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+    "arch.n_kv_heads=8 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+"arch.n_layers" = 6.0
+"arch.d_model" = 512.0
+"arch.d_ffn" = 2048.0
+"arch.n_heads" = 8.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+"econ.power.price_kwh_peak" = 0.1275
+"econ.power.price_kwh_offpeak" = 0.1275
+"econ.power.peak_energy_fraction" = 0.0
+"arch.n_kv_heads" = 8.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_70m_dgx_h100_us_2024_commercial_run_closure"
+module = "scenarios"
+description = "Single-node DGX H100 run-closure inputs for the Pythia-70M commercial-tariff scenario. Identical hardware and overhead closures to the industrial-tariff run closure."
+source = "Run closure for a single NVIDIA DGX H100 node with the U.S. 2024 commercial electricity price tariff. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=8), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements."
+notes = [
+    "arch.n_kv_heads=8 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+]
+
+[presets.assignments]
+"arch.n_kv_heads" = 8.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+
+[presets.variants]
+
+[[presets]]
+name = "pythia_70m_dgx_h100_us_2024_industrial_energy_floor_cost"
+module = "scenarios"
+description = "Assumption-labeled energy cost-floor scenario pack for Pythia-70M on one DGX H100 node using the sourced 2024 U.S. industrial electricity price. Cost per token resolves as an electricity-only lower bound, not fully allocated datacenter TCO."
+source = "pythia_70m_dgx_h100_us_2024_industrial_power: dgx_h100_8gpu_node: NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs. | pythia_70m_dense_training: EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-70M has n_layers=6, d_model=512, n_heads=8, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-70m config.json, https://huggingface.co/EleutherAI/pythia-70m/blob/main/config.json: hidden_size=512, intermediate_size=2048, max_position_embeddings=2048, num_attention_heads=8, num_hidden_layers=6, tie_word_embeddings=false, vocab_size=50304. | us_2024_industrial_flat_power_tariff: U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 8.13 cents/kWh to 0.0813 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules. | pythia_70m_dgx_h100_single_node_run_closure: Run closure for a single NVIDIA DGX H100 node. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=8), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements. | pythia_70m_dgx_h100_energy_floor_cost_closure: Scenario-layer energy-floor cost assumption for resolver closure. Sets allocated capex rate and non-energy opex to zero so econ.cost.per_token represents only sourced run electricity cost from the composed power scenario. This is not measured procurement, staffing, water, maintenance, network, carbon, demand-charge, or fully allocated datacenter TCO."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "The Pythia model card reports exact non-embedding parameter counts, but this graph currently has no registered non-embedding parameter variable. This preset therefore does not assign arch.params_total_dense.",
+    "arch.n_kv_heads is intentionally unassigned because the cited Pythia configuration does not expose a registered key-value head count.",
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+    "arch.n_kv_heads=8 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+    "econ.job.capex_rate=0.0 excludes hardware, facility, depreciation, financing, and utilization allocation from this cost floor.",
+    "econ.run.opex_misc_cost=0.0 excludes water, maintenance, staff, network transit, demand charges, and carbon cost from this cost floor.",
+    "The closure intentionally uses two scenario-level economic boundary assignments, matching the existing preset convention, instead of inventing zero-valued procurement, staff, water, carbon, network, maintenance, and demand-charge root measurements.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+"arch.n_layers" = 6.0
+"arch.d_model" = 512.0
+"arch.d_ffn" = 2048.0
+"arch.n_heads" = 8.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+"econ.power.price_kwh_peak" = 0.0813
+"econ.power.price_kwh_offpeak" = 0.0813
+"econ.power.peak_energy_fraction" = 0.0
+"arch.n_kv_heads" = 8.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+"econ.job.capex_rate" = 0.0
+"econ.run.opex_misc_cost" = 0.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_70m_dgx_h100_us_2024_industrial_full_tco_assumption"
+module = "scenarios"
+description = "Fully-closed scenario pack for Pythia-70M on a single DGX H100 node using the EIA 2024 U.S. industrial electricity price. Combines sourced hardware, workload, electricity-price, and DGX H100 power-BOM presets with an explicit assumption-labeled TCO closure so econ.cost.per_token resolves as a fully allocated per-token datacenter cost estimate."
+source = "dgx_h100_8gpu_node: NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs. | pythia_70m_dense_training: EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-70M has n_layers=6, d_model=512, n_heads=8, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-70m config.json, https://huggingface.co/EleutherAI/pythia-70m/blob/main/config.json: hidden_size=512, intermediate_size=2048, max_position_embeddings=2048, num_attention_heads=8, num_hidden_layers=6, tie_word_embeddings=false, vocab_size=50304. | us_2024_industrial_flat_power_tariff: U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 8.13 cents/kWh to 0.0813 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules. | pythia_70m_dgx_h100_single_node_run_closure: Run closure for a single NVIDIA DGX H100 node. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=8), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements. | dgx_h100_node_power_bom: Intel Xeon Platinum 8480C Processor (105M Cache, 2.00 GHz) product specifications, https://www.intel.com/content/www/us/en/products/sku/231730/intel-xeon-platinum-8480c-processor-105m-cache-2-00-ghz/specifications.html (accessed 2026-06-10): TDP = 350 W. | NVIDIA ConnectX-7 adapter card specifications, https://networking-docs.nvidia.com/connectx7hw/specifications (accessed 2026-06-10): MCX75310AAS-NEAT (single-port OSFP) typical power with passive cables in PCIe Gen 5.0 x16 = 24.9 W. This figure covers the card including on-board PHY logic; port-facing optic or retimer power is assigned separately to cluster.node.nic.power_per_port. | NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-06-10): local storage is 8 x 3.84 TB NVMe U.2 SEDs in RAID 0 plus 2 x 1.92 TB NVMe M.2 SSDs in RAID 1 for the OS. The power model assigns the 8 data-cache U.2 drives. Enterprise U.2 NVMe SSD active power reference: Samsung PM9A3 and similar enterprise U.2 NVMe drives are rated 8-11 W active; Samsung PM983/983 DCT datasheet lists 8.7 W active read, 10.6 W active write, 4 W idle. This preset uses 9.0 W per drive as a representative active-operation value within the published 8-11 W range. | pythia_70m_dgx_h100_run_closure_assumption: Scenario-layer assumption closure for pythia_70m_dgx_h100 single-node TCO. RAM power: DDR5 10 W per 64 GB RDIMM assumption consistent with 20 % reduction vs DDR4 rule-of-thumb (0.375 W/GB -> 0.3125 W/GB). Misc node power: industry-typical 150-250 W chassis overhead and 25 W per GPU slot assumption for DGX-class systems. GPU capex: 2024 channel market range $27,000-$40,000 per H100 SXM card (IntuitionLabs NVIDIA AI GPU Pricing Guide, https://intuitionlabs.ai/articles/nvidia-ai-gpu-pricing-guide, accessed 2026-06-10); $30,000 per GPU used as mid-range scenario boundary. Asset lifecycle: 4-year IT depreciation, 5 % residual value: standard enterprise IT accounting assumption. Sub-component capex (CPU, DRAM, NIC, storage, chassis, rack, cluster): 2024 OEM channel price estimates within published market ranges; individual entries labeled in notes. Facility capex inputs: Cushman and Wakefield US Data Center Development Cost Guide 2024 ranges for shell and infrastructure unit costs; single-node facility footprint. Carbon intensity: EPA eGRID2023 national average approximately 386 g CO2/kWh, https://www.epa.gov/egrid (EPA eGRID2023, released January 2025). Carbon price: zero (no carbon tax modeled in this baseline scenario). Cooling-tower water properties: NIST Chemistry WebBook SRD 69 (https://webbook.nist.gov/chemistry/fluid/, accessed 2026-06-10) for latent heat and density. Tower drift and cycles of concentration: DOE FEMP Best Management Practice 10, https://www.energy.gov/cmei/femp/best-management-practice-10-cooling-tower-management (accessed 2026-06-10). Utilization: 0.90 high-utilization research-node assumption. Staff: 0.25 FTE at $120,000/yr fully-loaded cost assumption. | dgx_h100_site_power_with_pue: DGX H100 system maximum 10.2 kW: NVIDIA DGX H100/H200 User Guide, Table 3, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (as cited in presets/scenarios.py). PUE 1.2 is an assumption between operator-reported fleet values and the industry survey mean (accessed 2026-10-26): Google 1.09 trailing twelve months (https://www.datacenters.google/efficiency), AWS 1.14 for 2025 (https://aws.amazon.com/sustainability/), Microsoft 1.17 for FY25 (https://datacenters.microsoft.com/sustainability/efficiency/), Uptime Institute Global Data Center Survey 2026 capacity-weighted 1.36 and per-facility mean 1.52 (https://intelligence.uptimeinstitute.com/resource/growing-pue-advantage-larger-data-centers). | Scenario-layer assumption closure: all non-sourced root inputs in this pack are explicitly labeled assumptions, not measured procurement or site-specific data. See pythia_70m_dgx_h100_run_closure_assumption notes for per-field rationale and sensitivity ranges."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "The Pythia model card reports exact non-embedding parameter counts, but this graph currently has no registered non-embedding parameter variable. This preset therefore does not assign arch.params_total_dense.",
+    "arch.n_kv_heads is intentionally unassigned because the cited Pythia configuration does not expose a registered key-value head count.",
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+    "arch.n_kv_heads=8 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+    "cluster.node.cpu.power_per_cpu=350 W is the Intel-published TDP for the Xeon Platinum 8480C. Actual socket power under AI workloads can differ from TDP; TDP is the thermal design boundary used here.",
+    "cluster.node.nic.power_per_nic=24.9 W is specified for passive direct-attach copper cables. InfiniBand active-optical cable transceivers can add 8-9 W per port; that increment should be captured in cluster.node.nic.power_per_port or in a separate assumption layer if active optics are modeled.",
+    "cluster.node.nic.power_per_port=0.0 treats port-facing overhead as already included in the 24.9 W card figure for the passive-cable case. Override for active optic deployments.",
+    "cluster.node.local_ssd.count=8 assigns the eight U.2 cache drives. The two M.2 OS drives are excluded because they run in RAID 1 with minimal AI-workload I/O and their power is subsumed in the misc_fixed_power assumption closure.",
+    "cluster.node.local_ssd.power_per_drive=9.0 W is a sourced estimate for enterprise U.2 NVMe drives at sustained active operation, within the Samsung PM983 DCT published range.",
+    "cluster.node.ram.power_per_byte=1.5625e-10 W/byte represents 10 W per 64 GB RDIMM. DDR5 typical power varies 8-15 W per module depending on speed and load. Override for measured DRAM power data.",
+    "cluster.node.misc.fixed_power=200 W covers BMC, VRMs, motherboard, and fan power. DGX H100 system-level overhead beyond named components is estimated; actual fan power varies with workload and ambient.",
+    "cluster.node.misc.power_per_gpu=25 W per GPU slot covers PCIe riser, cabling, and power-rail overhead. Override with measured slot-level power draw.",
+    "econ.gpu.capex=30000 USD is a 2024 channel-market mid-range scenario boundary, not a listed price. H100 SXM channel prices ranged $27,000-$40,000 depending on vendor and timing.",
+    "econ.asset.useful_life=126230400 s encodes a 4-year depreciation horizon (4 * 365.25 * 86400 s). Standard IT lifecycle assumption.",
+    "econ.asset.residual_fraction=0.05 sets a 5 % terminal residual value. Actual GPU secondary-market values vary widely.",
+    "econ.node.cpu_capex=10000 USD covers two Intel Xeon Platinum 8480C CPUs at $5,000 each (2024 OEM tray channel estimate).",
+    "econ.node.dram_capex=8000 USD covers 32 x 64 GB DDR5 RDIMMs at $250 each (2024 OEM channel estimate).",
+    "econ.node.nic_capex=5600 USD covers 8 x ConnectX-7 cards with cables at $700 each (2024 OEM channel estimate).",
+    "econ.node.storage_capex=4800 USD covers 8 x 3.84 TB U.2 NVMe SEDs at $600 each (2024 OEM channel estimate).",
+    "econ.node.chassis_capex=15000 USD covers DGX H100 chassis, motherboard, six 3.3 kW PSUs, and assembly. Estimate only.",
+    "econ.cluster.utilization=0.90 assumes the node runs productive workloads 90 % of the time. Adjust for shared or idle-heavy nodes.",
+    "econ.carbon.intensity_kg_per_kwh=0.386 uses the EPA eGRID2023 national average output rate (approximately 386 g CO2/kWh). Regional intensity can differ substantially.",
+    "econ.carbon.price_per_tonne=0.0 disables carbon cost. Override with a voluntary or compliance carbon price (e.g. $50-$200/tonne for US scenarios).",
+    "thermal.water.latent_heat=2454000 J/kg and thermal.water.density=0.998 kg/L are physical properties of water at 20 degC from NIST.",
+    "thermal.water.cycles_of_concentration=4.5 and thermal.water.drift_fraction=0.002 are middle-of-range values for well-managed cooling towers.",
+    "thermal.facility.heat_reuse_fraction=0.0 models no waste-heat recovery. Override for district heating scenarios.",
+    "Facility capex inputs represent single-node colocation-class infrastructure at a 15 kW electrical design capacity.",
+    "Staff cost assignment: 0.25 FTE * $120,000/yr / 31,557,600 s/yr = $9.506e-4 USD/s.",
+    "econ.network.transit_price_per_gb=0.08 USD/GB and econ.network.egress_bytes_per_s=1e6 byte/s give a minimal transit cost boundary for a single-node on-premises system.",
+    "econ.power.capacity_charge_kw_month=0.0 because the EIA average retail price already contains demand charges; the earlier 8.00 USD/(kW*month) counted them twice (ROADMAP item 4). Assign a tariff's demand charge here only together with an energy-only price.",
+    "econ.facility.useful_life=410248800 s is 13 years, the upper end of Amazon's FY2025 heavy-equipment life; the facility was on the 4-year IT life before (ROADMAP item 4).",
+    "econ.water.price_per_liter=0.005 USD/L ($5/m^3) represents US industrial water cost including treatment and discharge.",
+    "This pack is an explicit assumption closure, not measured procurement, staffing, or site-specific data.",
+    "thermal.dc.total_power=12240 W is PUE 1.2 times 10200 W. The run closure had used 10200 W alone, so facility overhead never reached the electricity bill (ROADMAP item 4).",
+    "IT power stays the DGX H100 system maximum, a rating; measured training draw is lower (an average of about 7.7 kW per node in arXiv 2506.14551 Table 2), so this is an upper-end IT load.",
+    "This scenario pack resolves econ.cost.per_token as a full TCO estimate covering electricity, capex depreciation, maintenance, staff, network transit, demand charges, water, and carbon cost.",
+    "All non-sourced roots are scenario-layer assumptions. The result is sensitive to GPU capex, asset lifecycle, utilization, and facility capex assumptions. See notes in pythia_70m_dgx_h100_run_closure_assumption for per-assumption rationale, bound, and override guidance.",
+    "Compare to pythia_70m_dgx_h100_us_2024_industrial_energy_floor_cost for the electricity-only cost floor.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+"arch.n_layers" = 6.0
+"arch.d_model" = 512.0
+"arch.d_ffn" = 2048.0
+"arch.n_heads" = 8.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+"econ.power.price_kwh_peak" = 0.0813
+"econ.power.price_kwh_offpeak" = 0.0813
+"econ.power.peak_energy_fraction" = 0.0
+"arch.n_kv_heads" = 8.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 12240.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+"cluster.node.cpu.power_per_cpu" = 350.0
+"cluster.node.nic.power_per_nic" = 24.9
+"cluster.node.nic.power_per_port" = 0.0
+"cluster.node.local_ssd.count" = 8.0
+"cluster.node.local_ssd.power_per_drive" = 9.0
+"cluster.node.ram.power_per_byte" = 1.5625e-10
+"cluster.node.misc.fixed_power" = 200.0
+"cluster.node.misc.power_per_gpu" = 25.0
+"econ.gpu.capex" = 30000.0
+"econ.asset.useful_life" = 126230400.0
+"econ.asset.residual_fraction" = 0.05
+"econ.node.cpu_capex" = 10000.0
+"econ.node.dram_capex" = 8000.0
+"econ.node.nic_capex" = 5600.0
+"econ.node.storage_capex" = 4800.0
+"econ.node.chassis_capex" = 15000.0
+"econ.rack.switch_capex" = 10000.0
+"econ.rack.power_distribution_capex" = 3000.0
+"econ.cluster.spine_network_capex" = 5000.0
+"econ.cluster.storage_capex" = 20000.0
+"econ.cluster.utilization" = 0.9
+"econ.facility.building_shell_unit_cost" = 800.0
+"econ.facility.power_infra_unit_cost" = 1.5
+"econ.facility.cooling_infra_unit_cost" = 1.0
+"thermal.facility.floor_area" = 10.0
+"thermal.facility.power_design_capacity" = 15000.0
+"thermal.facility.cooling_design_capacity" = 15000.0
+"econ.facility.useful_life" = 410248800.0
+"econ.maintenance.fraction_per_year" = 0.02
+"econ.staff.cost_rate" = 0.0009506
+"econ.network.transit_price_per_gb" = 0.08
+"econ.network.egress_bytes_per_s" = 1000000.0
+"econ.power.capacity_charge_kw_month" = 0.0
+"econ.water.price_per_liter" = 0.005
+"econ.carbon.intensity_kg_per_kwh" = 0.386
+"econ.carbon.price_per_tonne" = 0.0
+"thermal.water.latent_heat" = 2454000.0
+"thermal.water.density" = 0.998
+"thermal.water.cycles_of_concentration" = 4.5
+"thermal.water.drift_fraction" = 0.002
+"thermal.facility.heat_reuse_fraction" = 0.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "pythia_70m_dgx_h100_us_2024_industrial_power"
+module = "scenarios"
+description = "Sourced scenario pack combining NVIDIA DGX H100 hardware facts, EleutherAI Pythia-70M workload facts, EIA 2024 U.S. industrial average electricity price, and explicit one-node run closures."
+source = "dgx_h100_8gpu_node: NVIDIA H100 GPU product specifications, https://www.nvidia.com/en-us/data-center/h100/ (accessed 2026-05-06): H100 SXM lists FP32=67 teraFLOPS, FP16 Tensor Core*=1,979 teraFLOPS, GPU Memory=80GB, GPU Memory Bandwidth=3.35TB/s, Max Thermal Design Power (TDP)=Up to 700W (configurable), and Interconnect=NVIDIA NVLink 900GB/s. Footnote: * With sparsity. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, Table 1, https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html (accessed 2026-05-06): For H100, 8 x NVIDIA H100 GPUs provide 640 GB total GPU memory; CPU is 2 x Intel Xeon 8480C PCIe Gen5 CPUs with 56 cores each; Network (Cluster) card is 8 x NVIDIA ConnectX-7 Single Port InfiniBand Cards, each up to 400Gbps; system memory is 2 TB using 32 x DIMMs. | pythia_70m_dense_training: EleutherAI Pythia repository, Models table and Quickstart notes, https://github.com/EleutherAI/pythia: Pythia-70M has n_layers=6, d_model=512, n_heads=8, d_head=64, batch size 2M tokens; each model saw 299,892,736,000 tokens; final checkpoint is after 143000 steps at batch size 2,097,152 tokens. Hugging Face EleutherAI/pythia-70m config.json, https://huggingface.co/EleutherAI/pythia-70m/blob/main/config.json: hidden_size=512, intermediate_size=2048, max_position_embeddings=2048, num_attention_heads=8, num_hidden_layers=6, tie_word_embeddings=false, vocab_size=50304. | us_2024_industrial_flat_power_tariff: U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 8.13 cents/kWh to 0.0813 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules. | pythia_70m_dgx_h100_single_node_run_closure: Run closure for a single NVIDIA DGX H100 node. NVIDIA DGX H100/H200 User Guide, Introduction to NVIDIA DGX H100/H200 Systems, states DGX H100 systems are built on eight NVIDIA H100 GPUs and Table 3 lists 10.2 kW max for 200-240 V AC input. NVIDIA H100 product specifications list max TDP up to 700 W and FP16 Tensor Core 1,979 teraFLOPS with sparsity, so dense BF16 is half of that, 989.4 teraFLOPS. Effective per-GPU throughput is that dense peak times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU), not a measurement. Architecture closures select standard dense GPT-NeoX accounting assumptions for this graph: no grouped-query attention (arch.n_kv_heads=arch.n_heads=8), a two-matrix MLP FFN, and two LayerNorm modules with learned weight and bias per block. The remaining 1.0/0.0 training overhead closures are explicit ideal operating-boundary selections for this scenario pack, not benchmark measurements."
+notes = [
+    "Bandwidth and rate strings are converted with decimal SI prefixes: 3.35TB/s -> 3.35e12 byte/s. Memory is the exception: NVIDIA's 80GB (and 640 GB for eight GPUs) is read as 80 GiB = 85,899,345,920 byte (and 640 GiB), inferred because HBM dies are sized in binary Gib; the datasheet does not state the base. A decimal reading would be 7% lower.",
+    "NVLink 900GB/s is NVIDIA's bidirectional total (inferred from NVIDIA's NVLink convention of counting both directions: 18 links x 50 GB/s). gpu.nvlink.bw is assigned per direction, 450e9 byte/s, because the collective beta term (1 / effective bandwidth) charges bytes moved in one direction.",
+    "gpu.peak_flops is the dense BF16 Tensor Core peak, 989.4 teraFLOPS, which is the sparsity-footnoted 1,979 teraFLOPS figure halved. The listed FP32 67 teraFLOPS is not assigned: it is the CUDA-core rate and is not what a BF16 training run uses. The 1,979 teraFLOPS sparse value stays on gpu.peak_flops_sparse.",
+    "DGX cluster networking is assigned as 8 single-port ConnectX-7 cards at 400Gbps each, converted to 50e9 byte/s per port; no protocol efficiency or bidirectional aggregate is inferred.",
+    "The DGX total GPU memory value is assigned directly to cluster.node.hbm_capacity because the cited NVIDIA string reports the node total. Per-GPU HBM stack, ECC, compression, and controller efficiency parameters remain unassigned.",
+    "arch.output.untied_factor=1 maps the cited tie_word_embeddings=false config field onto this graph's registered untied-output factor.",
+    "The cited d_head=64 and 143000 training steps are left as resolver cross-checks: arch.head_dim derives from arch.d_model / arch.n_heads, and training.n_steps derives from training.total_tokens / arch.tokens_per_step.",
+    "The Pythia model card reports exact non-embedding parameter counts, but this graph currently has no registered non-embedding parameter variable. This preset therefore does not assign arch.params_total_dense.",
+    "arch.n_kv_heads is intentionally unassigned because the cited Pythia configuration does not expose a registered key-value head count.",
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+    "arch.n_kv_heads=8 closes the graph as ordinary multi-head attention rather than grouped-query or multi-query attention.",
+    "arch.ffn.weight_matrices=2 closes the graph as a plain GPT-NeoX MLP rather than a gated FFN.",
+    "arch.norm.param_multiplier=4 represents two LayerNorm modules per block, each carrying learned weight and bias per hidden element.",
+    "par.n_gpus=8 matches the single DGX H100 node GPU count.",
+    "thermal.dc.total_power=10.2 kW uses NVIDIA's max system-power entry as the site-power boundary for the one-node scenario.",
+    "gpu.peak_flops_power_limited=395.76e12 is the dense BF16 peak (989.4e12) times an ASSUMED 40% utilization (hardware.ASSUMED_TRAINING_MFU). The utilization is an assumption, not a measurement, and 100% would give the ideal lower bound on time and energy.",
+    "Neutral overhead closures keep recomputation, optimizer extra FLOPs, exposed communication, memory-bound auxiliary time, non-nominal overhead, and availability from dominating a source-composition regression scenario.",
+]
+
+[presets.assignments]
+"gpu.peak_flops" = 989400000000000.0
+"gpu.peak_flops_sparse" = 1979000000000000.0
+"gpu.tdp" = 700.0
+"gpu.nvlink.bw" = 450000000000.0
+"mem.hbm.capacity" = 85899345920.0
+"mem.hbm.bw" = 3350000000000.0
+"cluster.node.n_gpus" = 8.0
+"cluster.node.hbm_capacity" = 687194767360.0
+"cluster.node.n_cpus" = 2.0
+"cluster.node.ram" = 2000000000000.0
+"cluster.node.nic.count" = 8.0
+"cluster.node.nic.ports_per_nic" = 1.0
+"cluster.node.nic.port_rate" = 50000000000.0
+"arch.n_layers" = 6.0
+"arch.d_model" = 512.0
+"arch.d_ffn" = 2048.0
+"arch.n_heads" = 8.0
+"arch.vocab" = 50304.0
+"arch.seq_len" = 2048.0
+"arch.tokens_per_step" = 2097152.0
+"arch.output.untied_factor" = 1.0
+"training.total_tokens" = 299892736000.0
+"econ.power.price_kwh_peak" = 0.0813
+"econ.power.price_kwh_offpeak" = 0.0813
+"econ.power.peak_energy_fraction" = 0.0
+"arch.n_kv_heads" = 8.0
+"arch.ffn.weight_matrices" = 2.0
+"arch.norm.param_multiplier" = 4.0
+"par.n_gpus" = 8.0
+"gpu.peak_flops_power_limited" = 395760000000000.0
+"gpu.power.total" = 700.0
+"cluster.rack.n_nodes" = 1.0
+"cluster.site.n_racks" = 1.0
+"thermal.dc.total_power" = 10200.0
+"training.recompute_overhead" = 1.0
+"training.optimizer_flop_multiplier" = 1.0
+"training.t_exposed_comm" = 0.0
+"training.t_mem_bound" = 0.0
+"training.overhead_fraction" = 0.0
+"training.cluster_availability" = 1.0
+
+[presets.variants]
+"training.flops_per_step" = "dense"
+"training.scaling_params" = "dense"
+
+[[presets]]
+name = "us_2024_commercial_flat_power_tariff"
+module = "economics"
+description = "Historical U.S. 2024 Total Electric Industry commercial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 12.75 cents/kWh to 0.1275 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.1275
+"econ.power.price_kwh_offpeak" = 0.1275
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "us_2024_industrial_flat_power_tariff"
+module = "economics"
+description = "Historical U.S. 2024 Total Electric Industry industrial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.4, 'Average Price of Electricity to Ultimate Customers by End-Use Sectors 2014 through 2024 (Cents per kilowatthour)', Total Electric Industry 2024 row: Commercial 12.75 cents/kWh and Industrial 8.13 cents/kWh. URL: https://www.eia.gov/electricity/annual/table.php?t=epa_02_04 Converts 8.13 cents/kWh to 0.0813 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Historical annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices, not utility rates or itemized tariff schedules.",
+    "Not a live 2026 value; the cited Electric Power Annual data are final 2024 historical annual averages.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.0813
+"econ.power.price_kwh_offpeak" = 0.0813
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "us_2025_commercial_flat_power_tariff"
+module = "economics"
+description = "U.S. 2025 Total Electric Industry commercial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.10, 'Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, 2025 and 2024 (Cents per Kilowatthour)', 2025 column: U.S. Total Commercial 13.37 and Industrial 8.51 cents/kWh; California Commercial 26.16 and Industrial 20.96 cents/kWh. URL: https://www.eia.gov/electricity/annual/html/epa_02_10.html (accessed 2026-10-26). Converts 13.37 cents/kWh to 0.1337 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices (revenue divided by sales), so demand charges, transmission and distribution charges and riders are already in them. For a load that runs flat out the demand charge per kWh is lower than the class average; for an energy-only price assign the demand charge separately.",
+    "Final 2025 annual averages; not a live 2026 value.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.1337
+"econ.power.price_kwh_offpeak" = 0.1337
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[presets]]
+name = "us_2025_industrial_flat_power_tariff"
+module = "economics"
+description = "U.S. 2025 Total Electric Industry industrial average retail electricity price, represented as a flat tariff."
+source = "U.S. Energy Information Administration (EIA), Electric Power Annual, Table 2.10, 'Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, 2025 and 2024 (Cents per Kilowatthour)', 2025 column: U.S. Total Commercial 13.37 and Industrial 8.51 cents/kWh; California Commercial 26.16 and Industrial 20.96 cents/kWh. URL: https://www.eia.gov/electricity/annual/html/epa_02_10.html (accessed 2026-10-26). Converts 8.51 cents/kWh to 0.0851 USD/kWh. EIA FAQ: published average retail electricity prices are derived as utility revenue divided by retail sales and are not utility rates or itemized tariff schedules."
+notes = [
+    "Annual-average flat-tariff closure: the same sourced EIA average price is assigned to peak and off-peak price roots.",
+    "The peak-energy fraction is set to 0.0 only as a resolver-neutral closure under equal peak/off-peak prices; it is not a measured time-of-use load split.",
+    "Demand-charge roots are not assigned. EIA average retail prices are delivered average prices (revenue divided by sales), so demand charges, transmission and distribution charges and riders are already in them. For a load that runs flat out the demand charge per kWh is lower than the class average; for an energy-only price assign the demand charge separately.",
+    "Final 2025 annual averages; not a live 2026 value.",
+]
+
+[presets.assignments]
+"econ.power.price_kwh_peak" = 0.0851
+"econ.power.price_kwh_offpeak" = 0.0851
+"econ.power.peak_energy_fraction" = 0.0
+
+[presets.variants]
+
+[[scenario_targets]]
+preset = "dense_training_cost_fixture"
+targets = [
+    [
+        "step_time",
+        "training.t_step",
+    ],
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "wallclock",
+        "training.wallclock",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "run_cost",
+        "econ.run.total_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]
+
+[[scenario_targets]]
+preset = "pythia_70m_dgx_h100_us_2024_industrial_power"
+targets = [
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]
+
+[[scenario_targets]]
+preset = "pythia_70m_dgx_h100_us_2024_industrial_energy_floor_cost"
+targets = [
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]
+
+[[scenario_targets]]
+preset = "pythia_70m_dgx_h100_us_2024_industrial_full_tco_assumption"
+targets = [
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]
+
+[[scenario_targets]]
+preset = "pythia_160m_dgx_h100_us_2024_industrial_power"
+targets = [
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]
+
+[[scenario_targets]]
+preset = "pythia_160m_dgx_h100_us_2024_industrial_energy_floor_cost"
+targets = [
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]
+
+[[scenario_targets]]
+preset = "pythia_70m_dgx_h100_us_2024_commercial_power"
+targets = [
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]
+
+[[scenario_targets]]
+preset = "pythia_70m_dgx_h100_us_2024_commercial_energy_floor_cost"
+targets = [
+    [
+        "tokens_per_second",
+        "training.tokens_per_sec",
+    ],
+    [
+        "job_dc_power",
+        "econ.job.dc_power",
+    ],
+    [
+        "run_power_cost",
+        "econ.run.power_cost",
+    ],
+    [
+        "cost_per_token",
+        "econ.cost.per_token",
+    ],
+]

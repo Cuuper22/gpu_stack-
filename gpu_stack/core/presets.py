@@ -82,6 +82,7 @@ class Preset:
     notes: Tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        Registry.ensure_loaded()
         assignments = {
             key: value for key, value in self.assignments.items()
         }

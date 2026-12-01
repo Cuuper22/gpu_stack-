@@ -1,4 +1,4 @@
-"""The cost-driver analysis: small run, structural checks, and the shipped docs/data/drivers.json."""
+"""The cost-driver analysis: small run, structural checks, and the shipped site/public/data/drivers.json."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def test_electricity_and_chip_physics_barely_matter(result):
 
 
 def test_shipped_drivers_json_has_plain_labels():
-    path = ROOT / "docs" / "data" / "drivers.json"
+    path = ROOT / "site" / "public" / "data" / "drivers.json"
     assert path.exists(), "run scripts/build_site_data.py"
     d = json.loads(path.read_text(encoding="utf-8"))
     assert len(d["top"]) >= 6

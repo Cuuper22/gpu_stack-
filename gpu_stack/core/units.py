@@ -104,6 +104,8 @@ class UnitError(ValueError):
 # declare metadata even when optional SymPy unit exports vary by version.
 FLOP = sp.Symbol("FLOP", positive=True)  # not a real SI unit; use as symbolic
 FLOPS = FLOP / second
+BIT = bit
+BYTE = byte
 BPS = byte / second
 HZ = hertz
 JOULE = joule
@@ -132,6 +134,12 @@ YEAR = 365 * day          # the model's year is 365 days
 LITER = liter
 TONNE = tonne
 GIGABYTE = giga * byte    # decimal GB, 1e9 bytes
+
+# Shared economic/currency units used across economics and power_forecast scopes.
+USD = sp.Symbol("USD_unit", positive=True)
+USD_RATE = USD / SECOND
+ENERGY_PRICE = USD / (WATT * SECOND)
+ENERGY_PRICE_KWH = USD / KWH
 
 
 # ---------------------------------------------------------------------------
@@ -184,6 +192,14 @@ def _close(a: sp.Expr, b: sp.Expr) -> bool:
     return abs(fa - fb) <= 1e-9 * max(abs(fa), abs(fb), 1e-300)
 
 
+def _has_information_unit(unit: sp.Expr) -> bool:
+    """True if `unit` references bit or byte quantities."""
+    expr = sp.sympify(unit)
+    if Quantity is not None:
+        return any(q in (bit, byte) for q in expr.atoms(Quantity))
+    return any(s in (bit, byte) for s in expr.free_symbols)
+
+
 def _scales_compatible(
     unit_a: sp.Expr, k_a: float, unit_b: sp.Expr, k_b: float
 ) -> bool:
@@ -193,7 +209,9 @@ def _scales_compatible(
     k_a and k_b are the products of the numeric literals multiplied into each
     side. Equal scales pass whatever the literals are. Unequal scales pass
     only when the literals differ and, once applied as conversions, leave a
-    residual factor within _COEFFICIENT_BOUND.
+    residual factor within _COEFFICIENT_BOUND. For bit/byte (8x information
+    scale) mismatches, require an exact 8x conversion (rho == 1.0) so wrong
+    factors like `/ 2` or `* 2` cannot sneak under _COEFFICIENT_BOUND.
     """
     sa, sb = unit_scale(unit_a), unit_scale(unit_b)
     if _close(sa, sb):
@@ -201,7 +219,75 @@ def _scales_compatible(
     if abs(k_a - k_b) <= 1e-12 * max(abs(k_a), abs(k_b), 1.0):
         return False
     rho = (float(sa) / k_a) / (float(sb) / k_b)
+    if _has_information_unit(unit_a) or _has_information_unit(unit_b):
+        return abs(rho - 1.0) <= 1e-9
     return 1.0 / _COEFFICIENT_BOUND <= rho <= _COEFFICIENT_BOUND
+
+
+def check_display_vs_sp_units(
+    var_name: str,
+    display_units: str,
+    sp_units: Optional[sp.Expr],
+) -> None:
+    """Catch display-unit vs sp_units bit/byte scale contradictions (Bug #1)."""
+    if sp_units is None:
+        return
+    disp_low = display_units.lower()
+    sp_str = str(sp_units).lower()
+    has_disp_bit = "bit" in disp_low and "byte" not in disp_low
+    has_disp_byte = "byte" in disp_low and "bit" not in disp_low
+    has_sp_bit = "bit" in sp_str
+    has_sp_byte = "byte" in sp_str
+    if has_disp_bit and has_sp_byte and not has_sp_bit:
+        raise UnitError(
+            f"Variable {var_name!r}: display units {display_units!r} specify bits "
+            f"but sp_units={sp_units!r} uses bytes (8x scale mismatch)."
+        )
+    if has_disp_byte and has_sp_bit and not has_sp_byte:
+        raise UnitError(
+            f"Variable {var_name!r}: display units {display_units!r} specify bytes "
+            f"but sp_units={sp_units!r} uses bits (8x scale mismatch)."
+        )
+
+
+def parse_sp_units(expr_str: Optional[str]) -> Optional[sp.Expr]:
+    """Parse a serialized sp_units string from graph_ir.json into a SymPy unit expression."""
+    if not expr_str:
+        return None
+    locals_map = {
+        "meter": meter,
+        "second": second,
+        "kilogram": kilogram,
+        "ampere": ampere,
+        "kelvin": kelvin,
+        "mole": mole,
+        "candela": candela,
+        "hertz": hertz,
+        "newton": newton,
+        "pascal": pascal,
+        "joule": joule,
+        "watt": watt,
+        "coulomb": coulomb,
+        "volt": volt,
+        "ohm": ohm,
+        "farad": farad,
+        "henry": henry,
+        "tesla": tesla,
+        "weber": weber,
+        "lux": lux,
+        "lumen": lumen,
+        "byte": byte,
+        "bit": bit,
+        "day": day,
+        "hour": hour,
+        "kilo": kilo,
+        "giga": giga,
+        "liter": liter,
+        "tonne": tonne,
+        "FLOP": FLOP,
+        "USD_unit": USD,
+    }
+    return sp.sympify(expr_str, locals=locals_map)
 
 
 def check_dimensional_consistency(
@@ -411,11 +497,19 @@ def _is_dimensionless(unit: sp.Expr) -> bool:
 
 
 __all__ = [
+    "BIT",
+    "BYTE",
+    "USD",
+    "USD_RATE",
+    "ENERGY_PRICE",
+    "ENERGY_PRICE_KWH",
     "UnitError",
     "check_dimensional_consistency",
+    "check_display_vs_sp_units",
     "check_equation_units",
     "infer_expr_units",
     "infer_expr_units_with_coefficient",
+    "parse_sp_units",
     "undecided_unit_checks",
     "unit_scale",
     "_UNITS_AVAILABLE",

@@ -3,26 +3,13 @@ core
 ====
 
 The engine of the model: variables, equations, units, and graph resolution.
-
-This package is the single import surface for that engine. Scope files (the
-files that declare actual hardware and workload quantities) write
-`from ..core import ...` and never reach into submodules, so the internal
-layout can change without breaking them.
-
-Public surface:
-  Registry
-  Variable, Constant, VariableKind, Extensivity, Reference
-  Equation, Inequality, Approximation, PiecewiseEquation,
-  DifferentialEquation, IterativeEquation, StochasticRelation, EquationKind
-  System
-  var, eq  (convenience factories)
-  Graph helpers: topological_sort, find_cycles, subgraph, to_dot
-  Resolver helpers: resolve, ResolverResult, TraceStep, ConstraintCheck,
-  ApproximationValidityCheck, ResolverError, Underdetermined,
-  AmbiguousVariant, InvalidVariantSelector
-  Presets: Preset, combine_presets
-  Units: UnitError, check_dimensional_consistency, infer_expr_units
+Imports zero `sympy` at module import time; dimensional unit helpers are
+loaded lazily via PEP 562 `__getattr__`.
 """
+
+from __future__ import annotations
+
+from typing import Any
 
 from .registry import Registry
 from .variable import (
@@ -54,23 +41,34 @@ from .presets import (
     ScenarioTargetReport,
     combine as combine_presets,
 )
-from .units import UnitError, check_dimensional_consistency, infer_expr_units
+from .engine import EngineError, HAS_NATIVE, active_backend, get_engine
+
+_UNIT_EXPORTS = frozenset({
+    "UnitError",
+    "check_dimensional_consistency",
+    "check_display_vs_sp_units",
+    "infer_expr_units",
+})
+
+
+def __getattr__(name: str) -> Any:
+    if name in _UNIT_EXPORTS:
+        from . import units
+        val = getattr(units, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def var(name: str, symbol: str, units: str, description: str,
-        scope: str = "unknown", **kwargs) -> Variable:
+        scope: str = "unknown", **kwargs: Any) -> Variable:
     """Shorthand for creating a Variable. Extra kwargs are forwarded unchanged."""
     return Variable(name, symbol, units, description, scope, **kwargs)
 
 
-def eq(name, lhs, rhs, description, references=None, check_units=False,
-       role=None, variant=None) -> Equation:
-    """
-    Shorthand for creating an algebraic Equation. `role` and `variant` pass
-    straight through to the Equation constructor, so scope files that use
-    this factory can still tag variant relations without switching to the
-    full class.
-    """
+def eq(name: Any, lhs: Any, rhs: Any, description: Any, references: Any = None,
+       check_units: bool = False, role: Any = None, variant: Any = None) -> Equation:
+    """Shorthand for creating an algebraic Equation."""
     return Equation(name, lhs, rhs, description, references, check_units,
                     role=role, variant=variant)
 
@@ -91,5 +89,6 @@ __all__ = [
     "InvalidVariantSelector",
     "MissingFamilySummary", "ScenarioReport", "ScenarioTargetReport",
     "Preset", "combine_presets",
-    "UnitError", "check_dimensional_consistency", "infer_expr_units",
+    "EngineError", "HAS_NATIVE", "active_backend", "get_engine",
+    "UnitError", "check_dimensional_consistency", "check_display_vs_sp_units", "infer_expr_units",
 ]

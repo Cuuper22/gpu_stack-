@@ -2,13 +2,13 @@
 
 **Where does the cost of training an AI model come from?**
 
-I'm Cuper. People usually explain AI training with "more GPUs, more data, more money." It's true, and it never told me anything, so I followed that sentence down until it hit something physical: what the money buys, what the GPUs are doing, and what decides how fast they can do it. This repository is the map I built on the way, a calculator that runs on it, and a small lab where I tried training across unreliable datacenters.
+I'm Cuper. People usually explain AI training with "more GPUs, more data, more money." It's true, and it never told me anything, so I followed that sentence down until it hit something physical: what the money buys, what the GPUs are doing, and what decides how fast they can do it. This repository is the map I built on the way, the engine and calculator that run on it, and a small lab where I tried training across unreliable datacenters.
 
-The easiest way in is the site, which tells the story with pictures you can play with and a quick explanation behind every technical word:
+The easiest way in is the site, which tells the story with figures you can play with, a short explanation behind every technical word, and interactive tools compiled to WebAssembly:
 
 **<https://cuuper22.github.io/gpu_stack-/>**
 
-![The gpu_stack site: a retro desktop with the Story window open.](docs/assets/readme-hero.png)
+![The gpu_stack site showing the Story view and interactive stack tools.](site/public/assets/readme-hero.png)
 
 ## What I found
 
@@ -25,6 +25,8 @@ The easiest way in is the site, which tells the story with pictures you can play
 **Spreading a run across flaky datacenters costs something whichever way you do it.** On a tiny model trained on my laptop GPU, with the sites and outages simulated, a controller I wrote lost to simply letting each site train alone and averaging their weights every 8 steps. That plain approach also beat keeping the sites in lockstep, which a rerun on fresh seeds traced to a known effect: averaging smooths the jitter of training at a fixed learning rate. Letting the surviving site keep going through an outage did a few percent less work and learned about 1 percent worse.
 
 ## Try it
+
+The Python package stays pure Python so `pip install -e .` works anywhere (including Google Colab) without a Rust toolchain:
 
 ```bash
 python -m pip install -e .
@@ -53,20 +55,50 @@ print(round(result.training_days, 1), round(result.total_cost))
 print(format_breakdown(result))
 ```
 
-`python -m pytest -q` runs the tests (a couple of minutes).
+If you have Rust installed, you can also run the native CLI or build the optional PyO3 extension (`_gpu_stack_native`) for native speed in Python:
 
-## What's in here
+```bash
+cargo test -p gpu_stack_core -p gpu_stack_wasm
+cargo run -p gpu_stack_core --bin gpu-stack-rs -- estimate --params 7e9 --tokens 2e12 --gpu H100-SXM --gpus 1024
+maturin develop --release -m crates/gpu_stack_py/Cargo.toml
+```
+
+`python -m pytest -q` runs the Python suite (a couple of minutes). To test and build the web app from a fresh clone, compile the WebAssembly package first:
+
+```bash
+wasm-pack build crates/gpu_stack_wasm --target web --release --out-dir ../../site/src/wasm/pkg
+cd site && npm test && npm run build
+```
+
+## Architecture and layout
+
+The repository was overhauled around declarative equation specs, a Rust-first engine that targets native CLI, Python, and WebAssembly, a pure-Python fallback, and a single showcase web app deployed through GitHub Actions Pages. The pre-overhaul baseline and 100+ MB of raw experiment traces remain archived at git tag `archive/v1-pre-overhaul`.
 
 ```text
+specs/           19 TOML files (17 domains, 1,323 variables, 18 constants, 768 equations,
+                 38 presets; memory_cell marked circuit_reference; cross-scope wiring
+                 across collective, precision, kernel, and optimizer)
+crates/
+  gpu_stack_core Rust equation engine, resolver, Sobol, Monte Carlo, audit, gpu-stack-rs CLI,
+                 and deterministic compile_specs compiler
+  gpu_stack_py   optional PyO3 extension (_gpu_stack_native)
+  gpu_stack_wasm WebAssembly engine compiled to site/src/wasm/pkg/
 gpu_stack/
-  core/          the equation engine: variables with units, equations, a resolver
-  scopes/        the map itself: training, GPUs, memory, networking, cooling, cost, chips
-  presets/       hardware specs and example scenarios, with sources
+  core/          engine dispatch + pure-Python zero-SymPy fallback (python_eval.py) over
+                 gpu_stack/data/graph_ir.json, plus lazy SymPy unit and symbolic bridge
+  presets/       hardware specs and example scenarios with citations
+  scopes/        Python scope compatibility layer backed by compiled graph IR
   calculator.py  the calculator, built on the map
-  drivers.py     which inputs move the cost the most
-  research/      the lab: a small simulator of training across datacenters with outages
-docs/            the site (Story, Calculator, Lab)
-experiments/     the lab's input scenarios
+  drivers.py     Sobol sensitivity analysis of cost drivers
+  research/      isolated 8-file Heatwave closure decoupled from docs/data/ for Cuuper22/heatwave
+site/            unified Vite + Preact + TypeScript + Vanilla CSS web app:
+                 Story (9 figures, 38 explainers), WASM Calculator (live Sobol & Monte Carlo),
+                 live Causal DAG, Ctrl+K / Cmd+K search, optional desktop Split-Pane,
+                 17-scope Reference Explorer, 4-tab Heatwave Lab, and distilled 81.6 KB
+                 E001/E002 Lab (deployed via .github/workflows/pages.yml)
+experiments/     Heatwave input scenarios and committed result files
+scripts/         spec compilation and site data builders
+tests/           Python, Rust/Python parity, Heatwave external contract, and CLI tests
 ```
 
 ## How I built it
@@ -79,19 +111,19 @@ I built this with AI coding agents. They write quickly, and they grade their own
 ```text
 Registry stats:
   systems        17
-  variables      1319
+  variables      1323
   constants      18
-  equations      735
-  root_inputs    604
-  leaves         252
+  equations      768
+  root_inputs    594
+  leaves         241
 
 Coverage:
-  non_constant_variables         1301
-  with_sp_units                  1301
-  with_references                1301
-  equations                      735
-  equations_with_references      735
-  equations_with_unit_check      672
+  non_constant_variables         1305
+  with_sp_units                  1305
+  with_references                1305
+  equations                      768
+  equations_with_references      768
+  equations_with_unit_check      705
 ```
 
 ## Current Snapshot
@@ -99,19 +131,19 @@ Coverage:
 | Signal | Value |
 |---|---:|
 | Systems | 17 |
-| Variables | 1319 |
+| Variables | 1323 |
 | Constants | 18 |
-| Equations | 735 |
-| Root inputs | 604 |
-| Leaves | 252 |
+| Equations | 768 |
+| Root inputs | 594 |
+| Leaves | 241 |
 | Cycles | 0 |
-| Topological order length | 1319 |
+| Topological order length | 1323 |
 | Hard audit failures | 0 |
-| Non-constant variables with `sp_units` | 1301 |
-| Non-constant variables with references | 1301 |
-| Equations with references | 735 |
-| Equations with unit checks | 672 |
-| Root-debt families | 146 |
+| Non-constant variables with `sp_units` | 1305 |
+| Non-constant variables with references | 1305 |
+| Equations with references | 768 |
+| Equations with unit checks | 705 |
+| Root-debt families | 145 |
 | Package version | 0.27.0 |
 
 </details>

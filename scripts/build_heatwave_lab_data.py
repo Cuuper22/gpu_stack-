@@ -13,10 +13,10 @@ which the page shows as "result pending", never as a number.
            results/finetune/**/*.json (each block is "pending" when its file is missing)
 
 Outputs
-  docs/data/e003-heatwave-lab-v1.json    everything, including the replay traces the window plays
-  docs/data/e003-heatwave-story-v1.json  the same blocks without traces (the Story figures read this one)
+  site/public/data/e003-heatwave-lab-v1.json    everything, including the replay traces the window plays
+  site/public/data/e003-heatwave-story-v1.json  the same blocks without traces (the Story figures read this one)
   Both carry "story_numbers": every number the Story chapter quotes, with the exact words used in
-  the chapter and the file and key it comes from. tests/test_heatwave_lab.mjs checks the chapter
+  the chapter and the file and key it comes from. site/tests/heatwave.test.ts checks the chapter
   against it, so a number in the prose cannot drift from its result file.
 
 Usage: python scripts/build_heatwave_lab_data.py [--heatwave /home/claude/heatwave]
@@ -31,8 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 E3 = ROOT / "experiments" / "e003-heatwave" / "results"
-OUT = ROOT / "docs" / "data" / "e003-heatwave-lab-v1.json"
-OUT_STORY = ROOT / "docs" / "data" / "e003-heatwave-story-v1.json"
+OUT = ROOT / "site" / "public" / "data" / "e003-heatwave-lab-v1.json"
+OUT_STORY = ROOT / "site" / "public" / "data" / "e003-heatwave-story-v1.json"
 ENC = json.JSONEncoder(separators=(",", ":"), allow_nan=False).encode
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten",
          11: "eleven", 12: "twelve"}

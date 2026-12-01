@@ -1,0 +1,525 @@
+# Domain specification: arithmetic (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "arithmetic"
+scope = "arithmetic"
+tier = "core"
+description = "ALU, FMA, Tensor Core, integer dot-product, and SFU throughput inside one SM."
+
+[[variables]]
+name = "arith.fma.flops_per_op"
+symbol = "N_flop_fma_arith"
+units = "FLOP"
+description = "FLOPs counted per fused multiply-add, normally two."
+kind = "ROOT_INPUT"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "Arithmetic throughput accounting: per-instruction work counts and per-cycle issue rates scale by functional-unit count and clock frequency."
+kind = "model"
+
+[[variables]]
+name = "arith.alu.ops_per_cycle"
+symbol = "N_alu_cyc_arith"
+units = "op/cycle"
+description = "Scalar ALU operations issued per thread or lane per clock."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Arithmetic throughput accounting: per-instruction work counts and per-cycle issue rates scale by functional-unit count and clock frequency."
+kind = "model"
+
+[[variables]]
+name = "arith.fma.count_per_sm"
+symbol = "N_fma_sm_arith"
+units = "units"
+description = "Non-Tensor-Core FMA lanes per SM."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Arithmetic throughput accounting: per-instruction work counts and per-cycle issue rates scale by functional-unit count and clock frequency."
+kind = "model"
+
+[[variables]]
+name = "arith.sm.peak_fma_flops"
+symbol = "P_fma_sm_arith"
+units = "FLOP/s"
+description = "Peak non-Tensor-Core FMA FLOPs per SM."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Arithmetic throughput accounting: per-instruction work counts and per-cycle issue rates scale by functional-unit count and clock frequency."
+kind = "model"
+
+[[variables]]
+name = "arith.mma.M"
+symbol = "M_mma_arith"
+units = "dimensionless"
+description = "M dimension of the MMA tile."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.mma.N"
+symbol = "N_mma_arith"
+units = "dimensionless"
+description = "N dimension of the MMA tile."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.mma.K"
+symbol = "K_mma_arith"
+units = "dimensionless"
+description = "Reduction dimension of the BF16-baseline MMA tile (when using precision.throughput_ratio_vs_bf16 to scale FP8/FP4/TF32 throughput, pass the BF16 tile K or explicitly assign precision.throughput_ratio_vs_bf16 = 1 to avoid double-counting)."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.mma.flops_per_inst"
+symbol = "F_mma_inst_arith"
+units = "FLOP"
+description = "FLOPs performed by one MMA instruction."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.mma.per_tc_cycle"
+symbol = "r_mma_tc_cyc_arith"
+units = "MMA/cycle"
+description = "MMA instructions a single Tensor Core can issue per cycle."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.tc.per_sm"
+symbol = "N_tc_sm_arith"
+units = "units"
+description = "Tensor Cores per SM."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.tc.flops_per_cycle"
+symbol = "F_tc_cyc_arith"
+units = "FLOP/cycle"
+description = "FLOPs delivered by one Tensor Core in one cycle."
+kind = "DERIVED"
+sp_units = "FLOP"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.sm.peak_flops"
+symbol = "P_sm_tc_arith"
+units = "FLOP/s"
+description = "Peak Tensor-Core FLOPs per SM at the chosen MMA shape and issue rate."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.tc.issue_efficiency"
+symbol = "rho_tc_issue_arith"
+units = "dimensionless"
+description = "Fraction of theoretical Tensor Core issue slots actually filled by a kernel."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.sm.peak_flops_effective"
+symbol = "P_sm_tc_eff_arith"
+units = "FLOP/s"
+description = "Effective Tensor-Core FLOPs per SM after applying issue efficiency."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[variables]]
+name = "arith.sparsity.group_size"
+symbol = "N_sparse_grp_arith"
+units = "weights"
+description = "Weights per structured-sparsity group, four in a 2:4 pattern."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Structured sparsity dense-equivalent throughput model: hardware skips masked weights and reports speedup relative to dense work."
+kind = "model"
+
+[[variables]]
+name = "arith.sparsity.nonzero_per_group"
+symbol = "N_sparse_nz_arith"
+units = "weights"
+description = "Nonzero weights retained per structured-sparsity group, two in a 2:4 pattern."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Structured sparsity dense-equivalent throughput model: hardware skips masked weights and reports speedup relative to dense work."
+kind = "model"
+
+[[variables]]
+name = "arith.sparsity.speedup"
+symbol = "r_sparse_arith"
+units = "dimensionless"
+description = "Dense-equivalent throughput multiplier from hardware-accelerated structured sparsity."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Structured sparsity dense-equivalent throughput model: hardware skips masked weights and reports speedup relative to dense work."
+kind = "model"
+
+[[variables]]
+name = "arith.sm.peak_flops_sparse"
+symbol = "P_sm_sparse_arith"
+units = "FLOP/s"
+description = "Dense-equivalent sparse Tensor-Core peak per SM."
+kind = "DERIVED"
+sp_units = "FLOP/second"
+
+[[variables.references]]
+citation = "Structured sparsity dense-equivalent throughput model: hardware skips masked weights and reports speedup relative to dense work."
+kind = "model"
+
+[[variables]]
+name = "arith.int.dp4a_per_sm"
+symbol = "N_dp4a_sm_arith"
+units = "units"
+description = "DP4A-capable integer dot-product units per SM."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[variables]]
+name = "arith.int.dp4a_ops_per_inst"
+symbol = "N_dp4a_ops_arith"
+units = "ops"
+description = "Integer operations counted per DP4A instruction."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[variables]]
+name = "arith.sm.peak_dp4a_ops"
+symbol = "P_dp4a_sm_arith"
+units = "op/s"
+description = "Peak DP4A integer operations per second per SM."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[variables]]
+name = "arith.int.dp2a_per_sm"
+symbol = "N_dp2a_sm_arith"
+units = "units"
+description = "DP2A-capable integer dot-product units per SM."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[variables]]
+name = "arith.int.dp2a_ops_per_inst"
+symbol = "N_dp2a_ops_arith"
+units = "ops"
+description = "Integer operations counted per DP2A instruction."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[variables]]
+name = "arith.sm.peak_dp2a_ops"
+symbol = "P_dp2a_sm_arith"
+units = "op/s"
+description = "Peak DP2A integer operations per second per SM."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[variables]]
+name = "arith.sfu.ops_per_cycle_sm"
+symbol = "N_sfu_cyc_arith"
+units = "op/cycle"
+description = "SFU operations the SM can retire per cycle."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Special Function Unit throughput accounting for transcendental operations such as exp, log, reciprocal, and reciprocal square root."
+kind = "model"
+
+[[variables]]
+name = "arith.sm.peak_sfu_ops"
+symbol = "P_sfu_sm_arith"
+units = "op/s"
+description = "Peak SFU operations per second per SM."
+kind = "DERIVED"
+sp_units = "1/second"
+
+[[variables.references]]
+citation = "Special Function Unit throughput accounting for transcendental operations such as exp, log, reciprocal, and reciprocal square root."
+kind = "model"
+
+[[variables]]
+name = "arith.sfu.transcendental_ops_per_token"
+symbol = "N_sfu_tok_arith"
+units = "op/token"
+description = "Transcendental operations per token for a kernel, such as exp, log, rcp, or rsqrt inside softmax or normalization."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Special Function Unit throughput accounting for transcendental operations such as exp, log, reciprocal, and reciprocal square root."
+kind = "model"
+
+[[variables]]
+name = "arith.sfu.time_per_token"
+symbol = "T_sfu_tok_arith"
+units = "s/token"
+description = "Lower-bound time per token if the kernel is purely SFU-limited on one SM."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Special Function Unit throughput accounting for transcendental operations such as exp, log, reciprocal, and reciprocal square root."
+kind = "model"
+
+[[equations]]
+name = "arith.eq.peak_fma_sm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_fma_sm_arith"
+rhs = "N_flop_fma_arith*N_fma_sm_arith*f_clk"
+eval_mode = "scalar"
+check_units = true
+description = "Scalar FMA peak equals FMA lanes times FLOPs per FMA times clock frequency."
+
+[[equations.references]]
+citation = "Arithmetic throughput accounting: per-instruction work counts and per-cycle issue rates scale by functional-unit count and clock frequency."
+kind = "model"
+
+[[equations]]
+name = "arith.eq.flops_per_mma"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_mma_inst_arith"
+rhs = "2*K_mma_arith*M_mma_arith*N_mma_arith"
+eval_mode = "scalar"
+check_units = true
+description = "An MMA computes one multiply and one add for each accumulation term, so FLOPs per instruction are 2 * M * N * K."
+
+[[equations.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.flops_per_tc_cycle"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "F_tc_cyc_arith"
+rhs = "F_mma_inst_arith*r_mma_tc_cyc_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Tensor-Core FLOPs per cycle equal FLOPs per MMA times MMAs issued per cycle."
+
+[[equations.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.peak_flops_sm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_sm_tc_arith"
+rhs = "F_tc_cyc_arith*N_tc_sm_arith*f_clk*r_prec_BF16"
+eval_mode = "scalar"
+check_units = true
+description = "Peak Tensor-Core FLOPs per SM equal Tensor Cores per SM times BF16-baseline FLOPs per Tensor Core cycle times clock frequency times precision throughput ratio vs BF16."
+
+[[equations.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.peak_flops_sm_effective"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_sm_tc_eff_arith"
+rhs = "P_sm_tc_arith*rho_tc_issue_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Effective Tensor-Core throughput equals theoretical peak times the achieved issue efficiency."
+
+[[equations.references]]
+citation = "NVIDIA PTX ISA matrix multiply-accumulate semantics: one MMA tile performs multiply-add accumulation over M, N, and K dimensions."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.sparsity_speedup"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "r_sparse_arith"
+rhs = "N_sparse_grp_arith/N_sparse_nz_arith"
+eval_mode = "scalar"
+check_units = true
+description = "If hardware only multiplies the surviving nonzeros, dense-equivalent throughput scales as group_size divided by nonzeros_per_group."
+
+[[equations.references]]
+citation = "Structured sparsity dense-equivalent throughput model: hardware skips masked weights and reports speedup relative to dense work."
+kind = "model"
+
+[[equations]]
+name = "arith.eq.peak_flops_sm_sparse"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_sm_sparse_arith"
+rhs = "P_sm_tc_arith*r_sparse_arith"
+eval_mode = "scalar"
+check_units = true
+description = "Sparse dense-equivalent peak equals dense peak times the structured-sparsity speedup."
+
+[[equations.references]]
+citation = "Structured sparsity dense-equivalent throughput model: hardware skips masked weights and reports speedup relative to dense work."
+kind = "model"
+
+[[equations]]
+name = "arith.eq.int_ops_per_dp4a"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_dp4a_ops_arith"
+rhs = "8"
+eval_mode = "scalar"
+check_units = true
+description = "A DP4A instruction performs four integer multiply-accumulates, eight scalar integer ops if each multiply and add is counted separately."
+
+[[equations.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.peak_dp4a_sm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_dp4a_sm_arith"
+rhs = "N_dp4a_ops_arith*N_dp4a_sm_arith*f_clk"
+eval_mode = "scalar"
+check_units = true
+description = "Peak DP4A throughput equals units per SM times integer ops per instruction times clock frequency."
+
+[[equations.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.int_ops_per_dp2a"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_dp2a_ops_arith"
+rhs = "4"
+eval_mode = "scalar"
+check_units = true
+description = "A DP2A instruction performs two integer multiply-accumulates, four scalar integer ops if multiplies and adds are counted separately."
+
+[[equations.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.peak_dp2a_sm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_dp2a_sm_arith"
+rhs = "N_dp2a_ops_arith*N_dp2a_sm_arith*f_clk"
+eval_mode = "scalar"
+check_units = true
+description = "Peak DP2A throughput equals units per SM times integer ops per instruction times clock frequency."
+
+[[equations.references]]
+citation = "Integer dot-product instruction accounting: DP4A performs four multiply-accumulates and DP2A performs two multiply-accumulates."
+kind = "manual"
+
+[[equations]]
+name = "arith.eq.peak_sfu_ops_sm"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_sfu_sm_arith"
+rhs = "N_sfu_cyc_arith*f_clk"
+eval_mode = "scalar"
+check_units = true
+description = "Peak SFU throughput equals SFU operations per cycle times clock frequency."
+
+[[equations.references]]
+citation = "Special Function Unit throughput accounting for transcendental operations such as exp, log, reciprocal, and reciprocal square root."
+kind = "model"
+
+[[equations]]
+name = "arith.eq.sfu_time_per_token"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_sfu_tok_arith"
+rhs = "N_sfu_tok_arith/P_sfu_sm_arith"
+eval_mode = "scalar"
+check_units = true
+description = "An SFU-only lower bound is transcendental ops per token divided by peak SFU throughput."
+
+[[equations.references]]
+citation = "Special Function Unit throughput accounting for transcendental operations such as exp, log, reciprocal, and reciprocal square root."
+kind = "model"

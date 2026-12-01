@@ -1,186 +1,130 @@
 ---
 name: gpu_stack
-description: CuperOS project-window language for a visual-first symbolic GPU training-stack model.
+description: Unified archival-paper and hardware-instrument Vanilla CSS design system for the gpu_stack interactive showcase.
 colors:
-  desktop-bg: "oklch(0.45 0.10 195)"
-  desktop-dot: "oklch(0.50 0.12 195)"
-  window-chrome: "oklch(0.85 0.005 250)"
-  window-body: "oklch(0.97 0.002 90)"
-  title-bar: "oklch(0.40 0.15 260)"
-  title-bar-end: "oklch(0.45 0.15 260)"
-  text-dark: "oklch(0.15 0.005 250)"
-  text-light: "oklch(0.95 0.003 90)"
-  accent-cyan: "oklch(0.50 0.10 195)"
-  accent-gold: "oklch(0.82 0.15 88)"
+  paper-ground: "#FAF9F6"
+  paper-surface: "#F3F0E8"
+  paper-elevated: "#FFFFFF"
+  paper-well: "#ECE8DE"
+  paper-border-hairline: "#D8D2C5"
+  paper-ink-primary: "#17191E"
+  paper-ink-secondary: "#505664"
+  paper-accent-primary: "#1D4E89"
+  paper-accent-signal: "#0F766E"
+  ink-ground: "#111318"
+  ink-surface: "#171B23"
+  ink-elevated: "#1E232D"
+  ink-well: "#0C0E12"
+  ink-border-hairline: "#2A3140"
+  ink-primary: "#ECEFF4"
+  ink-secondary: "#96A0B2"
+  ink-accent-primary: "#60A5FA"
+  ink-accent-signal: "#38BDF8"
 typography:
-  display:
-    fontFamily: "Pixelify Sans, monospace"
-    fontSize: "clamp(48px, 8vw, 98px)"
-    fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: "0"
   body:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 500
-    lineHeight: 1.6
-    letterSpacing: "0"
-  reading:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 500
-    lineHeight: 1.62
+    fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.65
     letterSpacing: "0"
   mono:
-    fontFamily: "IBM Plex Mono, Courier New, monospace"
+    fontFamily: "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: "14px"
     fontWeight: 500
     lineHeight: 1.55
     letterSpacing: "0"
+  heritage-badge:
+    fontFamily: "Pixelify Sans, ui-monospace, monospace"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: "0"
 rounded:
-  none: "0"
+  instrument: "2px"
+  badge: "0px"
 spacing:
+  topbar: "48px"
   xs: "4px"
   sm: "8px"
-  md: "14px"
-  lg: "22px"
-  xl: "28px"
-components:
-  window:
-    backgroundColor: "{colors.window-chrome}"
-    textColor: "{colors.text-dark}"
-    rounded: "{rounded.none}"
-    padding: "4px"
-  title-bar:
-    backgroundColor: "{colors.title-bar}"
-    textColor: "{colors.text-light}"
-    rounded: "{rounded.none}"
-    padding: "5px 7px"
-  retro-button:
-    backgroundColor: "{colors.window-chrome}"
-    textColor: "{colors.text-dark}"
-    rounded: "{rounded.none}"
-    padding: "5px 10px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
 ---
 
 # Design System: gpu_stack
 
 ## 1. Overview
 
-**Creative North Star: "A project window inside CuperOS"**
+**Direction: Archival Paper + Hardware Instrument**
 
-The idea is simple. Cuper's portfolio site is styled as a retro operating system called CuperOS. The GitHub Pages site for this project must look like one window inside that OS, not like a separate AI-generated landing page. That means a teal dotted desktop, zero-radius window chrome, indigo title bars, pixel icons, inset content panes, a taskbar, and project copy that sounds human, technical, and slightly amused.
-
-The README stays a GitHub-rendered article. But any browser page for the project inherits the CuperOS design language. The page can be visual and interactive, as long as it behaves like an OS control surface and never like a full-bleed marketing hero.
+The site moved away from the trapped retro desktop window manager to a single full-page web app
+built in Vanilla CSS (`site/src/styles/`). Landing on the page opens straight into Cuper's essay
+with natural document scroll, no marketing hero, and no metrics banner above the prose. Switching
+to Calculator, DAG, or Reference brings up hardware-instrument controls backed by the live
+WebAssembly engine. A subtle `CuperOS` heritage badge in the top bar preserves the tie back to
+Cuper's portfolio without locking the whole reading experience inside fake OS windows.
 
 **Key Characteristics:**
-- Pixel OS chrome first, modern landing-page composition never.
-- Pixelify Sans is for window chrome only. Reading copy and labels use IBM Plex Sans. Numbers, IDs, and commands use IBM Plex Mono.
-- Border radius is zero. Depth comes from outset, inset, and 2px pixel shadows.
-- The site teaches the stack by making files, windows, controls, and dependency panes inspectable.
+- Layered Vanilla CSS only: `@layer reset, tokens, layout, components, figures, explainers, labs, utilities;`.
+- Zero Tailwind and zero CSS `important` overrides.
+- Two coherent themes: Archival Paper (`#FAF9F6`, light default) and Hardware Ink (`#111318`, dark mode via `data-theme="dark"`).
+- Sharp `2px` instrument corners (`0px` on the `CuperOS` heritage badge) and `1px solid` hairlines.
+- Optional desktop Split-Pane tiling (`>=1100px`) so a reader can keep Story open beside Calculator, DAG, Reference, Heatwave, or Lab.
 
 ## 2. Colors
 
-The palette comes straight from the portfolio OS: teal desktop, gray chrome, indigo title bars, off-white document panes, and small utility accents. Nothing here is new.
+Every view, all 9 story figures, all 37 animated explainer SVGs, and both labs read semantic CSS
+custom properties from `site/src/styles/tokens.css`.
 
-### Primary
-- **CuperOS Indigo** (`title-bar`, `title-bar-end`): title bars, selected controls, primary project identity.
+### Archival Paper (`:root` default)
+- **Ground and surfaces**: `#FAF9F6` (`--bg-ground`), `#F3F0E8` (`--bg-surface`), `#FFFFFF` (`--bg-elevated`), `#ECE8DE` (`--bg-well`).
+- **Borders**: `#D8D2C5` (`--border-hairline`), `#AEA697` (`--border-strong`).
+- **Ink**: `#17191E` (`--ink-primary`), `#505664` (`--ink-secondary`).
+- **Accents and status**: technical slate-blue `#1D4E89` (`--accent-primary`), teal `#0F766E` (`--accent-signal`), spec green `#15803D` (`--status-spec`), assumption ochre `#B45309` (`--status-assume`), alert red `#B91C1C` (`--status-alert`).
 
-### Secondary
-- **Desktop Teal** (`desktop-bg`, `desktop-dot`): the surrounding operating-system surface.
-- **Attention Gold** (`accent-gold`): warnings, active output rows, small status emphasis.
+### Hardware Ink (`:root[data-theme="dark"]`)
+- **Ground and surfaces**: `#111318` (`--bg-ground`), `#171B23` (`--bg-surface`), `#1E232D` (`--bg-elevated`), `#0C0E12` (`--bg-well`).
+- **Borders**: `#2A3140` (`--border-hairline`), `#3F495E` (`--border-strong`).
+- **Ink**: `#ECEFF4` (`--ink-primary`), `#96A0B2` (`--ink-secondary`).
+- **Accents and status**: blue `#60A5FA` (`--accent-primary`), cyan `#38BDF8` (`--accent-signal`), emerald `#34D399` (`--status-spec`), amber `#FBBF24` (`--status-assume`), coral `#F87171` (`--status-alert`).
 
-### Neutral
-- **Window Chrome** (`window-chrome`): OS frames, controls, and button faces.
-- **Document Body** (`window-body`): readable panes and article surfaces.
-- **Console Ink** (`text-dark`, `text-light`): body text and title-bar text.
-
-### Named Rules
-
-**The No New Brand Rule.** Do not invent a separate gpu_stack palette. The project page is a child window inside CuperOS, so it uses the parent's colors.
-
-**The Small Accent Rule.** Gold, green, and red are status lights, not brand washes. Use them as signals, never as backgrounds.
+### Color Rules
+- **No purple-on-dark**: dark mode uses cool graphite, slate-blue, cyan, emerald, amber, and coral only.
+- **Status as signal**: green, amber, and red carry provenance badges, passing/failing gates, and threshold lines, never decorative background washes.
 
 ## 3. Typography
 
-**The Font Rule (what ships in `docs/styles/00-foundation.css`):**
+- **IBM Plex Sans** carries all prose, headings, labels, navigation, and controls. Story prose runs at `16px` with `1.65` line height in a centered reading column (`~68ch`).
+- **IBM Plex Mono** carries every numeric readout, unit, equation, variable ID, SHA-256 digest, and table cell, with `font-variant-numeric: tabular-nums` so numbers align cleanly while sliders move.
+- **Pixelify Sans (weight 500 only)** with `font-synthesis-weight: none` is used strictly on the subtle `CuperOS` heritage badge in the top bar. Weight 500 prevents synthetic bold from closing `C` into `O`, and no body text, headings, or data ever use the pixel font.
 
-- **Pixelify Sans (pixel) is for window chrome only:** title bars, the wordmark and desktop logo, menus and the nav bar, the taskbar and Start button, window buttons, and very large display titles on the index page. Nothing a reader has to read closely is set in it.
-- **IBM Plex Sans** carries every paragraph, list, label, button, status line, and heading inside a window.
-- **IBM Plex Mono** carries numbers, IDs, hashes, tables, intervals, code, and console output. The taskbar clock uses it too.
+## 4. Layout and Elevation
 
-**Why:** at small sizes the pixel face misreads. C looks like O, and E looks like a euro sign, so "E001-SC1" rendered as "€001-S01". This replaces the earlier all-pixel "Font Law", which contradicted the typography table above and made data hard to read.
+Depth comes from subtle tonal separation (`--bg-ground` vs `--bg-surface` vs `--bg-elevated` vs `--bg-well`) and `1px solid` hairline borders rather than drop shadows, blur, or glassmorphism.
 
-**Size floor:** prose is 15px or more. Labels, tags, and units are 13px or more. Table cells and values are 14px. Text inside SVG charts is 13px in chart units, and charts keep at least about 85% of their design width (they scroll sideways in their frame instead of shrinking).
+- **Top bar (`48px` sticky)**: `CuperOS` heritage badge and `gpu_stack` wordmark on the left, 6 view links (`Story`, `Calculator`, `DAG`, `Reference`, `Heatwave`, `Lab`) in the center, and `Search` (`Ctrl K`), desktop `Split`, theme toggle (`Ink`/`Paper`), and `GitHub` on the right.
+- **Story view (`#story`)**: sticky left chapter rail on desktop (`>=1080px`) beside the centered essay column and slightly wider figure frames. Zero telemetry strip above the prose.
+- **Tool telemetry strip**: mounted exclusively inside `Calculator`, `DAG`, and `Reference` to show live model status, engine mode (`WASM ready` vs `JS fallback`), and baseline summary numbers.
+- **Optional Split-Pane (`>=1100px`)**: clicking `Split` switches to a resizable two-column CSS Grid (`grid-template-columns: var(--split-pct, 50%) 5px 1fr`) with a view selector in the secondary pane while maintaining a single `<h1>` on the page.
+- **Mobile (`<=760px`)**: the top bar condenses to wordmark, search, and theme controls, with a sticky horizontal scrollable 6-tab bar directly beneath. Explainer popovers switch to bottom sheets at `<=600px`.
 
-**Headlines** wrap between words only. Section titles in narrow columns are sized from the column width so the longest word fits.
+## 5. Components and Accessibility
 
-### Hierarchy
-- **Display** (700, `clamp(48px, 8vw, 98px)`, 1.05): page title and very large OS labels only.
-- **Headline** (700, `clamp(30px, 4vw, 50px)`, 1.05): window-section titles.
-- **Title** (700, `20px`, 1.05): pane titles and dialog headings.
-- **Body** (500, `15px`, 1.62): explanatory prose, capped near 65-75 characters when possible.
-- **Label** (700, `13px`, 1.2): status labels, tabs, small captions. Window title text is the one pixel exception.
-
-### Named Rules
-
-**The Pixel Display Rule.** Pixelify Sans carries chrome only: title bars, wordmark, menus, taskbar, and very large display titles. Everything read closely is Plex Sans, and data values, commands, and identifiers are Plex Mono.
-
-**The No Negative Tracking Rule.** Letter spacing stays at `0`.
-
-## 4. Elevation
-
-Depth here is not blur, glass, or soft shadow. It is the physical model of a retro OS: `2px outset` for buttons and frames, `2px inset` for content wells, and a crisp `2px 2px 0` shadow behind windows. A surface looks raised or sunken because its border says so.
-
-### Shadow Vocabulary
-- **Pixel Window Shadow** (`2px 2px 0 oklch(0.08 0.004 250)`): top-level windows only.
-- **Inset Pane** (`border: 2px inset var(--window-chrome)`): documents, consoles, diagrams, stats, and visual wells.
-- **Outset Control** (`border: 2px outset var(--button-face)`): buttons, tabs, and fake OS controls.
-
-### Named Rules
-
-**The Chrome Is Structure Rule.** If an element needs hierarchy, give it a real OS affordance: a title bar, an inset pane, a status light, or a taskbar entry. Do not fake hierarchy with decorative cards.
-
-## 5. Components
-
-### Windows
-- **Shape:** square corners (`0` radius).
-- **Frame:** `2px outset` gray chrome with a crisp 2px pixel shadow.
-- **Title bar:** indigo gradient, Pixelify Sans, icon plus filename.
-- **Content:** off-white document body inset into the frame.
-
-### Buttons
-- **Shape:** square corners (`0` radius), minimum 36px high.
-- **Primary:** selected state uses the indigo title bar color with light text.
-- **Hover / Focus:** hover slightly lightens chrome; focus uses a gold outline.
-- **Active:** border switches to inset.
-
-### Navigation
-- **Style:** file-tree buttons in a left OS pane on desktop, stacked above content on mobile.
-- **Labels:** concrete file/app names such as `CLI.exe`, `layers.sys`, `README.md`.
-
-### Diagrams and Visual Panes
-- **Style:** diagrams live inside inset document wells, never as a full-bleed hero background.
-- **Caption:** one short IBM Plex Sans sentence under the visual.
-
-### Console
-- **Style:** dark terminal inset with green mono text.
-- **Purpose:** runnable commands and output-like examples only.
+- **Command Palette (`Ctrl+K` / `Cmd+K`)**: keyboard-navigable instant search across all 1,323 variables, 768 equations, 38 presets, 38 glossary terms, and 8 story chapters.
+- **Provenance Badges**: explicit labels distinguishing `you entered`, `hardware spec`, `assumption`, `simulated`, and `circuit_reference`.
+- **Explainers and Figures**: every technical term supports hover, focus, and tap; every figure includes `aria-label`, hidden caption summary, and a static final frame under `prefers-reduced-motion: reduce`.
+- **Focus Ring**: `2px solid var(--status-assume)` with `2px` offset on `:focus-visible`.
 
 ## 6. Do's and Don'ts
 
-### Do:
-- **Do** preserve the CuperOS desktop metaphor from the portfolio.
-- **Do** use Pixelify Sans for OS chrome only, IBM Plex Sans for readable explanation, and IBM Plex Mono for numbers and IDs.
-- **Do** show the stack before explaining the stack.
-- **Do** expose root inputs as visible modeling debt.
-- **Do** make interactive controls look like OS controls, not SaaS pills.
-- **Do** keep diagrams inspectable inside panes with real alt text.
+### Do
+- Keep the CSS cascade explicit with `@layer` in `site/src/styles/index.css`.
+- Keep landing prose uncluttered and readable before exposing instrument controls.
+- Use tabular monospace numbers and explicit provenance badges on computed outputs.
+- Respect `prefers-reduced-motion` and keep desktop and mobile layouts free of horizontal overflow.
 
-### Don't:
-- **Don't** make the GitHub.io page look like a standalone SaaS landing page.
-- **Don't** use full-bleed datacenter hero imagery as the primary identity.
-- **Don't** use feature-card grids, hero metrics, glassmorphism, gradient text, or purple-blue AI gradients.
-- **Don't** use rounded cards inside rounded cards.
-- **Don't** use em dashes in page copy.
-- **Don't** introduce a new design system when the portfolio already has one.
+### Don't
+- Do not add Tailwind or CSS `important` overrides.
+- Do not use AI-slop visual clichés: purple-on-dark palettes, glowing colored borders, gradient keyword text, grid-line backgrounds, glassmorphism, headline biscuit pills, icon-stuffed bento grids, or over-nested rounded cards.
+- Do not use em dashes, en dashes, exclamation points, or internal study codes in public copy.
+- Do not use `Pixelify Sans` outside the `CuperOS` heritage badge.

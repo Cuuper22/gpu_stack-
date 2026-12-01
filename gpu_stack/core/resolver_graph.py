@@ -1,18 +1,10 @@
 """
-Graph work for the scenario resolver: what to compute, and in what order.
-
-`_resolution_cone` decides *what*: the set of variables actually needed to
-reach the target, treating assigned variables as boundaries and refusing to
-expand subtrees that could only produce giant symbolic expressions.
-`topo_order_restricted` decides *in what order*: a topological sort over
-just that set, following each variable's selected equation.
+Graph work for the scenario resolver: resolution cone & restricted topo sort (lazy SymPy).
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional, Set
-
-import sympy as sp
+from typing import Dict, List, Mapping, Optional, Set, Tuple
 
 from .equation import Equation, RelationRole
 from .registry import Registry
@@ -26,35 +18,19 @@ def _resolution_cone(
     assigned_names: Set[str],
     variants: Mapping[str, str],
 ) -> Set[Variable]:
-    """
-    Dependency cone needed for this resolver call.
-
-    The graph-level dependency traversal intentionally ignores scenario
-    assignments because it is an inspection primitive. Resolution needs the
-    opposite behavior: if a variable is assigned, it is a boundary condition,
-    and its internal definition should not be recursively expanded. Without
-    this pruning, a tiny target like `cluster.rack.peak_flops` still walks the
-    full GPU/physical ancestry even when `gpu.peak_flops` is pinned.
-    """
     out: Set[Variable] = set()
     visiting: Set[str] = set()
-    potential_cache: Dict[str, tuple[bool, bool]] = {}
+    potential_cache: Dict[str, Tuple[bool, bool]] = {}
 
     def is_unselected_variant_family(var: Variable) -> bool:
         return (
             var.name not in variants
+            and getattr(var, "default_variant", None) is None
             and any(e.role == RelationRole.VARIANT for e in var.defining_equations)
             and not any(e.role == RelationRole.IDENTITY for e in var.defining_equations)
         )
 
-    def resolution_potential(var: Variable) -> tuple[bool, bool]:
-        """
-        Return `(has_assigned_descendant, fully_resolvable)`.
-
-        If an unassigned dependency subtree has no scenario values and bottoms
-        out in root inputs, expanding it only creates a huge symbolic expression.
-        Treat that dependency as a boundary symbol for this resolver call.
-        """
+    def resolution_potential(var: Variable) -> Tuple[bool, bool]:
         if var.name in assigned_names:
             return True, True
         if var.name in potential_cache:
@@ -117,11 +93,6 @@ def topo_order_restricted(
     variants: Optional[Mapping[str, str]] = None,
     boundary_names: Optional[Set[str]] = None,
 ) -> List[Variable]:
-    """
-    Topological sort restricted to the input list, respecting
-    selected-equation value dependencies that fall inside the list.
-    External dependencies are treated as satisfied.
-    """
     variants_map = dict(variants or {})
     boundaries = set(boundary_names or set())
     by_name = {v.name: v for v in variables}
@@ -166,6 +137,16 @@ def topo_order_restricted(
 
 def _value_dependencies(eq: Equation) -> List[Variable]:
     """Variables needed to evaluate an equation value, excluding validity regimes."""
+    if eq._ir is not None and eq._var_by_id is not None and eq._ir.get("eval_mode") == "scalar":
+        from .python_eval import _collect_expr_var_ids
+        ids: List[int] = []
+        _collect_expr_var_ids(eq._ir["rhs_expr"], ids)
+        lhs_id = eq._ir.get("lhs_var_id")
+        unique = {i for i in ids if i != lhs_id}
+        return sorted((eq._var_by_id[i] for i in unique), key=lambda v: v.name)
+
+    import sympy as sp
+
     out: List[Variable] = []
     seen: Set[str] = set()
     bound_symbols = eq._bound_symbols()

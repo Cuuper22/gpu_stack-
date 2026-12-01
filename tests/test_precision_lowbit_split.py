@@ -1,36 +1,13 @@
-"""Regression test for the precision low-bit module split.
+"""Verifies low-bit precision variable & equation order is preserved in the compiled precision domain."""
 
-The low-bit precision declarations were split into three submodules —
-formats, training, and transforms — while the umbrella module
-``precision_lowbit`` re-exports them as single tuples. Registration order
-matters: variables and equations enter the registry in declaration order,
-so a reshuffle would silently change the public ordering downstream code
-sees.
-
-This test pins both facts: the umbrella tuples are exactly the three
-submodule tuples concatenated in formats-training-transforms order, and the
-resulting name sequences match the published order element by element.
-"""
+from gpu_stack import Registry
 
 
 def test_precision_lowbit_layers_preserve_public_order():
-    from gpu_stack.scopes import precision_lowbit as lowbit
-    from gpu_stack.scopes import precision_lowbit_formats as formats
-    from gpu_stack.scopes import precision_lowbit_training as training
-    from gpu_stack.scopes import precision_lowbit_transforms as transforms
+    prec_vars = [v.name for v in Registry.systems["precision"].variables]
+    prec_eqs = [e.name for e in Registry.systems["precision"].equations]
 
-    assert lowbit.PRECISION_LOWBIT_VARIABLES == (
-        formats.PRECISION_LOWBIT_FORMAT_VARIABLES
-        + training.PRECISION_LOWBIT_TRAINING_VARIABLES
-        + transforms.PRECISION_LOWBIT_TRANSFORM_VARIABLES
-    )
-    assert lowbit.PRECISION_LOWBIT_EQUATIONS == (
-        formats.PRECISION_LOWBIT_FORMAT_EQUATIONS
-        + training.PRECISION_LOWBIT_TRAINING_EQUATIONS
-        + transforms.PRECISION_LOWBIT_TRANSFORM_EQUATIONS
-    )
-
-    assert [v.name for v in lowbit.PRECISION_LOWBIT_VARIABLES] == [
+    expected_vars = [
         "precision.fp32.bytes",
         "precision.bf16.bytes",
         "precision.fp16.bytes",
@@ -63,7 +40,7 @@ def test_precision_lowbit_layers_preserve_public_order():
         "precision.rht.outlier_in",
         "precision.rht.outlier_out",
     ]
-    assert [e.name for e in lowbit.PRECISION_LOWBIT_EQUATIONS] == [
+    expected_eqs = [
         "precision.eq.bytes_fp32",
         "precision.eq.bytes_bf16",
         "precision.eq.bytes_fp16",
@@ -84,3 +61,9 @@ def test_precision_lowbit_layers_preserve_public_order():
         "precision.eq.rht_norm_preservation",
         "precision.eq.rht_outlier_spread",
     ]
+
+    # Exact subsequence order preserved inside specs/domains/precision.toml -> graph_ir.json
+    var_positions = [prec_vars.index(name) for name in expected_vars]
+    eq_positions = [prec_eqs.index(name) for name in expected_eqs]
+    assert var_positions == sorted(var_positions)
+    assert eq_positions == sorted(eq_positions)

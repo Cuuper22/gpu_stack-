@@ -1,0 +1,3710 @@
+# Domain specification: physical (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "physical"
+scope = "physical"
+tier = "core"
+description = "Lithography resolution (Rayleigh, k1), process geometry, local self-heating, transport, transistor behavior, interconnect delay, CMOS logic, and noise."
+
+[[variables]]
+name = "physical.lithography.wavelength"
+symbol = "lambda_litho"
+units = "m"
+description = "Exposure wavelength of the lithography tool (13.5 nm for EUV, 193 nm for ArF immersion)."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.numerical_aperture"
+symbol = "NA_litho"
+units = "dimensionless"
+description = "Numerical aperture of the lithography lens: how wide a cone of light it collects."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.medium_refractive_index"
+symbol = "n_litho_med"
+units = "dimensionless"
+description = "Refractive index of the medium between the last lens and the wafer (1 in vacuum or air, about 1.44 for water at 193 nm)."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.gate_k1"
+symbol = "k1_gate_litho"
+units = "dimensionless"
+description = "Effective k1 factor for gate critical-dimension patterning."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.contact_k1"
+symbol = "k1_contact_litho"
+units = "dimensionless"
+description = "Effective k1 factor for source/drain contact critical-dimension patterning."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.metal_width_k1"
+symbol = "k1_metal_w_litho"
+units = "dimensionless"
+description = "Effective k1 factor for minimum metal width patterning."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.metal_spacing_k1"
+symbol = "k1_metal_s_litho"
+units = "dimensionless"
+description = "Effective k1 factor for minimum metal spacing patterning."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.gate_k1_aerial_image_contrast_factor"
+symbol = "chi_img_gate_litho"
+units = "dimensionless"
+description = "Dimensionless aerial-image contrast factor reducing the gate k1 process factor."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.gate_k1_resist_process_factor"
+symbol = "chi_resist_gate_litho"
+units = "dimensionless"
+description = "Dimensionless resist and process-latitude factor increasing the gate k1 requirement."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.gate_k1_mask_error_factor"
+symbol = "chi_mask_gate_litho"
+units = "dimensionless"
+description = "Dimensionless mask-error and pattern-transfer amplification factor for gate k1."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.gate_k1_resolution_enhancement_factor"
+symbol = "eta_RET_gate_litho"
+units = "dimensionless"
+description = "Dimensionless resolution-enhancement factor reducing the effective gate k1."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.gate_resolution"
+symbol = "CD_gate_litho"
+units = "m"
+description = "Lithographic gate critical-dimension scale before process bias."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.contact_resolution"
+symbol = "CD_contact_litho"
+units = "m"
+description = "Lithographic contact critical-dimension scale before process bias."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.metal_width_resolution"
+symbol = "CD_metal_w_litho"
+units = "m"
+description = "Lithographic minimum-metal-width scale before process bias."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.lithography.metal_spacing_resolution"
+symbol = "CD_metal_s_litho"
+units = "m"
+description = "Lithographic minimum-metal-spacing scale before process bias."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.channel_length"
+symbol = "L_g"
+units = "m"
+description = "Physical channel or conduction-path length."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.gate_length_lithography_bias"
+symbol = "Delta_L_gate_litho"
+units = "m"
+description = "Signed lithography, OPC, and etch bias applied to the gate critical dimension."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.drawn_gate_length"
+symbol = "L_gate_drawn_proc"
+units = "m"
+description = "Drawn gate length component of the contacted gate pitch abstraction."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.source_drain_contact_bias"
+symbol = "Delta_W_sd_contact_proc"
+units = "m"
+description = "Signed lithography and etch bias applied to the source/drain contact critical dimension."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.source_drain_contact_width"
+symbol = "W_sd_contact_proc"
+units = "m"
+description = "Source/drain contact width component of the contacted gate pitch abstraction."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.gate_contact_overlay_budget"
+symbol = "O_gate_contact_proc"
+units = "m"
+description = "Single-sided overlay and registration allowance between the gate and source/drain contact."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.gate_contact_enclosure_margin"
+symbol = "M_gate_contact_proc"
+units = "m"
+description = "Single-sided design-rule enclosure or process margin between gate edge and contact."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.gate_contact_spacing"
+symbol = "S_gate_contact_proc"
+units = "m"
+description = "Single-sided spacing or enclosure between gate edge and source/drain contact."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.contacted_gate_pitch"
+symbol = "CPP_proc"
+units = "m"
+description = "Contacted gate pitch or comparable front-end pitch for the process abstraction."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.minimum_metal_width_bias"
+symbol = "Delta_W_metal_min_proc"
+units = "m"
+description = "Signed lithography and etch bias applied to the minimum metal width."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.minimum_metal_width"
+symbol = "W_metal_min_proc"
+units = "m"
+description = "Minimum routed metal width used by the process abstraction."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.minimum_metal_spacing_bias"
+symbol = "Delta_S_metal_min_proc"
+units = "m"
+description = "Signed lithography and etch bias applied to the minimum metal spacing."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.minimum_metal_spacing"
+symbol = "S_metal_min_proc"
+units = "m"
+description = "Minimum routed metal spacing used by the process abstraction."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.minimum_metal_pitch"
+symbol = "MMP_proc"
+units = "m"
+description = "Minimum routed metal pitch used as the back-end process geometry anchor."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.node_geometry_factor"
+symbol = "k_node_geom_proc"
+units = "dimensionless"
+description = "Dimensionless mapping from front-end/back-end pitch geometry to nominal node length."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.node_length"
+symbol = "L_node_proc"
+units = "m"
+description = "Nominal process-node length scale used as a symbolic geometry anchor."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.gate_length_scale"
+symbol = "k_gate_len_proc"
+units = "dimensionless"
+description = "Scale factor from nominal process-node length to drawn or effective gate length."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.process.gate_length_bias"
+symbol = "Delta_L_gate_proc"
+units = "m"
+description = "Signed process and layout bias added to the scaled nominal gate length."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[variables]]
+name = "physical.temperature.ambient"
+symbol = "T_phys_amb"
+units = "K"
+description = "Local thermal boundary temperature seen by the semiconductor region."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.heat_source.power"
+symbol = "P_heat_src_phys"
+units = "W"
+description = "Local power dissipated by the semiconductor heat source represented by this thermal control area."
+kind = "ROOT_INPUT"
+sp_units = "watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.heat_source.cell_count"
+symbol = "N_heat_cell_phys"
+units = "cells"
+description = "Number of process-pitch unit cells contributing to the local heat-source area."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+integer = true
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.heat_source.cell_area_scale"
+symbol = "k_heat_cell_area_phys"
+units = "dimensionless"
+description = "Area multiplier from one contacted-gate-pitch by minimum-metal-pitch cell to the represented heat-source footprint."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.heat_source.area"
+symbol = "A_heat_src_phys"
+units = "m^2"
+description = "Local heat-source area receiving the modeled power density."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.thermal.boundary_thickness"
+symbol = "t_th_phys"
+units = "m"
+description = "Effective thermal path thickness between the local heat source and its boundary temperature."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.thermal.conductivity"
+symbol = "k_th_phys"
+units = "W/(m*K)"
+description = "Effective thermal conductivity of the local semiconductor/package material stack."
+kind = "ROOT_INPUT"
+sp_units = "watt/(kelvin*meter)"
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.thermal.spreading_factor"
+symbol = "chi_th_spread_phys"
+units = "dimensionless"
+description = "Multiplier for spreading, constriction, interface, and anisotropy effects not captured by one-dimensional conduction."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.heat_flux"
+symbol = "q_pp_phys"
+units = "W/m^2"
+description = "Local heat flux through the semiconductor thermal boundary."
+kind = "DERIVED"
+sp_units = "watt/meter**2"
+nonnegative = true
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.thermal.resistance_area"
+symbol = "R_thA_phys"
+units = "K*m^2/W"
+description = "Area-normalized thermal resistance from the semiconductor region to its local boundary."
+kind = "DERIVED"
+sp_units = "kelvin*meter**2/watt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.temperature.self_heating_rise"
+symbol = "Delta_T_self_phys"
+units = "K"
+description = "Local semiconductor temperature rise from self-heating."
+kind = "DERIVED"
+sp_units = "kelvin"
+nonnegative = true
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.temperature"
+symbol = "T_K"
+units = "K"
+description = "Local operating temperature in kelvin after boundary temperature and self-heating are applied."
+kind = "DERIVED"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[variables]]
+name = "physical.carrier_density"
+symbol = "n_c"
+units = "1/m^3"
+description = "Free charge carrier density in a conductor or inversion channel."
+kind = "DERIVED"
+sp_units = "meter**(-3)"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.drift_velocity"
+symbol = "v_d"
+units = "m/s"
+description = "Carrier drift velocity under an applied electric field."
+kind = "DERIVED"
+sp_units = "meter/second"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.cross_section"
+symbol = "A_x"
+units = "m^2"
+description = "Cross-sectional area supporting current flow."
+kind = "ROOT_INPUT"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.carrier_mobility"
+symbol = "mu_n"
+units = "m^2/(V*s)"
+description = "Carrier mobility. Process, field, and temperature dependent."
+kind = "ROOT_INPUT"
+sp_units = "meter**2/(second*volt)"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.electric_field"
+symbol = "E_f"
+units = "V/m"
+description = "Electric field strength across the active region."
+kind = "DERIVED"
+sp_units = "volt/meter"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.voltage"
+symbol = "V"
+units = "V"
+description = "Applied voltage across a device or conductor segment."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "physical.voltage_ohmic_drop"
+symbol = "V_ohm"
+units = "V"
+description = "Voltage drop implied by Ohm's law for a resistive segment."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "physical.current"
+symbol = "I"
+units = "A"
+description = "Electrical current."
+kind = "DERIVED"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "physical.resistance"
+symbol = "R_res"
+units = "ohm"
+description = "Electrical resistance of a path segment."
+kind = "DERIVED"
+sp_units = "ohm"
+
+[[variables.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "physical.resistivity"
+symbol = "rho_res"
+units = "ohm*m"
+description = "Material resistivity."
+kind = "DERIVED"
+sp_units = "meter*ohm"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.resistivity.reference"
+symbol = "rho_ref"
+units = "ohm*m"
+description = "Reference resistivity for the conductor material at the reference temperature and large-line limit."
+kind = "ROOT_INPUT"
+sp_units = "meter*ohm"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.resistivity.temp_coeff"
+symbol = "alpha_rho"
+units = "1/K"
+description = "First-order temperature coefficient for resistivity."
+kind = "ROOT_INPUT"
+sp_units = "1/kelvin"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.resistivity.reference_temperature"
+symbol = "T_rho_ref"
+units = "K"
+description = "Reference temperature for the tabulated conductor resistivity."
+kind = "ROOT_INPUT"
+sp_units = "kelvin"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.resistivity.size_factor"
+symbol = "chi_rho_size"
+units = "dimensionless"
+description = "Multiplicative resistivity inflation from line-size, grain-boundary, and surface-scattering effects."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.wire_length"
+symbol = "L_w"
+units = "m"
+description = "Length of a conductor or interconnect segment."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "physical.wire_cross_section"
+symbol = "A_w"
+units = "m^2"
+description = "Effective cross-sectional area of a wire."
+kind = "DERIVED"
+sp_units = "meter**2"
+
+[[variables.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "physical.time"
+symbol = "t"
+units = "s"
+description = "Independent time coordinate for lumped differential transport equations."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[variables]]
+name = "physical.diffusion_coefficient"
+symbol = "D_diff"
+units = "m^2/s"
+description = "Carrier diffusion coefficient. Linked to mobility by the Einstein relation."
+kind = "DERIVED"
+sp_units = "meter**2/second"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.velocity_saturation"
+symbol = "v_sat"
+units = "m/s"
+description = "Velocity-saturation limit reached at high electric field."
+kind = "ROOT_INPUT"
+sp_units = "meter/second"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.critical_field"
+symbol = "E_crit"
+units = "V/m"
+description = "Field scale where low-field mobility starts to break down."
+kind = "DERIVED"
+sp_units = "volt/meter"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.effective_mass_ratio"
+symbol = "m_eff_rel"
+units = "dimensionless"
+description = "Carrier effective mass as a multiple of the free-electron mass."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.effective_mass"
+symbol = "m_eff"
+units = "kg"
+description = "Carrier effective mass used in transport approximations."
+kind = "DERIVED"
+sp_units = "kilogram"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.thermal_velocity"
+symbol = "v_th_car"
+units = "m/s"
+description = "Thermal carrier velocity from equipartition-scale reasoning."
+kind = "DERIVED"
+sp_units = "meter/second"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.generation_rate"
+symbol = "G_gen"
+units = "1/(m^3*s)"
+description = "Carrier generation rate density."
+kind = "ROOT_INPUT"
+sp_units = "1/(meter**3*second)"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.recombination_rate"
+symbol = "R_rec"
+units = "1/(m^3*s)"
+description = "Carrier recombination rate density."
+kind = "ROOT_INPUT"
+sp_units = "1/(meter**3*second)"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.net_carrier_rate"
+symbol = "dn_dt"
+units = "1/(m^3*s)"
+description = "Net carrier-density rate of change from generation minus recombination."
+kind = "DERIVED"
+sp_units = "1/(meter**3*second)"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[variables]]
+name = "physical.link.length"
+symbol = "d_link"
+units = "m"
+description = "Physical length of a signal path."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Griffiths, Introduction to Electrodynamics, wave propagation in linear media and signal speed v = c/n."
+kind = "textbook"
+
+[[variables]]
+name = "physical.link.effective_refractive_index"
+symbol = "n_eff_link"
+units = "dimensionless"
+description = "Effective refractive index of the propagation medium."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Griffiths, Introduction to Electrodynamics, wave propagation in linear media and signal speed v = c/n."
+kind = "textbook"
+
+[[variables]]
+name = "physical.link.signal_speed"
+symbol = "v_sig"
+units = "m/s"
+description = "Propagation speed of a signal in its medium."
+kind = "DERIVED"
+sp_units = "meter/second"
+
+[[variables.references]]
+citation = "Griffiths, Introduction to Electrodynamics, wave propagation in linear media and signal speed v = c/n."
+kind = "textbook"
+
+[[variables]]
+name = "physical.link.time_of_flight"
+symbol = "t_tof"
+units = "s"
+description = "Minimum time of flight for a signal over a physical path."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Griffiths, Introduction to Electrodynamics, wave propagation in linear media and signal speed v = c/n."
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.v_gs"
+symbol = "V_GS"
+units = "V"
+description = "Gate-to-source voltage."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.v_ds"
+symbol = "V_DS"
+units = "V"
+description = "Drain-to-source voltage."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.v_th"
+symbol = "V_T0"
+units = "V"
+description = "Long-channel, zero-body-bias threshold voltage baseline."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.v_sb"
+symbol = "V_SB"
+units = "V"
+description = "Source-to-body bias. Drives body effect."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.phi_f"
+symbol = "phi_F"
+units = "V"
+description = "Fermi potential magnitude used in body-effect threshold shifts."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.body_effect_coeff"
+symbol = "gamma_body"
+units = "V^(1/2)"
+description = "Body-effect coefficient for threshold modulation."
+kind = "ROOT_INPUT"
+sp_units = "sqrt(volt)"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.dibl_coeff"
+symbol = "eta_DIBL"
+units = "dimensionless"
+description = "Drain-induced barrier-lowering coefficient."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.v_th_eff"
+symbol = "V_T_eff"
+units = "V"
+description = "Effective threshold including body effect and DIBL."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.width"
+symbol = "W_g"
+units = "m"
+description = "Channel width."
+kind = "DERIVED"
+sp_units = "meter"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.channel_parallel_count"
+symbol = "N_chan_parallel"
+units = "channels"
+description = "Number of parallel effective channels contributing drive width."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+integer = true
+
+[[variables.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[variables]]
+name = "physical.mosfet.channel_unit_width"
+symbol = "W_chan_unit"
+units = "m"
+description = "Effective width contributed by one fin, nanosheet, or unit channel."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+positive = true
+
+[[variables.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[variables]]
+name = "physical.mosfet.channel_width_bias"
+symbol = "Delta_W_chan"
+units = "m"
+description = "Signed process/layout width bias applied to the replicated channel width."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[variables]]
+name = "physical.mosfet.oxide_thickness"
+symbol = "t_ox"
+units = "m"
+description = "Physical gate-oxide thickness."
+kind = "DERIVED"
+sp_units = "meter"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.eot"
+symbol = "t_EOT"
+units = "m"
+description = "Equivalent oxide thickness, expressed as an SiO2-equivalent electrostatic thickness."
+kind = "ROOT_INPUT"
+sp_units = "meter"
+positive = true
+
+[[variables.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[variables]]
+name = "physical.mosfet.sio2_relative_permittivity"
+symbol = "epsilon_SiO2_rel"
+units = "dimensionless"
+description = "Relative permittivity used for the SiO2-equivalent EOT reference material."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[variables]]
+name = "physical.mosfet.oxide_relative_permittivity"
+symbol = "epsilon_ox_rel"
+units = "dimensionless"
+description = "Relative permittivity of the gate dielectric."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.oxide_permittivity"
+symbol = "epsilon_ox"
+units = "F/m"
+description = "Absolute permittivity of the gate dielectric."
+kind = "DERIVED"
+sp_units = "farad/meter"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.c_ox"
+symbol = "C_ox"
+units = "F/m^2"
+description = "Gate-oxide capacitance per unit area."
+kind = "DERIVED"
+sp_units = "farad/meter**2"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.oxide_field"
+symbol = "E_ox"
+units = "V/m"
+description = "Approximate oxide electric field."
+kind = "DERIVED"
+sp_units = "volt/meter"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.thermal_voltage"
+symbol = "V_therm"
+units = "V"
+description = "Thermal voltage k_B T / q."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.subthreshold_swing_floor"
+symbol = "S_min"
+units = "V"
+description = "Thermodynamic lower bound on subthreshold swing, conventionally reported per decade."
+kind = "DERIVED"
+sp_units = "volt"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.subthreshold_swing"
+symbol = "S_sub"
+units = "V"
+description = "Actual subthreshold swing, conventionally V per decade of drain current."
+kind = "DERIVED"
+sp_units = "volt"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.channel_length_modulation"
+symbol = "lambda_CLM"
+units = "1/V"
+description = "Channel-length-modulation coefficient."
+kind = "ROOT_INPUT"
+sp_units = "1/volt"
+nonnegative = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.i_ds_triode"
+symbol = "I_DS_tri"
+units = "A"
+description = "Drain current in the triode or linear region."
+kind = "DERIVED"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.i_ds_sat"
+symbol = "I_DS_sat"
+units = "A"
+description = "Drain current in strong inversion and saturation."
+kind = "DERIVED"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.i_ds_sub"
+symbol = "I_DS_sub"
+units = "A"
+description = "Drain current in the subthreshold regime."
+kind = "DERIVED"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.i_ds"
+symbol = "I_DS"
+units = "A"
+description = "Piecewise drain current across subthreshold, triode, and saturation regimes."
+kind = "DERIVED"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.i0"
+symbol = "I0"
+units = "A"
+description = "Subthreshold pre-exponential current scale."
+kind = "ROOT_INPUT"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.ideality"
+symbol = "n_id"
+units = "dimensionless"
+description = "Subthreshold ideality factor. One is fantasy. Real devices are worse."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.gate_tunnel_prefactor"
+symbol = "J_g0"
+units = "A/m^2"
+description = "Prefactor for oxide-tunneling current density."
+kind = "ROOT_INPUT"
+sp_units = "ampere/meter**2"
+nonnegative = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.gate_tunnel_decay"
+symbol = "beta_g"
+units = "1/m"
+description = "Thickness-decay coefficient for gate tunneling."
+kind = "ROOT_INPUT"
+sp_units = "1/meter"
+nonnegative = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.gate_tunnel_current_density"
+symbol = "J_gate"
+units = "A/m^2"
+description = "Gate-tunneling leakage current density through the dielectric."
+kind = "DERIVED"
+sp_units = "ampere/meter**2"
+nonnegative = true
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.i_gate_leak"
+symbol = "I_gate"
+units = "A"
+description = "Total gate-leakage current."
+kind = "DERIVED"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.mosfet.i_leak_total"
+symbol = "I_leak_tot"
+units = "A"
+description = "Combined static leakage current from subthreshold and gate tunneling."
+kind = "DERIVED"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.interconnect.route_span"
+symbol = "L_route_span"
+units = "m"
+description = "Manhattan placement span between communicating logic points before routing detours."
+kind = "DERIVED"
+sp_units = "meter"
+nonnegative = true
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.route_detour_factor"
+symbol = "k_route_detour"
+units = "dimensionless"
+description = "Routing detour factor above the direct Manhattan span."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.route_hop_count"
+symbol = "N_route_hop"
+units = "hops"
+description = "Number of local routing-pitch hops across the modeled placement span."
+kind = "ROOT_INPUT"
+sp_units = "1"
+nonnegative = true
+integer = true
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.pitch_scale"
+symbol = "k_metal_pitch"
+units = "dimensionless"
+description = "Scale factor from nominal process-node length to the modeled metal pitch."
+kind = "DERIVED"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.layer_pitch_factor"
+symbol = "k_metal_layer_pitch"
+units = "dimensionless"
+description = "Multiplier from minimum metal pitch to the modeled routing layer pitch."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.pitch"
+symbol = "p_wire"
+units = "m"
+description = "Interconnect pitch at the metal layer of interest."
+kind = "DERIVED"
+sp_units = "meter"
+positive = true
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.fill_factor"
+symbol = "phi_fill"
+units = "dimensionless"
+description = "Fraction of pitch occupied by conductor width."
+kind = "ROOT_INPUT"
+sp_units = "1"
+positive = true
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.aspect_ratio"
+symbol = "AR_wire"
+units = "dimensionless"
+description = "Metal thickness divided by metal width."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.width"
+symbol = "w_wire"
+units = "m"
+description = "Physical wire width."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.thickness"
+symbol = "t_wire"
+units = "m"
+description = "Physical wire thickness."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.spacing"
+symbol = "s_wire"
+units = "m"
+description = "Edge-to-edge spacing between adjacent wires at the modeled metal layer."
+kind = "DERIVED"
+sp_units = "meter"
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.dielectric_permittivity"
+symbol = "epsilon_ild"
+units = "F/m"
+description = "Effective inter-layer dielectric permittivity around the modeled wire."
+kind = "DERIVED"
+sp_units = "farad/meter"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.relative_permittivity"
+symbol = "epsilon_ild_rel"
+units = "dimensionless"
+description = "Relative permittivity of the effective inter-layer dielectric around the modeled wire."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.fringe_cap_factor"
+symbol = "k_fringe_cap"
+units = "dimensionless"
+description = "Fringe and sidewall capacitance factor above the parallel-plate width-over-spacing term."
+kind = "ROOT_INPUT"
+sp_units = "1"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.r_per_length"
+symbol = "R_prime_w"
+units = "ohm/m"
+description = "Distributed resistance per unit length."
+kind = "DERIVED"
+sp_units = "ohm/meter"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.c_per_length"
+symbol = "C_prime_w"
+units = "F/m"
+description = "Distributed capacitance per unit length."
+kind = "DERIVED"
+sp_units = "farad/meter"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.c_total"
+symbol = "C_wire"
+units = "F"
+description = "Total interconnect capacitance of a line segment."
+kind = "DERIVED"
+sp_units = "farad"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.rc_delay"
+symbol = "tau_wire"
+units = "s"
+description = "Distributed RC delay of a uniform line segment."
+kind = "DERIVED"
+sp_units = "second"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.n_vias"
+symbol = "N_via"
+units = "dimensionless"
+description = "Number of vias in the vertical path."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[variables]]
+name = "physical.interconnect.via_resistance"
+symbol = "R_via"
+units = "ohm"
+description = "Resistance of one via."
+kind = "ROOT_INPUT"
+sp_units = "ohm"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.via_resistance_total"
+symbol = "R_via_tot"
+units = "ohm"
+description = "Aggregate via resistance along the path."
+kind = "DERIVED"
+sp_units = "ohm"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.path_resistance"
+symbol = "R_path"
+units = "ohm"
+description = "End-to-end path resistance including wire and vias."
+kind = "DERIVED"
+sp_units = "ohm"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.signal_frequency"
+symbol = "f_sig"
+units = "Hz"
+description = "Signal spectral content or representative switching frequency."
+kind = "ROOT_INPUT"
+sp_units = "hertz"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.angular_frequency"
+symbol = "omega_sig"
+units = "rad/s"
+description = "Angular frequency corresponding to the signal content."
+kind = "DERIVED"
+sp_units = "1/second"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.permeability"
+symbol = "mu_wire"
+units = "H/m"
+description = "Magnetic permeability of the conductor environment."
+kind = "ROOT_INPUT"
+sp_units = "henry/meter"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.skin_depth"
+symbol = "delta_skin"
+units = "m"
+description = "Skin depth for current crowding at high frequency."
+kind = "DERIVED"
+sp_units = "meter"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.ac_resistance"
+symbol = "R_wire_ac"
+units = "ohm"
+description = "Approximate AC wire resistance including skin-effect inflation."
+kind = "DERIVED"
+sp_units = "ohm"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.c_couple"
+symbol = "C_cpl"
+units = "F"
+description = "Mutual coupling capacitance from an aggressor line."
+kind = "ROOT_INPUT"
+sp_units = "farad"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.c_victim_load"
+symbol = "C_victim"
+units = "F"
+description = "Victim-line capacitance excluding the explicit coupling term."
+kind = "ROOT_INPUT"
+sp_units = "farad"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.v_aggressor"
+symbol = "V_agg"
+units = "V"
+description = "Aggressor transition amplitude driving a coupled neighbor."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.interconnect.v_crosstalk"
+symbol = "V_xtalk"
+units = "V"
+description = "Approximate crosstalk-induced victim voltage excursion."
+kind = "DERIVED"
+sp_units = "volt"
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[variables]]
+name = "physical.gate.c_input"
+symbol = "C_in_gate"
+units = "F"
+description = "Input capacitance of a minimum abstraction gate, dominated by gate capacitance."
+kind = "DERIVED"
+sp_units = "farad"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.fanout"
+symbol = "FO"
+units = "dimensionless"
+description = "Electrical fanout, number of similar gate inputs driven by this node."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.c_wire_load"
+symbol = "C_wire_load"
+units = "F"
+description = "Interconnect capacitance presented to the gate output node."
+kind = "DERIVED"
+sp_units = "farad"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.c_load"
+symbol = "C_L"
+units = "F"
+description = "Total switched load capacitance at the gate output."
+kind = "DERIVED"
+sp_units = "farad"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.r_on"
+symbol = "R_on"
+units = "ohm"
+description = "Effective on-resistance of the switching network."
+kind = "ROOT_INPUT"
+sp_units = "ohm"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.rc_delay"
+symbol = "tau_RC"
+units = "s"
+description = "First-order RC time constant for the gate output node."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.prop_delay"
+symbol = "t_p"
+units = "s"
+description = "Propagation delay to the 50 percent level."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.elmore_delay"
+symbol = "t_elmore"
+units = "s"
+description = "Elmore-delay estimate including distributed interconnect."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.supply_voltage"
+symbol = "V_DD"
+units = "V"
+description = "Supply voltage for the logic domain."
+kind = "ROOT_INPUT"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.power.dynamic"
+symbol = "P_dyn"
+units = "W"
+description = "Dynamic switching power of a gate output."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.power.static"
+symbol = "P_stat"
+units = "W"
+description = "Static leakage power of a gate."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.power.short_circuit"
+symbol = "P_sc"
+units = "W"
+description = "Short-circuit power while pull-up and pull-down briefly conduct together."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.power.total_gate"
+symbol = "P_gate"
+units = "W"
+description = "Total per-gate power: dynamic plus leakage plus short-circuit."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.power.landauer_min"
+symbol = "P_landauer"
+units = "W"
+description = "Thermodynamic lower bound on dissipated power for irreversible bit erasure."
+kind = "DERIVED"
+sp_units = "watt"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.activity"
+symbol = "alpha_sw"
+units = "dimensionless"
+description = "Average fraction of cycles in which the node switches."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.clock_frequency"
+symbol = "f_clk"
+units = "Hz"
+description = "Clock frequency."
+kind = "DERIVED"
+sp_units = "hertz"
+
+[[variables.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[variables]]
+name = "physical.clock.max_timing_frequency"
+symbol = "f_clk_timing_max"
+units = "Hz"
+description = "Maximum synchronous clock frequency implied by the modeled critical-path delay."
+kind = "DERIVED"
+sp_units = "hertz"
+
+[[variables.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[variables]]
+name = "physical.clock.derate"
+symbol = "eta_clk_derate"
+units = "dimensionless"
+description = "Operating-clock derate relative to the timing-limited maximum, covering guardband, skew, jitter, and design margin."
+kind = "ROOT_INPUT"
+sp_units = "1"
+value_range = [
+    0.0,
+    1.0,
+]
+
+[[variables.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[variables]]
+name = "physical.clock_period"
+symbol = "T_clk"
+units = "s"
+description = "Clock period."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[variables]]
+name = "physical.gate.i_short_circuit_peak"
+symbol = "I_sc_pk"
+units = "A"
+description = "Peak short-circuit current during an input transition."
+kind = "ROOT_INPUT"
+sp_units = "ampere"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.short_circuit_window"
+symbol = "t_sc"
+units = "s"
+description = "Time window during which both transistor networks conduct simultaneously."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.landauer_energy"
+symbol = "E_landauer"
+units = "J"
+description = "Landauer minimum energy k_B T ln 2 per erased bit."
+kind = "DERIVED"
+sp_units = "joule"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.gate.bits_erased_per_cycle"
+symbol = "N_erase"
+units = "dimensionless"
+description = "Logical bit erasures attributed to the gate per cycle in the abstraction."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[variables]]
+name = "physical.noise.bandwidth"
+symbol = "Delta_f"
+units = "Hz"
+description = "Measurement or receive bandwidth over which noise is integrated."
+kind = "ROOT_INPUT"
+sp_units = "hertz"
+
+[[variables.references]]
+citation = "Johnson, Thermal Agitation of Electricity in Conductors, Physical Review 32, 1928; Nyquist, Thermal Agitation of Electric Charge in Conductors, Physical Review 32, 1928."
+kind = "paper"
+year = 1928
+
+[[variables]]
+name = "physical.noise.v_thermal_mean_sq"
+symbol = "v_n2"
+units = "V^2"
+description = "Thermal-noise mean-square voltage."
+kind = "DERIVED"
+sp_units = "volt**2"
+
+[[variables.references]]
+citation = "Johnson, Thermal Agitation of Electricity in Conductors, Physical Review 32, 1928; Nyquist, Thermal Agitation of Electric Charge in Conductors, Physical Review 32, 1928."
+kind = "paper"
+year = 1928
+
+[[variables]]
+name = "physical.noise.i_shot_mean_sq"
+symbol = "i_n2"
+units = "A^2"
+description = "Shot-noise mean-square current."
+kind = "DERIVED"
+sp_units = "ampere**2"
+
+[[variables.references]]
+citation = "Schottky, Spontaneous Current Fluctuations in Various Electrical Conductors, Annalen der Physik 57, 1918; shot noise model standard in electronic noise theory."
+kind = "paper"
+year = 1918
+
+[[variables]]
+name = "physical.noise.frequency"
+symbol = "f_noise"
+units = "Hz"
+description = "Frequency at which flicker-noise PSD is evaluated."
+kind = "ROOT_INPUT"
+sp_units = "hertz"
+
+[[variables.references]]
+citation = "Tsividis and McAndrew, Operation and Modeling of the MOS Transistor, input-referred 1/f flicker-noise PSD model for MOSFET devices."
+kind = "textbook"
+
+[[variables]]
+name = "physical.noise.flicker_coeff"
+symbol = "K_f"
+units = "V^2*F"
+description = "Empirical flicker-noise coefficient, V^2*F at the usual 1/f exponent (gamma = 1). For gamma != 1 its unit is V^2*F*Hz^(gamma-1), referenced to 1 Hz. Kept as a Variable because process reality does not care about tidy notation."
+kind = "ROOT_INPUT"
+sp_units = "farad*volt**2"
+
+[[variables.references]]
+citation = "Tsividis and McAndrew, Operation and Modeling of the MOS Transistor, input-referred 1/f flicker-noise PSD model for MOSFET devices."
+kind = "textbook"
+
+[[variables]]
+name = "physical.noise.flicker_exponent"
+symbol = "gamma_f"
+units = "dimensionless"
+description = "Exponent in the 1/f^gamma flicker-noise spectrum."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tsividis and McAndrew, Operation and Modeling of the MOS Transistor, input-referred 1/f flicker-noise PSD model for MOSFET devices."
+kind = "textbook"
+
+[[variables]]
+name = "physical.noise.flicker_psd"
+symbol = "S_v_1f"
+units = "V^2/Hz"
+description = "Input-referred flicker-noise power spectral density."
+kind = "DERIVED"
+sp_units = "volt**2/hertz"
+
+[[variables.references]]
+citation = "Tsividis and McAndrew, Operation and Modeling of the MOS Transistor, input-referred 1/f flicker-noise PSD model for MOSFET devices."
+kind = "textbook"
+
+[[variables]]
+name = "physical.noise.v_total_mean_sq"
+symbol = "v_n_tot2"
+units = "V^2"
+description = "Approximate total mean-square voltage noise in the modeled bandwidth."
+kind = "DERIVED"
+sp_units = "volt**2"
+
+[[variables.references]]
+citation = "Johnson, Thermal Agitation of Electricity in Conductors, Physical Review 32, 1928; Nyquist, Thermal Agitation of Electric Charge in Conductors, Physical Review 32, 1928."
+kind = "paper"
+year = 1928
+
+[[variables]]
+name = "physical.noise.v_sample"
+symbol = "V_noise"
+units = "V"
+description = "A sample drawn from the modeled zero-mean voltage-noise distribution."
+kind = "DERIVED"
+sp_units = "volt"
+
+[[variables.references]]
+citation = "Johnson, Thermal Agitation of Electricity in Conductors, Physical Review 32, 1928; Nyquist, Thermal Agitation of Electric Charge in Conductors, Physical Review 32, 1928."
+kind = "paper"
+year = 1928
+
+[[equations]]
+name = "physical.eq.lithography_gate_k1_from_process_factors"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "k1_gate_litho"
+rhs = "chi_mask_gate_litho*chi_resist_gate_litho/(chi_img_gate_litho*eta_RET_gate_litho)"
+eval_mode = "scalar"
+check_units = true
+description = "Gate k1 from process latitude and mask-error factors divided by imaging contrast and resolution enhancement."
+validity = "(chi_img_gate_litho > 0) & (chi_mask_gate_litho > 0) & (chi_resist_gate_litho > 0) & (eta_RET_gate_litho > 0)"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.contact_k1_from_gate_baseline"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "k1_contact_litho"
+rhs = "k1_gate_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Contact k1 approximated from the shared Rayleigh/process-family gate k1 baseline."
+validity = "k1_gate_litho > 0"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.metal_width_k1_from_gate_baseline"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "k1_metal_w_litho"
+rhs = "k1_gate_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum-metal-width k1 approximated from the shared Rayleigh/process-family gate k1 baseline."
+validity = "k1_gate_litho > 0"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.metal_spacing_k1_from_gate_baseline"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "k1_metal_s_litho"
+rhs = "k1_gate_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum-metal-spacing k1 approximated from the shared Rayleigh/process-family gate k1 baseline."
+validity = "k1_gate_litho > 0"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.lithography_numerical_aperture_within_medium_index"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "NA_litho"
+rhs = "n_litho_med"
+eval_mode = "scalar"
+check_units = true
+description = "Lithography numerical aperture cannot exceed the imaging-medium refractive index."
+op = "<="
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.gate_lithography_resolution"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "CD_gate_litho"
+rhs = "k1_gate_litho*lambda_litho/NA_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Gate critical-dimension resolution from Rayleigh-style k1 wavelength over numerical aperture."
+validity = "(NA_litho > 0) & (k1_gate_litho > 0) & (lambda_litho > 0)"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.contact_lithography_resolution"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "CD_contact_litho"
+rhs = "k1_contact_litho*lambda_litho/NA_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Contact critical-dimension resolution from Rayleigh-style k1 wavelength over numerical aperture."
+validity = "(NA_litho > 0) & (k1_contact_litho > 0) & (lambda_litho > 0)"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.metal_width_lithography_resolution"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "CD_metal_w_litho"
+rhs = "k1_metal_w_litho*lambda_litho/NA_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum-metal-width resolution from Rayleigh-style k1 wavelength over numerical aperture."
+validity = "(NA_litho > 0) & (k1_metal_w_litho > 0) & (lambda_litho > 0)"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.metal_spacing_lithography_resolution"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "CD_metal_s_litho"
+rhs = "k1_metal_s_litho*lambda_litho/NA_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum-metal-spacing resolution from Rayleigh-style k1 wavelength over numerical aperture."
+validity = "(NA_litho > 0) & (k1_metal_s_litho > 0) & (lambda_litho > 0)"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.drawn_gate_length"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "L_gate_drawn_proc"
+rhs = "CD_gate_litho + Delta_L_gate_litho"
+eval_mode = "scalar"
+check_units = true
+description = "Drawn gate length from lithographic gate resolution plus signed process bias."
+validity = "CD_gate_litho > 0"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.source_drain_contact_width"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "W_sd_contact_proc"
+rhs = "CD_contact_litho + Delta_W_sd_contact_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Source/drain contact width from lithographic contact resolution plus signed process bias."
+validity = "CD_contact_litho > 0"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.gate_contact_spacing"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "S_gate_contact_proc"
+rhs = "M_gate_contact_proc + O_gate_contact_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Gate-contact spacing from overlay budget plus single-sided enclosure margin."
+validity = "(M_gate_contact_proc >= 0) & (O_gate_contact_proc >= 0)"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.minimum_metal_width"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "W_metal_min_proc"
+rhs = "CD_metal_w_litho + Delta_W_metal_min_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum metal width from lithographic metal-width resolution plus signed process bias."
+validity = "CD_metal_w_litho > 0"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.minimum_metal_spacing"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "S_metal_min_proc"
+rhs = "CD_metal_s_litho + Delta_S_metal_min_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum metal spacing from lithographic spacing resolution plus signed process bias."
+validity = "CD_metal_s_litho > 0"
+
+[[equations.references]]
+citation = "Rayleigh resolution relation CD = k1 * lambda / NA; k1 as a process factor combining image contrast, resist latitude, mask-error amplification, and resolution enhancement"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.contacted_gate_pitch"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "CPP_proc"
+rhs = "L_gate_drawn_proc + 2*S_gate_contact_proc + W_sd_contact_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Contacted gate pitch from drawn gate length, source/drain contact width, and two single-sided gate-contact spacings."
+validity = "(S_gate_contact_proc >= 0) & (L_gate_drawn_proc > 0) & (W_sd_contact_proc > 0)"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.minimum_metal_pitch"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "MMP_proc"
+rhs = "S_metal_min_proc + W_metal_min_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Minimum metal pitch from minimum routed metal width and minimum spacing."
+validity = "(S_metal_min_proc > 0) & (W_metal_min_proc > 0)"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.process_node_from_pitches"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "L_node_proc"
+rhs = "k_node_geom_proc*sqrt(CPP_proc*MMP_proc)"
+eval_mode = "scalar"
+check_units = true
+description = "Nominal process-node length approximated from the geometric mean of contacted gate pitch and minimum metal pitch, scaled by a dimensionless process naming factor."
+validity = "(CPP_proc > 0) & (MMP_proc > 0)"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.channel_length_process"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "L_g"
+rhs = "Delta_L_gate_proc + L_node_proc*k_gate_len_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Effective channel length approximated from nominal process geometry, gate-length scaling, and signed process/layout bias."
+validity = "L_node_proc > 0"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.drawn_gate_length_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "L_gate_drawn_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Drawn gate length must remain positive after signed lithography and etch bias."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.source_drain_contact_width_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "W_sd_contact_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Source/drain contact width must remain positive after signed process bias."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.gate_contact_spacing_nonnegative"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "S_gate_contact_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Gate-contact spacing should not become negative after overlay and enclosure allowances."
+op = ">="
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.contacted_gate_pitch_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "CPP_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Contacted gate pitch must remain positive after combining gate, contact, and spacing components."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.minimum_metal_width_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "W_metal_min_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Minimum metal width must remain positive after signed lithography and etch bias."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.minimum_metal_spacing_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "S_metal_min_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Minimum metal spacing must remain positive after signed lithography and etch bias."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.minimum_metal_pitch_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "MMP_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Minimum metal pitch must remain positive after width and spacing closure."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.process_node_length_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "L_node_proc"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Nominal process-node length must remain positive after pitch geometry scaling."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.channel_length_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "L_g"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Effective channel length must remain positive after signed process/layout bias."
+op = ">"
+
+[[equations.references]]
+citation = "Process-geometry abstraction: nominal node length from contacted gate pitch, minimum metal pitch, and a dimensionless naming/geometry factor"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.heat_source_area"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "A_heat_src_phys"
+rhs = "CPP_proc*MMP_proc*N_heat_cell_phys*k_heat_cell_area_phys"
+eval_mode = "scalar"
+check_units = true
+description = "Local heat-source footprint from counted process-pitch cells and a dimensionless footprint scale."
+validity = "(CPP_proc > 0) & (MMP_proc > 0)"
+
+[[equations.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.heat_flux_from_power_area"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "q_pp_phys"
+rhs = "P_heat_src_phys/A_heat_src_phys"
+eval_mode = "scalar"
+check_units = true
+description = "Local heat flux equals local dissipated power divided by the represented heat-source area."
+validity = "A_heat_src_phys > 0"
+
+[[equations.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.thermal_resistance_area_from_conduction"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "R_thA_phys"
+rhs = "chi_th_spread_phys*t_th_phys/k_th_phys"
+eval_mode = "scalar"
+check_units = true
+description = "Area-normalized thermal resistance from effective path thickness, thermal conductivity, and spreading/constriction multiplier."
+validity = "(k_th_phys > 0) & (t_th_phys > 0)"
+
+[[equations.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.temperature_self_heating"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "Delta_T_self_phys"
+rhs = "R_thA_phys*q_pp_phys"
+eval_mode = "scalar"
+check_units = true
+description = "Local self-heating temperature rise equals heat flux times area-normalized thermal resistance."
+
+[[equations.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.temperature_local"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_K"
+rhs = "Delta_T_self_phys + T_phys_amb"
+eval_mode = "scalar"
+check_units = true
+description = "Local semiconductor temperature equals local boundary temperature plus self-heating rise."
+
+[[equations.references]]
+citation = "Local device temperature abstraction: heat-source power over process-pitch-derived area, then boundary temperature plus heat-flux-driven self-heating through an area-normalized thermal resistance"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.current_from_carriers"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "I"
+rhs = "A_x*e*n_c*v_d"
+eval_mode = "scalar"
+check_units = true
+description = "Current equals carrier density times carrier charge times drift velocity times area."
+references = [
+    { citation = "Any solid-state device text, for example Sze chapter 2.", kind = "paper" },
+]
+
+[[equations]]
+name = "physical.eq.drift_velocity_low_field"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "v_d"
+rhs = "E_f*mu_n"
+eval_mode = "scalar"
+check_units = true
+description = "Low-field drift approximation v_d ~= mu E, valid below the velocity-saturation knee."
+references = [
+    { citation = "Sze, Physics of Semiconductor Devices.", kind = "paper" },
+]
+validity = "Abs(E_f) < E_crit"
+
+[[equations]]
+name = "physical.eq.drift_velocity_saturated"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_d"
+rhs = "E_f*mu_n/(E_f*mu_n/v_sat + 1)"
+eval_mode = "scalar"
+check_units = true
+description = "Velocity-saturation transport model that interpolates between mu E and v_sat."
+
+[[equations.references]]
+citation = "Common compact-model transport approximation for short-channel MOSFETs."
+kind = "paper"
+
+[[equations]]
+name = "physical.eq.field_from_voltage"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_f"
+rhs = "V/L_g"
+eval_mode = "scalar"
+check_units = true
+description = "Uniform-field approximation across a conduction path of length L."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.ohms_law"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_ohm"
+rhs = "I*R_res"
+eval_mode = "scalar"
+check_units = true
+description = "Ohm's law defines the resistive voltage drop V_ohm = I R. The externally applied voltage can differ when the segment sits inside a larger network."
+
+[[equations.references]]
+citation = "International System of Units, 9th edition, base and derived electrical units"
+kind = "standard"
+year = 2019
+
+[[equations]]
+name = "physical.eq.resistance_geometry"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "R_res"
+rhs = "L_w*rho_res/A_w"
+eval_mode = "scalar"
+check_units = true
+description = "Resistance from resistivity and geometry."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.resistivity_temperature_size"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "rho_res"
+rhs = "chi_rho_size*rho_ref*(alpha_rho*(T_K - T_rho_ref) + 1)"
+eval_mode = "scalar"
+check_units = true
+description = "Conductor resistivity approximated from reference resistivity, first-order temperature coefficient, and size-effect inflation."
+validity = "T_K > 0"
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.einstein_relation"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "D_diff"
+rhs = "T_K*k_B*mu_n/e"
+eval_mode = "scalar"
+check_units = true
+description = "Einstein relation D = mu k_B T / q."
+references = [
+    { citation = "Semiconductor transport theory.", kind = "paper" },
+]
+
+[[equations]]
+name = "physical.eq.critical_field"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_crit"
+rhs = "v_sat/mu_n"
+eval_mode = "scalar"
+check_units = true
+description = "Critical field where low-field transport crosses into velocity saturation."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.effective_mass"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_eff"
+rhs = "m_e*m_eff_rel"
+eval_mode = "scalar"
+check_units = true
+description = "Effective carrier mass as a material-specific multiple of the free-electron mass."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.thermal_velocity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_th_car"
+rhs = "sqrt(3)*sqrt(k_B)*sqrt(T_K/m_eff)"
+eval_mode = "scalar"
+check_units = true
+description = "Thermal velocity from equipartition-scale reasoning."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.net_carrier_rate"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "dn_dt"
+rhs = "G_gen - R_rec"
+eval_mode = "scalar"
+check_units = true
+description = "Net carrier-density rate is generation minus recombination."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.carrier_continuity"
+kind = "differential"
+role = "IDENTITY"
+lhs = "n_c"
+rhs = "dn_dt"
+eval_mode = "symbolic_only"
+check_units = false
+description = "Lumped continuity equation dn/dt = G - R."
+indep_var = "t"
+order = 1
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, carrier transport fundamentals"
+kind = "textbook"
+
+[equations.boundary]
+
+[[equations]]
+name = "physical.eq.signal_speed"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_sig"
+rhs = "c/n_eff_link"
+eval_mode = "scalar"
+check_units = true
+description = "Signal speed is c divided by the medium's effective refractive index."
+
+[[equations.references]]
+citation = "Griffiths, Introduction to Electrodynamics, wave propagation in linear media and signal speed v = c/n."
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.time_of_flight"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_tof"
+rhs = "d_link/v_sig"
+eval_mode = "scalar"
+check_units = true
+description = "Time of flight from path length and propagation speed."
+
+[[equations.references]]
+citation = "Griffiths, Introduction to Electrodynamics, wave propagation in linear media and signal speed v = c/n."
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.oxide_permittivity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "epsilon_ox"
+rhs = "epsilon_0*epsilon_ox_rel"
+eval_mode = "scalar"
+check_units = true
+description = "Absolute oxide permittivity equals relative permittivity times vacuum permittivity."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.mosfet_channel_width"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "W_g"
+rhs = "Delta_W_chan + N_chan_parallel*W_chan_unit"
+eval_mode = "scalar"
+check_units = true
+description = "Effective MOSFET width from replicated channel count, per-channel effective width, and signed process/layout bias."
+
+[[equations.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.mosfet_channel_parallel_count_at_least_one"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "N_chan_parallel"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "A MOSFET drive-width decomposition must contain at least one effective channel."
+op = ">="
+
+[[equations.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.mosfet_channel_width_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "W_g"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Effective MOSFET channel width must remain positive after signed width bias."
+op = ">"
+
+[[equations.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.oxide_thickness_from_eot"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_ox"
+rhs = "epsilon_ox_rel*t_EOT/epsilon_SiO2_rel"
+eval_mode = "scalar"
+check_units = true
+description = "Physical high-k oxide thickness from SiO2-equivalent EOT and relative-permittivity ratio."
+
+[[equations.references]]
+citation = "Device-geometry abstraction: effective MOSFET width and oxide thickness from replicated channels and EOT"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.gate_capacitance_density"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_ox"
+rhs = "epsilon_ox/t_ox"
+eval_mode = "scalar"
+check_units = true
+description = "Gate-oxide capacitance density C_ox = epsilon_ox / t_ox."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.oxide_field"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_ox"
+rhs = "V_GS/t_ox"
+eval_mode = "scalar"
+check_units = true
+description = "Uniform-field estimate through the gate dielectric."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.thermal_voltage"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_therm"
+rhs = "T_K*k_B/e"
+eval_mode = "scalar"
+check_units = true
+description = "Thermal voltage V_T = k_B T / q."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.subthreshold_swing_floor"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "S_min"
+rhs = "V_therm*log(10)"
+eval_mode = "scalar"
+check_units = true
+description = "Thermodynamic lower bound on subthreshold swing, reported per decade."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.subthreshold_swing"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "S_sub"
+rhs = "S_min*n_id"
+eval_mode = "scalar"
+check_units = true
+description = "Actual subthreshold swing scales above the thermal floor by the ideality factor."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.subthreshold_swing_floor_constraint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "S_sub"
+rhs = "S_min"
+eval_mode = "scalar"
+check_units = true
+description = "No MOSFET beats the Boltzmann subthreshold-swing floor at a given temperature."
+op = ">="
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.ineq.mosfet_ideality_at_least_one"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "n_id"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "MOSFET subthreshold ideality factor cannot be below the thermodynamic ideal."
+op = ">="
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.effective_threshold"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_T_eff"
+rhs = "-V_DS*eta_DIBL + V_T0 + gamma_body*(-sqrt(2)*sqrt(phi_F) + sqrt(V_SB + 2*phi_F))"
+eval_mode = "scalar"
+check_units = true
+description = "Effective threshold including body effect and DIBL."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.mosfet_triode"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "I_DS_tri"
+rhs = "C_ox*W_g*mu_n*(-V_DS**2/2 + V_DS*(V_GS - V_T_eff))/L_g"
+eval_mode = "scalar"
+check_units = true
+description = "Long-channel triode-region drain current approximation."
+references = [
+    { citation = "Classical square-law MOS model, triode region.", kind = "paper" },
+]
+
+[[equations]]
+name = "physical.eq.mosfet_saturation"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "I_DS_sat"
+rhs = "C_ox*W_g*mu_n*(V_GS - V_T_eff)**2*(V_DS*lambda_CLM + 1)/(2*L_g)"
+eval_mode = "scalar"
+check_units = true
+description = "Strong-inversion saturation current with channel-length modulation."
+references = [
+    { citation = "Classical square-law MOS model with first-order CLM.", kind = "paper" },
+]
+
+[[equations]]
+name = "physical.eq.mosfet_subthreshold"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "I_DS_sub"
+rhs = "I0*(1 - exp(-V_DS/V_therm))*exp((V_GS - V_T_eff)/(V_therm*n_id))"
+eval_mode = "scalar"
+check_units = true
+description = "Subthreshold current with the usual thermal-voltage scaling and finite V_DS correction."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.mosfet_piecewise"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "I_DS"
+rhs = "Piecewise((I_DS_sub, V_GS <= V_T_eff), (I_DS_tri, (V_GS > V_T_eff) & (V_DS < V_GS - V_T_eff)), (I_DS_sat, True))"
+eval_mode = "scalar"
+check_units = true
+description = "Piecewise drain current across subthreshold, triode, and saturation regimes."
+pieces = [
+    { expr = "I_DS_sub", cond = "V_GS <= V_T_eff" },
+    { expr = "I_DS_tri", cond = "(V_GS > V_T_eff) & (V_DS < V_GS - V_T_eff)" },
+    { expr = "I_DS_sat", cond = "True" },
+]
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.gate_tunnel_density"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "J_gate"
+rhs = "J_g0*exp(-beta_g*t_ox)"
+eval_mode = "scalar"
+check_units = true
+description = "Thickness-sensitive gate-tunneling leakage model."
+
+[[equations.references]]
+citation = "Simplified direct-tunneling form. Coefficients remain process-dependent Variables."
+kind = "paper"
+
+[[equations]]
+name = "physical.eq.gate_tunnel_current"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "I_gate"
+rhs = "J_gate*L_g*W_g"
+eval_mode = "scalar"
+check_units = true
+description = "Gate-leakage current density integrated over gate area."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.total_leakage"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "I_leak_tot"
+rhs = "I_DS_sub + I_gate"
+eval_mode = "scalar"
+check_units = true
+description = "Total static leakage current combines subthreshold and gate tunneling."
+
+[[equations.references]]
+citation = "Sze and Ng, Physics of Semiconductor Devices, MOS electrostatics and current models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.ineq.interconnect_route_detour_factor_at_least_unity"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "k_route_detour"
+rhs = "1"
+eval_mode = "scalar"
+check_units = true
+description = "Routing detour factor must not shorten the direct Manhattan placement span."
+op = ">="
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.ineq.interconnect_route_length_positive"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "L_w"
+rhs = "0"
+eval_mode = "scalar"
+check_units = false
+description = "Interconnect route length must be positive for a physical routed segment."
+op = ">"
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_route_length"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "L_w"
+rhs = "L_route_span*k_route_detour"
+eval_mode = "scalar"
+check_units = true
+description = "Wire length from placement span and routing detour factor."
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_route_span"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "L_route_span"
+rhs = "N_route_hop*p_wire"
+eval_mode = "scalar"
+check_units = true
+description = "Placement span from local routing-hop count and metal pitch."
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_metal_pitch_scale"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "k_metal_pitch"
+rhs = "MMP_proc*k_metal_layer_pitch/L_node_proc"
+eval_mode = "scalar"
+check_units = true
+description = "Metal pitch scale from minimum metal pitch, the selected routing-layer pitch multiplier, and the nominal process-node length."
+validity = "L_node_proc > 0"
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_pitch_from_process"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "p_wire"
+rhs = "L_node_proc*k_metal_pitch"
+eval_mode = "scalar"
+check_units = true
+description = "Interconnect pitch from nominal process-node length and metal-pitch scaling."
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_width"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "w_wire"
+rhs = "p_wire*phi_fill"
+eval_mode = "scalar"
+check_units = true
+description = "Wire width from pitch and routing fill factor."
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_thickness"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_wire"
+rhs = "AR_wire*w_wire"
+eval_mode = "scalar"
+check_units = true
+description = "Wire thickness from aspect ratio and wire width."
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_spacing"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "s_wire"
+rhs = "p_wire - w_wire"
+eval_mode = "scalar"
+check_units = true
+description = "Wire spacing is pitch minus physical wire width."
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_area"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "A_w"
+rhs = "t_wire*w_wire"
+eval_mode = "scalar"
+check_units = true
+description = "Wire cross-section from width and thickness."
+
+[[equations.references]]
+citation = "Interconnect-geometry abstraction: routing pitch and length from process geometry and placement span"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.interconnect_r_per_length"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "R_prime_w"
+rhs = "rho_res/A_w"
+eval_mode = "scalar"
+check_units = true
+description = "Resistance per unit length increases as the cross-section shrinks."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.interconnect_dielectric_permittivity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "epsilon_ild"
+rhs = "epsilon_0*epsilon_ild_rel"
+eval_mode = "scalar"
+check_units = true
+description = "Absolute inter-layer dielectric permittivity equals relative permittivity times vacuum permittivity."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.interconnect_c_per_length_geom"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "C_prime_w"
+rhs = "epsilon_ild*k_fringe_cap*w_wire/s_wire"
+eval_mode = "scalar"
+check_units = true
+description = "Capacitance per unit length from effective dielectric permittivity, width-over-spacing geometry, and fringe factor."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+validity = "s_wire > 0"
+
+[[equations]]
+name = "physical.eq.interconnect_c_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_wire"
+rhs = "C_prime_w*L_w"
+eval_mode = "scalar"
+check_units = true
+description = "Line capacitance from capacitance density times length."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.via_resistance_total"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "R_via_tot"
+rhs = "N_via*R_via"
+eval_mode = "scalar"
+check_units = true
+description = "Total via resistance is the count times single-via resistance."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.path_resistance"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "R_path"
+rhs = "R_res + R_via_tot"
+eval_mode = "scalar"
+check_units = true
+description = "End-to-end path resistance combines wire and via resistance."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.distributed_rc_delay"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "tau_wire"
+rhs = "C_prime_w*L_w**2*R_prime_w/2"
+eval_mode = "scalar"
+check_units = true
+description = "Distributed RC delay of a uniform wire from first-moment Elmore reasoning."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.angular_frequency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "omega_sig"
+rhs = "2*pi*f_sig"
+eval_mode = "scalar"
+check_units = true
+description = "Angular frequency omega = 2 pi f."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.skin_depth"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "delta_skin"
+rhs = "sqrt(2)*sqrt(rho_res/(mu_wire*omega_sig))"
+eval_mode = "scalar"
+check_units = true
+description = "Classical skin-depth model delta = sqrt(2 rho / (omega mu))."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.ac_resistance"
+kind = "piecewise"
+role = "IDENTITY"
+lhs = "R_wire_ac"
+rhs = "Piecewise((R_res, delta_skin >= t_wire/2), (R_res*t_wire/(2*delta_skin), True))"
+eval_mode = "scalar"
+check_units = true
+description = "Approximate AC resistance inflation from skin effect."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+pieces = [
+    { expr = "R_res", cond = "delta_skin >= t_wire/2" },
+    { expr = "R_res*t_wire/(2*delta_skin)", cond = "True" },
+]
+
+[[equations]]
+name = "physical.eq.crosstalk_voltage"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "V_xtalk"
+rhs = "C_cpl*V_agg/(C_cpl + C_victim + C_wire)"
+eval_mode = "scalar"
+check_units = true
+description = "Capacitive-divider estimate of crosstalk voltage on the victim line."
+references = [
+    { citation = "Bakoglu, Circuits, Interconnections, and Packaging for VLSI", kind = "textbook" },
+]
+
+[[equations]]
+name = "physical.eq.gate_input_capacitance"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_in_gate"
+rhs = "C_ox*L_g*W_g"
+eval_mode = "scalar"
+check_units = true
+description = "Input capacitance from oxide capacitance density times gate area."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.gate_wire_load"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_wire_load"
+rhs = "C_wire"
+eval_mode = "scalar"
+check_units = true
+description = "Output wire load is the line capacitance seen by the gate."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.gate_total_load"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_L"
+rhs = "C_in_gate*FO + C_wire_load"
+eval_mode = "scalar"
+check_units = true
+description = "Total load capacitance is fanout input capacitance plus wire capacitance."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.rc_constant"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "tau_RC"
+rhs = "C_L*R_on"
+eval_mode = "scalar"
+check_units = true
+description = "First-order RC time constant of the gate output node."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.prop_delay"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_p"
+rhs = "tau_RC*log(2)"
+eval_mode = "scalar"
+check_units = true
+description = "Propagation delay to the 50 percent point for a first-order RC response."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.elmore_delay"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "t_elmore"
+rhs = "C_prime_w*L_w**2*R_prime_w/2 + R_on*(C_in_gate*FO + C_wire)"
+eval_mode = "scalar"
+check_units = true
+description = "Elmore delay including the distributed interconnect term."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.dynamic_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_dyn"
+rhs = "C_L*V_DD**2*alpha_sw*f_clk"
+eval_mode = "scalar"
+check_units = true
+description = "CMOS dynamic power P = alpha C V^2 f."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.static_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_stat"
+rhs = "I_leak_tot*V_DD"
+eval_mode = "scalar"
+check_units = true
+description = "Static power from total leakage current at the supply voltage."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.short_circuit_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_sc"
+rhs = "I_sc_pk*V_DD*alpha_sw*f_clk*t_sc"
+eval_mode = "scalar"
+check_units = true
+description = "Short-circuit power from overlap current during switching."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.gate_total_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_gate"
+rhs = "P_dyn + P_sc + P_stat"
+eval_mode = "scalar"
+check_units = true
+description = "Total gate power adds dynamic, leakage, and short-circuit components."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.clock_period"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_clk"
+rhs = "1/f_clk"
+eval_mode = "scalar"
+check_units = true
+description = "Clock period is the reciprocal of clock frequency."
+
+[[equations.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.clock_max_timing_frequency"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "f_clk_timing_max"
+rhs = "1/t_elmore"
+eval_mode = "scalar"
+check_units = true
+description = "The timing-limited maximum clock is the inverse of the modeled critical-path delay."
+
+[[equations.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.clock_frequency_timing_model"
+kind = "approximation"
+role = "APPROXIMATION"
+lhs = "f_clk"
+rhs = "eta_clk_derate*f_clk_timing_max"
+eval_mode = "scalar"
+check_units = true
+description = "Operating clock approximated as a derated timing-limit frequency."
+validity = "(eta_clk_derate >= 0) & (eta_clk_derate <= 1) & (t_elmore > 0)"
+
+[[equations.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.clock_timing_constraint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "t_elmore"
+rhs = "T_clk"
+eval_mode = "scalar"
+check_units = true
+description = "A single-stage Elmore delay must fit inside one clock period if you want synchronous timing closure."
+op = "<="
+
+[[equations.references]]
+citation = "Synchronous timing abstraction: operating clock as derated inverse critical-path delay"
+kind = "memo"
+
+[[equations]]
+name = "physical.eq.landauer_energy"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "E_landauer"
+rhs = "T_K*k_B*log(2)"
+eval_mode = "scalar"
+check_units = true
+description = "Landauer minimum energy for one irreversible bit erasure."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.landauer_power"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "P_landauer"
+rhs = "E_landauer*N_erase*alpha_sw*f_clk"
+eval_mode = "scalar"
+check_units = true
+description = "Thermodynamic lower bound on dissipated power for the modeled logical erasures."
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.landauer_floor_constraint"
+kind = "inequality"
+role = "CONSTRAINT"
+lhs = "P_gate"
+rhs = "P_landauer"
+eval_mode = "scalar"
+check_units = true
+description = "Real logic must dissipate at least the Landauer floor for its irreversible erasures."
+op = ">="
+
+[[equations.references]]
+citation = "Weste and Harris, CMOS VLSI Design, delay and switching power models"
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.thermal_noise_voltage"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_n2"
+rhs = "4*Delta_f*R_res*T_K*k_B"
+eval_mode = "scalar"
+check_units = true
+description = "Johnson-Nyquist thermal-noise mean-square voltage integrated over bandwidth."
+
+[[equations.references]]
+citation = "Johnson, Thermal Agitation of Electricity in Conductors, Physical Review 32, 1928; Nyquist, Thermal Agitation of Electric Charge in Conductors, Physical Review 32, 1928."
+kind = "paper"
+year = 1928
+
+[[equations]]
+name = "physical.eq.shot_noise_current"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "i_n2"
+rhs = "2*Delta_f*I*e"
+eval_mode = "scalar"
+check_units = true
+description = "Shot-noise mean-square current integrated over bandwidth."
+
+[[equations.references]]
+citation = "Schottky, Spontaneous Current Fluctuations in Various Electrical Conductors, Annalen der Physik 57, 1918; shot noise model standard in electronic noise theory."
+kind = "paper"
+year = 1918
+
+[[equations]]
+name = "physical.eq.flicker_noise_psd"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "S_v_1f"
+rhs = "K_f/(C_ox*L_g*W_g*f_noise**gamma_f)"
+eval_mode = "scalar"
+check_units = false
+description = "Simple input-referred 1/f noise PSD model. Geometry and oxide capacitance matter. Unit check is off: the exponent gamma is a variable, which the checker cannot handle; dimensions are verified at gamma = 1 in tests/test_graph_audit_regressions.py."
+
+[[equations.references]]
+citation = "Tsividis and McAndrew, Operation and Modeling of the MOS Transistor, input-referred 1/f flicker-noise PSD model for MOSFET devices."
+kind = "textbook"
+
+[[equations]]
+name = "physical.eq.total_voltage_noise"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "v_n_tot2"
+rhs = "Delta_f*S_v_1f + v_n2"
+eval_mode = "scalar"
+check_units = true
+description = "Total mean-square voltage noise from thermal noise plus integrated flicker noise."
+
+[[equations.references]]
+citation = "Johnson, Thermal Agitation of Electricity in Conductors, Physical Review 32, 1928; Nyquist, Thermal Agitation of Electric Charge in Conductors, Physical Review 32, 1928."
+kind = "paper"
+year = 1928
+
+[[equations]]
+name = "physical.eq.noise_voltage_distribution"
+kind = "stochastic"
+role = "IDENTITY"
+lhs = "V_noise"
+rhs = "Normal(0, v_n_tot2)"
+eval_mode = "symbolic_only"
+check_units = false
+description = "Zero-mean Gaussian noise sample with the modeled aggregate variance."
+distribution = "Normal"
+mean = "0"
+variance = "v_n_tot2"
+
+[[equations.references]]
+citation = "Johnson, Thermal Agitation of Electricity in Conductors, Physical Review 32, 1928; Nyquist, Thermal Agitation of Electric Charge in Conductors, Physical Review 32, 1928."
+kind = "paper"
+year = 1928
+
+[equations.parameters]
+mean = "0"
+variance = "v_n_tot2"

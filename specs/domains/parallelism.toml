@@ -1,0 +1,1482 @@
+# Domain specification: parallelism (extracted programmatically from baseline 6520f81)
+
+[system]
+name = "parallelism"
+scope = "parallelism"
+tier = "core"
+description = "DP, TP, SP, PP, EP, CP memory and communication cost models."
+
+[[variables]]
+name = "par.dp"
+symbol = "d_DP"
+units = "degree"
+description = "Data-parallel degree."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[variables]]
+name = "par.tp"
+symbol = "d_TP"
+units = "degree"
+description = "Tensor-parallel degree."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[variables]]
+name = "par.sp"
+symbol = "d_SP"
+units = "degree"
+description = "Sequence-parallel degree. In common Megatron-style implementations it matches the TP group size."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[variables]]
+name = "par.pp"
+symbol = "d_PP"
+units = "degree"
+description = "Pipeline-parallel degree."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[variables]]
+name = "par.ep"
+symbol = "d_EP"
+units = "degree"
+description = "Expert-parallel degree."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[variables]]
+name = "par.cp"
+symbol = "d_CP"
+units = "degree"
+description = "Context-parallel degree."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[variables]]
+name = "par.n_gpus"
+symbol = "N_GPU"
+units = "GPUs"
+description = "Total GPUs used in the training job."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[variables]]
+name = "par.batch.micro_per_gpu"
+symbol = "B_micro_par"
+units = "samples"
+description = "Microbatch size processed by one GPU before gradient accumulation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism batch accounting model: local microbatch size, gradient accumulation, data-parallel degree, and sequence length determine global batch and tokens consumed per optimizer step."
+kind = "model"
+
+[[variables]]
+name = "par.batch.grad_accum_steps"
+symbol = "N_accum_par"
+units = "steps"
+description = "Gradient-accumulation steps before the optimizer update."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism batch accounting model: local microbatch size, gradient accumulation, data-parallel degree, and sequence length determine global batch and tokens consumed per optimizer step."
+kind = "model"
+
+[[variables]]
+name = "par.batch.global"
+symbol = "B_global_par"
+units = "samples"
+description = "Global batch size across the data-parallel group."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism batch accounting model: local microbatch size, gradient accumulation, data-parallel degree, and sequence length determine global batch and tokens consumed per optimizer step."
+kind = "model"
+
+[[variables]]
+name = "par.batch.seq_len"
+symbol = "L_seq_par"
+units = "tokens"
+description = "Sequence length per sample."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism batch accounting model: local microbatch size, gradient accumulation, data-parallel degree, and sequence length determine global batch and tokens consumed per optimizer step."
+kind = "model"
+
+[[variables]]
+name = "par.batch.tokens_per_step"
+symbol = "T_step_tok_par"
+units = "tokens"
+description = "Tokens consumed per optimizer step according to the parallelism-side batch decomposition."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism batch accounting model: local microbatch size, gradient accumulation, data-parallel degree, and sequence length determine global batch and tokens consumed per optimizer step."
+kind = "model"
+
+[[variables]]
+name = "par.n_params"
+symbol = "P_mod"
+units = "params"
+description = "Total model parameter count."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.bpp"
+symbol = "B_par"
+units = "byte/param"
+description = "Bytes per stored parameter replica."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.grad_bpp"
+symbol = "B_grad_par"
+units = "byte/param"
+description = "Bytes per gradient element."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.opt_state.mult"
+symbol = "k_opt_par"
+units = "dimensionless"
+description = "Optimizer-state tensors per parameter, 2 for AdamW, 1 for Muon, larger for preconditioned methods."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.opt_state.bpp"
+symbol = "B_opt_par"
+units = "byte/param"
+description = "Bytes per optimizer-state element."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.mem.params"
+symbol = "M_pm"
+units = "byte"
+description = "Total parameter memory, unsharded."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.mem.grads"
+symbol = "M_gr"
+units = "byte"
+description = "Total gradient memory, unsharded."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.mem.opt"
+symbol = "M_os"
+units = "byte"
+description = "Total optimizer-state memory, unsharded."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.mem.activations"
+symbol = "M_act"
+units = "byte"
+description = "Activation memory before PP and CP partitioning."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.mem.act_per_gpu"
+symbol = "M_act_g"
+units = "byte"
+description = "Activation memory resident on one GPU."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.mem.total_per_gpu"
+symbol = "M_tot_g"
+units = "byte"
+description = "Total GPU memory usage under ZeRO-3 or FSDP-style sharding."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.fsdp.shard_group"
+symbol = "d_shard"
+units = "degree"
+description = "Sharding group size, often DP times CP."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.act.layers"
+symbol = "L_act_par"
+units = "layers"
+description = "Number of layers contributing saved activations."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.act.hidden"
+symbol = "d_act_par"
+units = "dim"
+description = "Activation width per token."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.act.tensors_per_layer"
+symbol = "N_act_layer_par"
+units = "tensors"
+description = "Number of activation-like tensors retained per layer."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.act.bytes_per_value"
+symbol = "B_act_val_par"
+units = "byte"
+description = "Bytes per stored activation value."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.act.checkpoint_keep_fraction"
+symbol = "rho_keep_par"
+units = "dimensionless"
+description = "Fraction of baseline activations kept after checkpointing or recomputation."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.act.recompute_fraction"
+symbol = "rho_recomp_par"
+units = "dimensionless"
+description = "Fraction of activation work intentionally dropped and recomputed later."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.act.recompute_flop_multiplier"
+symbol = "m_recomp_par"
+units = "dimensionless"
+description = "FLOP multiplier from activation recomputation."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[variables]]
+name = "par.zero1.mem_per_gpu"
+symbol = "M_zero1_par"
+units = "byte"
+description = "Per-GPU memory under ZeRO-1, where only optimizer state is sharded."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[variables]]
+name = "par.zero2.mem_per_gpu"
+symbol = "M_zero2_par"
+units = "byte"
+description = "Per-GPU memory under ZeRO-2, where optimizer state and gradients are sharded."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[variables]]
+name = "par.zero3.mem_per_gpu"
+symbol = "M_zero3_par"
+units = "byte"
+description = "Per-GPU memory under ZeRO-3, where params, gradients, and optimizer state are all sharded."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[variables]]
+name = "par.fsdp.live_param_fraction"
+symbol = "rho_live_par"
+units = "dimensionless"
+description = "Fraction of the full parameter set materialized transiently by an all-gather window."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[variables]]
+name = "par.fsdp.allgather_buffer"
+symbol = "M_gather_par"
+units = "byte"
+description = "Transient parameter buffer materialized during FSDP all-gather."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[variables]]
+name = "par.offload.cpu.bytes"
+symbol = "B_cpu_off_par"
+units = "byte"
+description = "State migrated from GPU memory to CPU memory."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[variables]]
+name = "par.offload.cpu.bw"
+symbol = "BW_cpu_off_par"
+units = "byte/s"
+description = "Usable host-device bandwidth for CPU offload traffic."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[variables]]
+name = "par.offload.cpu.time"
+symbol = "T_cpu_off_par"
+units = "s"
+description = "Communication time required to move the CPU-offloaded state."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[variables]]
+name = "par.offload.cpu.mem_after"
+symbol = "M_cpu_after_par"
+units = "byte"
+description = "Remaining on-GPU memory footprint after CPU offload."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[variables]]
+name = "par.offload.nvme.bytes"
+symbol = "B_nvme_off_par"
+units = "byte"
+description = "State migrated from GPU or CPU memory to NVMe."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[variables]]
+name = "par.offload.nvme.bw"
+symbol = "BW_nvme_off_par"
+units = "byte/s"
+description = "Usable NVMe bandwidth for optimizer or parameter offload."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[variables]]
+name = "par.offload.nvme.time"
+symbol = "T_nvme_off_par"
+units = "s"
+description = "Communication time required to move the NVMe-offloaded state."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[variables]]
+name = "par.pp.n_stages"
+symbol = "S_PP"
+units = "stages"
+description = "Number of pipeline stages."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.n_microbatches"
+symbol = "m_PP"
+units = "microbatches"
+description = "Microbatches per pipeline flush."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.t_fwd"
+symbol = "t_fwd_PP"
+units = "s"
+description = "Forward time of one stage on one microbatch."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.t_bwd"
+symbol = "t_bwd_PP"
+units = "s"
+description = "Backward time of one stage on one microbatch."
+kind = "ROOT_INPUT"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.bubble_gpipe"
+symbol = "phi_gpipe_PP"
+units = "dimensionless"
+description = "Share of total step time lost to the bubble under flush-style GPipe, (p-1)/(p-1+m). Same as 1F1B."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.bubble_1f1b"
+symbol = "phi_1f1b_PP"
+units = "dimensionless"
+description = "Share of total step time lost to the bubble under 1F1B, (p-1)/(p-1+m). Overhead over ideal time is (p-1)/m."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.virtual_stages"
+symbol = "V_PP"
+units = "stages"
+description = "Virtual stages per physical stage for interleaved 1F1B."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.bubble_interleaved"
+symbol = "phi_il_PP"
+units = "dimensionless"
+description = "Share of total step time lost to the bubble under interleaved 1F1B: effective depth (p-1)/v, phi = ((p-1)/v)/((p-1)/v+m)."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.dualpipe_overlap"
+symbol = "rho_dual_PP"
+units = "dimensionless"
+description = "Fraction of the 1F1B bubble eliminated by overlapping forward and backward pipelines in DualPipe-style schedules."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.bubble_dualpipe"
+symbol = "phi_dual_PP"
+units = "dimensionless"
+description = "Share of total step time lost to the bubble under DualPipe-style overlap (heuristic scaling of the 1F1B share)."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.chimera_overlap"
+symbol = "rho_chim_PP"
+units = "dimensionless"
+description = "Fraction of the 1F1B bubble eliminated by a Chimera-style schedule."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.bubble_chimera"
+symbol = "phi_chim_PP"
+units = "dimensionless"
+description = "Share of total step time lost to the bubble under Chimera-style overlap (heuristic scaling of the 1F1B share)."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.pp.bubble_zb"
+symbol = "phi_zb_PP"
+units = "dimensionless"
+description = "Residual bubble under a zero-bubble schedule."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[variables]]
+name = "par.tp.tokens_local"
+symbol = "T_tp_loc_par"
+units = "tokens"
+description = "Tokens resident on one TP rank for a block-local collective."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.tp.hidden"
+symbol = "d_tp_comm_par"
+units = "dim"
+description = "Hidden width participating in the TP collective."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.tp.bytes_per_value"
+symbol = "B_tp_val_par"
+units = "byte"
+description = "Bytes per communicated activation element in TP."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.tp.allreduces_per_block"
+symbol = "N_tp_ar_par"
+units = "collectives"
+description = "All-reduces per transformer block in tensor parallelism."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.tp.comm_per_block"
+symbol = "B_TP_blk_par"
+units = "byte"
+description = "TP communication bytes per transformer block."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.tp.overlap_fraction"
+symbol = "rho_tp_ov_par"
+units = "dimensionless"
+description = "Fraction of TP communication overlapped with compute."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.tp.group_bw"
+symbol = "BW_tp_par"
+units = "byte/s"
+description = "Usable bandwidth inside the TP group."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.tp.exposed_time"
+symbol = "T_tp_exp_par"
+units = "s"
+description = "TP communication time not hidden by overlap."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[variables]]
+name = "par.moe.n_experts_total"
+symbol = "N_exp_par"
+units = "experts"
+description = "Total experts participating in the EP group."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.top_k"
+symbol = "k_MoE_par"
+units = "experts"
+description = "Top-k experts activated per token."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.tokens_local"
+symbol = "T_moe_loc_par"
+units = "tokens"
+description = "Tokens entering one MoE dispatch on a rank."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.hidden"
+symbol = "d_moe_par"
+units = "dim"
+description = "Activation width carried by the MoE dispatch."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.bytes_per_value"
+symbol = "B_moe_val_par"
+units = "byte"
+description = "Bytes per MoE activation element."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.capacity_factor"
+symbol = "rho_cap_moe_par"
+units = "dimensionless"
+description = "Expert-capacity multiplier above the mean routed load."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.expert_capacity"
+symbol = "C_exp_moe_par"
+units = "tokens"
+description = "Token capacity reserved per expert after applying the capacity factor."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.imbalance"
+symbol = "rho_imb_moe_par"
+units = "dimensionless"
+description = "Multiplicative load imbalance above the ideal evenly routed dispatch."
+kind = "ROOT_INPUT"
+sp_units = "1"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.payload_per_layer"
+symbol = "B_EP_L_par"
+units = "byte"
+description = "All-to-all payload per MoE layer, including dispatch and combine."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.group_bw"
+symbol = "BW_ep_par"
+units = "byte/s"
+description = "Usable bandwidth inside the expert-parallel group."
+kind = "ROOT_INPUT"
+sp_units = "byte/second"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.moe.exposed_time"
+symbol = "T_ep_exp_par"
+units = "s"
+description = "Exposed expert-parallel all-to-all time."
+kind = "DERIVED"
+sp_units = "second"
+
+[[variables.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[variables]]
+name = "par.cp.kv_bytes_local"
+symbol = "B_cp_kv_loc_par"
+units = "byte"
+description = "KV-state bytes held locally by one context-parallel rank."
+kind = "ROOT_INPUT"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Context-parallel communication model: local KV-state bytes circulate over a CP ring whose hop count is CP degree minus one."
+kind = "model"
+
+[[variables]]
+name = "par.cp.ring_hops"
+symbol = "H_cp_ring_par"
+units = "hops"
+description = "Neighbor exchanges traversed in a ring-style context-parallel pass."
+kind = "DERIVED"
+sp_units = "1"
+
+[[variables.references]]
+citation = "Context-parallel communication model: local KV-state bytes circulate over a CP ring whose hop count is CP degree minus one."
+kind = "model"
+
+[[variables]]
+name = "par.cp.comm_per_layer"
+symbol = "B_cp_L_par"
+units = "byte"
+description = "Context-parallel communication per layer."
+kind = "DERIVED"
+sp_units = "byte"
+
+[[variables.references]]
+citation = "Context-parallel communication model: local KV-state bytes circulate over a CP ring whose hop count is CP degree minus one."
+kind = "model"
+
+[[equations]]
+name = "par.eq.sp_matches_tp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "d_SP"
+rhs = "d_TP"
+eval_mode = "scalar"
+check_units = true
+description = "Sequence parallelism usually reuses the tensor-parallel group rather than introducing a separate multiplicative axis."
+
+[[equations.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[equations]]
+name = "par.eq.n_gpus"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "N_GPU"
+rhs = "d_CP*d_DP*d_EP*d_PP*d_TP"
+eval_mode = "scalar"
+check_units = true
+description = "Total GPUs are the product of the independent multiplicative parallelism axes. SP is commonly implemented inside the TP group and therefore does not multiply the device count again."
+
+[[equations.references]]
+citation = "Parallelism topology model: DP, TP, SP, PP, EP, and CP are represented as dimensionless multiplicative rank-group axes, with SP nested inside the TP group for common Megatron-style layouts."
+kind = "model"
+
+[[equations]]
+name = "par.eq.global_batch"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_global_par"
+rhs = "B_micro_par*N_accum_par*d_DP"
+eval_mode = "scalar"
+check_units = true
+description = "Global batch equals per-GPU microbatch times accumulation steps times DP degree."
+
+[[equations.references]]
+citation = "Parallelism batch accounting model: local microbatch size, gradient accumulation, data-parallel degree, and sequence length determine global batch and tokens consumed per optimizer step."
+kind = "model"
+
+[[equations]]
+name = "par.eq.tokens_per_step"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_step_tok_par"
+rhs = "B_global_par*L_seq_par"
+eval_mode = "scalar"
+check_units = true
+description = "Tokens per step equal global batch times sequence length."
+
+[[equations.references]]
+citation = "Parallelism batch accounting model: local microbatch size, gradient accumulation, data-parallel degree, and sequence length determine global batch and tokens consumed per optimizer step."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_params"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_pm"
+rhs = "B_par*P_mod"
+eval_mode = "scalar"
+check_units = true
+description = "Weight memory equals parameters times bytes per parameter."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_grads"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_gr"
+rhs = "B_grad_par*P_mod"
+eval_mode = "scalar"
+check_units = true
+description = "Gradient memory equals parameters times gradient bytes per parameter."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_opt"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_os"
+rhs = "B_opt_par*P_mod*k_opt_par"
+eval_mode = "scalar"
+check_units = true
+description = "Optimizer-state memory equals parameter count times optimizer-state tensors per parameter times bytes per state value."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.shard_group"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "d_shard"
+rhs = "d_CP*d_DP"
+eval_mode = "scalar"
+check_units = true
+description = "The common sharding group is DP times CP."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_act"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_act"
+rhs = "B_act_val_par*B_micro_par*L_act_par*L_seq_par*N_act_layer_par*d_act_par*rho_keep_par"
+eval_mode = "scalar"
+check_units = true
+description = "Activation memory scales with layers, local microbatch, sequence length, hidden width, activation bytes, tensors retained per layer, and the checkpoint keep fraction."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_act_per_gpu"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_act_g"
+rhs = "M_act/(d_CP*d_PP)"
+eval_mode = "scalar"
+check_units = true
+description = "Pipeline parallelism splits layers and context parallelism splits sequence shards, so activation residency per GPU falls with PP times CP."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.recompute_flop_multiplier"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "m_recomp_par"
+rhs = "rho_recomp_par + 1"
+eval_mode = "scalar"
+check_units = true
+description = "Recomputation adds extra forward-like work on top of the baseline FLOPs."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_total_per_gpu_fsdp"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_tot_g"
+rhs = "M_act_g + M_gr/d_shard + M_os/d_shard + M_pm/d_shard"
+eval_mode = "scalar"
+check_units = true
+description = "ZeRO-3 or FSDP-style memory equals sharded params, sharded grads, sharded optimizer state, plus local activations."
+
+[[equations.references]]
+citation = "Parallelism memory accounting model: parameter, gradient, optimizer, activation, recomputation, and FSDP-style shard terms are tracked as byte-valued quantities with dimensionless partition factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_zero1"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_zero1_par"
+rhs = "M_act_g + M_gr + M_os/d_shard + M_pm"
+eval_mode = "scalar"
+check_units = true
+description = "ZeRO-1 shards optimizer state only."
+
+[[equations.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_zero2"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_zero2_par"
+rhs = "M_act_g + M_gr/d_shard + M_os/d_shard + M_pm"
+eval_mode = "scalar"
+check_units = true
+description = "ZeRO-2 shards gradients and optimizer state but still keeps full parameter replicas."
+
+[[equations.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_zero3"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_zero3_par"
+rhs = "M_act_g + M_gr/d_shard + M_os/d_shard + M_pm/d_shard"
+eval_mode = "scalar"
+check_units = true
+description = "ZeRO-3 shards params, gradients, and optimizer state."
+
+[[equations.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.fsdp_allgather_buffer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_gather_par"
+rhs = "M_pm*rho_live_par"
+eval_mode = "scalar"
+check_units = true
+description = "A layer-wise all-gather window only materializes the live slice of the parameter set, not the whole model at once."
+
+[[equations.references]]
+citation = "ZeRO and FSDP memory model: parameters, gradients, optimizer state, all-gather windows, and offload traffic are represented as byte-valued state partitioned by dimensionless shard factors."
+kind = "model"
+
+[[equations]]
+name = "par.eq.cpu_offload_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_cpu_off_par"
+rhs = "B_cpu_off_par/BW_cpu_off_par"
+eval_mode = "scalar"
+check_units = true
+description = "CPU offload time is bytes moved divided by effective host-device bandwidth."
+
+[[equations.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[equations]]
+name = "par.eq.mem_after_cpu_offload"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "M_cpu_after_par"
+rhs = "-B_cpu_off_par + M_zero3_par"
+eval_mode = "scalar"
+check_units = true
+description = "CPU offload reduces the GPU-resident memory footprint by the amount migrated off the device."
+
+[[equations.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[equations]]
+name = "par.eq.nvme_offload_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_nvme_off_par"
+rhs = "B_nvme_off_par/BW_nvme_off_par"
+eval_mode = "scalar"
+check_units = true
+description = "NVMe offload time is bytes moved divided by usable storage bandwidth."
+
+[[equations.references]]
+citation = "ZeRO offload transfer model: CPU and NVMe migration costs are bandwidth-limited byte transfers on the critical path."
+kind = "model"
+
+[[equations]]
+name = "par.eq.bubble_1f1b"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_1f1b_PP"
+rhs = "(S_PP - 1)/(S_PP + m_PP - 1)"
+eval_mode = "scalar"
+check_units = true
+description = "1F1B bubble share of total step time: fill-drain idle time (p-1)(t_f+t_b) over the total (p-1+m)(t_f+t_b)."
+
+[[equations.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[equations.references]]
+citation = "Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM, SC21, Sec. 2.2: with p stages and m microbatches the GPipe and 1F1B bubble is (p-1)(t_f+t_b) on top of an ideal m(t_f+t_b), i.e. (p-1)/m over ideal; interleaving with v chunks per device divides it by v. 1F1B differs from GPipe in activation memory, not in bubble."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2104.04473"
+doi = "10.1145/3458817.3476209"
+
+[[equations]]
+name = "par.eq.bubble_gpipe"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_gpipe_PP"
+rhs = "(S_PP - 1)/(S_PP + m_PP - 1)"
+eval_mode = "scalar"
+check_units = true
+description = "GPipe has the same bubble as 1F1B (Narayanan 2021): (p-1)/(p-1+m) of total step time. They differ in activation memory, not bubble."
+
+[[equations.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[equations.references]]
+citation = "Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM, SC21, Sec. 2.2: with p stages and m microbatches the GPipe and 1F1B bubble is (p-1)(t_f+t_b) on top of an ideal m(t_f+t_b), i.e. (p-1)/m over ideal; interleaving with v chunks per device divides it by v. 1F1B differs from GPipe in activation memory, not in bubble."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2104.04473"
+doi = "10.1145/3458817.3476209"
+
+[[equations]]
+name = "par.eq.bubble_interleaved"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_il_PP"
+rhs = "(S_PP - 1)/(V_PP*(m_PP + (S_PP - 1)/V_PP))"
+eval_mode = "scalar"
+check_units = true
+description = "Interleaving with v chunks per device divides the fill-drain depth: effective depth (p-1)/v, giving overhead (p-1)/(v m) over ideal and share ((p-1)/v)/((p-1)/v+m) of total (Narayanan 2021)."
+
+[[equations.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[equations.references]]
+citation = "Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM, SC21, Sec. 2.2: with p stages and m microbatches the GPipe and 1F1B bubble is (p-1)(t_f+t_b) on top of an ideal m(t_f+t_b), i.e. (p-1)/m over ideal; interleaving with v chunks per device divides it by v. 1F1B differs from GPipe in activation memory, not in bubble."
+kind = "paper"
+year = 2021
+url = "https://arxiv.org/abs/2104.04473"
+doi = "10.1145/3458817.3476209"
+
+[[equations]]
+name = "par.eq.bubble_dualpipe"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_dual_PP"
+rhs = "phi_1f1b_PP*(1 - rho_dual_PP)"
+eval_mode = "scalar"
+check_units = true
+description = "DualPipe-style overlap reduces the remaining 1F1B bubble by the achieved overlap fraction."
+
+[[equations.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[equations]]
+name = "par.eq.bubble_chimera"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_chim_PP"
+rhs = "phi_1f1b_PP*(1 - rho_chim_PP)"
+eval_mode = "scalar"
+check_units = true
+description = "Chimera-style schedules reduce the baseline 1F1B bubble by their achieved overlap fraction."
+
+[[equations.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[equations]]
+name = "par.eq.bubble_zb"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "phi_zb_PP"
+rhs = "Abs(t_bwd_PP - t_fwd_PP)/(t_bwd_PP + t_fwd_PP)"
+eval_mode = "scalar"
+check_units = true
+description = "If forward and backward times match exactly the residual zero-bubble penalty is zero; any mismatch leaves only the imbalance term."
+
+[[equations.references]]
+citation = "Pipeline schedule model: GPipe, 1F1B, interleaved, DualPipe, Chimera, and zero-bubble terms are modeled as dimensionless bubble fractions derived from stage counts, microbatch counts, overlap fractions, and stage forward/backward times."
+kind = "model"
+
+[[equations]]
+name = "par.eq.tp_comm_per_block"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_TP_blk_par"
+rhs = "B_tp_val_par*N_tp_ar_par*T_tp_loc_par*d_tp_comm_par"
+eval_mode = "scalar"
+check_units = true
+description = "TP payload per block equals the number of collectives times the local activation tensor size."
+
+[[equations.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[equations]]
+name = "par.eq.tp_exposed_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_tp_exp_par"
+rhs = "B_TP_blk_par*(1 - rho_tp_ov_par)/BW_tp_par"
+eval_mode = "scalar"
+check_units = true
+description = "Only the unoverlapped fraction of TP traffic contributes to exposed communication time."
+
+[[equations.references]]
+citation = "Tensor-parallel communication model: per-block payloads are activation tensor byte counts multiplied by collective count, with exposed time computed from unoverlapped traffic over usable TP-group bandwidth."
+kind = "model"
+
+[[equations]]
+name = "par.eq.expert_capacity"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "C_exp_moe_par"
+rhs = "T_moe_loc_par*k_MoE_par*rho_cap_moe_par/N_exp_par"
+eval_mode = "scalar"
+check_units = true
+description = "Expert capacity equals mean routed tokens per expert times the capacity factor."
+
+[[equations.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[equations]]
+name = "par.eq.moe_payload_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_EP_L_par"
+rhs = "2*B_moe_val_par*T_moe_loc_par*d_moe_par*k_MoE_par"
+eval_mode = "scalar"
+check_units = true
+description = "MoE traffic includes both dispatch and combine, each carrying top-k routed activations."
+
+[[equations.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[equations]]
+name = "par.eq.ep_exposed_time"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "T_ep_exp_par"
+rhs = "B_EP_L_par*rho_imb_moe_par/BW_ep_par"
+eval_mode = "scalar"
+check_units = true
+description = "Expert imbalance inflates the ideal all-to-all time by stretching the slowest dispatch path."
+
+[[equations.references]]
+citation = "MoE routing and expert-parallel communication model: top-k dispatch, capacity factor, imbalance, dispatch/combine payload, and EP group bandwidth define expert capacity and all-to-all exposed time."
+kind = "model"
+
+[[equations]]
+name = "par.eq.cp_ring_hops"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "H_cp_ring_par"
+rhs = "d_CP - 1"
+eval_mode = "scalar"
+check_units = true
+description = "A ring over CP ranks requires degree minus one neighbor exchanges per full circulation."
+
+[[equations.references]]
+citation = "Context-parallel communication model: local KV-state bytes circulate over a CP ring whose hop count is CP degree minus one."
+kind = "model"
+
+[[equations]]
+name = "par.eq.cp_comm_per_layer"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_cp_L_par"
+rhs = "2*B_cp_kv_loc_par*H_cp_ring_par"
+eval_mode = "scalar"
+check_units = true
+description = "Ring-style context parallelism exchanges local KV state around the ring for both forward and backward style passes."
+
+[[equations.references]]
+citation = "Context-parallel communication model: local KV-state bytes circulate over a CP ring whose hop count is CP degree minus one."
+kind = "model"
+
+[[equations]]
+name = "par.eq.bpp_from_precision"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_par"
+rhs = "B_prec_act"
+eval_mode = "scalar"
+check_units = true
+description = "Parameter bytes per value inherited from the active precision format (boundary override preserves explicit par.bpp assignments)."
+
+[[equations.references]]
+citation = "Precision-to-parallelism storage bridge: active precision bytes per value feed parameter, gradient, and activation footprints."
+kind = "model"
+
+[[equations]]
+name = "par.eq.grad_bpp_from_precision"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_grad_par"
+rhs = "B_prec_act"
+eval_mode = "scalar"
+check_units = true
+description = "Gradient bytes per value inherited from the active precision format (boundary override preserves explicit par.grad_bpp assignments)."
+
+[[equations.references]]
+citation = "Precision-to-parallelism storage bridge: active precision bytes per value feed parameter, gradient, and activation footprints."
+kind = "model"
+
+[[equations]]
+name = "par.eq.act_bpp_from_precision"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_act_val_par"
+rhs = "B_prec_act"
+eval_mode = "scalar"
+check_units = true
+description = "Activation bytes per value inherited from the active precision format (boundary override preserves explicit par.act.bytes_per_value assignments)."
+
+[[equations.references]]
+citation = "Precision-to-parallelism storage bridge: active precision bytes per value feed parameter, gradient, and activation footprints."
+kind = "model"
+
+[[equations]]
+name = "par.eq.opt_state_mult_from_opt"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "k_opt_par"
+rhs = "k_opt_state_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Optimizer-state tensor multiplier per parameter inherited from the optimizer scope (defaults to AdamW = 2)."
+
+[[equations.references]]
+citation = "Optimizer-to-parallelism memory bridge: optimizer state multiplier and bytes per state value feed sharded optimizer footprints."
+kind = "model"
+
+[[equations]]
+name = "par.eq.opt_state_bpp_from_opt"
+kind = "algebraic"
+role = "IDENTITY"
+lhs = "B_opt_par"
+rhs = "B_opt_state_opt"
+eval_mode = "scalar"
+check_units = true
+description = "Optimizer-state bytes per value inherited from the optimizer scope (defaults to FP32 = 4 bytes)."
+
+[[equations.references]]
+citation = "Optimizer-to-parallelism memory bridge: optimizer state multiplier and bytes per state value feed sharded optimizer footprints."
+kind = "model"

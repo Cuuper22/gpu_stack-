@@ -32,7 +32,7 @@ def test_resolve_piecewise_equation_still_evaluates_conditions():
         },
     )
 
-    assert result.value == sp.Rational(1, 2)
+    assert float(result.value) == 0.5
 
 
 def test_resolve_stochastic_relation_still_returns_distribution_call():

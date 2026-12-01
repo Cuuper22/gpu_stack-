@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/gpu_stack_core",
+    "crates/gpu_stack_py",
+    "crates/gpu_stack_wasm",
+]
+
+[workspace.package]
+version = "0.27.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
