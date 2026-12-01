@@ -132,7 +132,11 @@ jobs:
         run: python -m pip install -e ".[dev,heatwave]" maturin
 
       - name: Build and install PyO3 native extension
-        run: maturin develop --release -m crates/gpu_stack_py/Cargo.toml
+        run: |
+          maturin build --release -m crates/gpu_stack_py/Cargo.toml --interpreter "$(which python)" -o dist-pyo3
+          python -m pip install --force-reinstall dist-pyo3/*.whl
 
       - name: Run Rust/Python parity tests
-        run: python -m pytest tests/test_engine_parity.py
+        run: |
+          python -c "import _gpu_stack_native; from gpu_stack.core.engine import HAS_NATIVE; assert HAS_NATIVE, '_gpu_stack_native not active'"
+          python -m pytest -v tests/test_engine_parity.py
